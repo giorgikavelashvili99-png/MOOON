@@ -38386,13 +38386,20 @@ function vidMode(){return CAN_VIDEO&&isVid()&&S.mode==='video'}
 function renderEngine(){
   var d=$('qlGpuDot'),t=$('qlGpu');
   if(S.provider==='webgpu'||(S.hasGpu&&!S.provider)){d.className='ql-dot ok';t.textContent='WebGPU'+(S.gpuName?' · '+S.gpuName:'')+' — სწრაფი რეჟიმი'}
-  else{d.className='ql-dot warn';t.textContent='CPU რეჟიმი — WebGPU მიუწვდომელია, დამუშავება უფრო ნელი იქნება'}
+  else{d.className='ql-dot warn';t.textContent='CPU რეჟიმი — WebGPU მიუწვდომელია'+(S.gpuWhy?' ('+S.gpuWhy+')':'')+', დამუშავება უფრო ნელი იქნება'}
 }
 async function detectEngine(){
+  S.gpuWhy='';
   try{
-    if(navigator.gpu){var ad=await navigator.gpu.requestAdapter();
-      if(ad){S.hasGpu=true;var i=ad.info||{};S.gpuName=i.description||i.device||i.vendor||''}}
-  }catch(e){}
+    if(!window.isSecureContext)S.gpuWhy='გვერდი არაუსაფრთხო კონტექსტშია (http://) — გახსენი https://-ით ან localhost-იდან';
+    else if(!navigator.gpu)S.gpuWhy=(window.top!==window.self)?'გვერდი iframe-შია ჩაშენებული — WebGPU ამ კონტექსტში დაბლოკილია':'ბრაუზერი navigator.gpu-ს არ გვაძლევს';
+    else{
+      var ad=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+      if(!ad)ad=await navigator.gpu.requestAdapter();
+      if(ad){S.hasGpu=true;var i=ad.info||{};S.gpuName=i.description||i.device||i.vendor||''}
+      else S.gpuWhy='ბრაუზერმა GPU-ს ადაპტერი არ დააბრუნა';
+    }
+  }catch(e){S.gpuWhy='WebGPU შეცდომა: '+(e&&e.message||e)}
   renderEngine();updateEst();
 }
 
@@ -38468,7 +38475,7 @@ async function getSession(forceWasm){
   try{ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;ort.env.wasm.proxy=false}catch(e){}
   var tries=(S.hasGpu&&!forceWasm)?[['webgpu'],['wasm']]:[['wasm']],last;
   for(var i=0;i<tries.length;i++){
-    try{S.sess=await ort.InferenceSession.create(S.mbuf,{executionProviders:tries[i],graphOptimizationLevel:'all'});S.provider=tries[i][0];renderEngine();return S.sess}
+    try{S.sess=await ort.InferenceSession.create(S.mbuf,{executionProviders:tries[i],graphOptimizationLevel:tries[i][0]==='wasm'?'basic':'all'});S.provider=tries[i][0];renderEngine();return S.sess}
     catch(e){last=e}
   }
   throw last||new Error('მოდელის გახსნა ვერ მოხერხდა');
@@ -38479,7 +38486,7 @@ async function warmup(sess){
   for(var att=0;att<4;att++){
     var key=S.mkey+'|'+S.provider+'|'+winNow();
     if(S.warm===key)return sess;
-    var w=winNow();
+    var w=winNow();if(S.provider!=='webgpu'&&!S.win)w=16;
     try{
       var f={};f[sess.inputNames[0]]=new ort.Tensor('float32',new Float32Array(3*w*w),[1,3,w,w]);
       await sess.run(f);S.warm=key;return sess;
@@ -38789,8 +38796,8 @@ async function runImage(){
   try{
     var ok=await ensureModel(function(p){progress(0,'მოდელის ჩამოტვირთვა','ჩამოტვირთვა: '+p+'%')});
     if(!ok)throw new Error('მოდელი ვერ ჩაიტვირთა. შეამოწმე ინტერნეტი და სცადე თავიდან.');
-    progress(0,'ვხსნი ძრავას…','ნეირონული მოდელის ინიციალიზაცია');
-    var sess=await warmup(await getSession());
+    progress(0,'ვხსნი ძრავას…','მოდელის ჩატვირთვა მეხსიერებაში'+(S.hasGpu?'':' (CPU-ზე დიდ მოდელს რამდენიმე წუთი შეიძლება დასჭირდეს — გვერდი დროებით გაჩერდება)'));
+    await sleep(80);var sess=await getSession();progress(0,'ვამოწმებ მოდელს…','პირველი გაშვება');await sleep(80);sess=await warmup(sess);
     var out=$('ql12Out');out.width=W*s;out.height=H*s;
     var ox=out.getContext('2d');ox.imageSmoothingQuality='high';
     var up=makeUp(sess,W,H,s);
@@ -38895,8 +38902,8 @@ async function runVideo(){
     var OW=W*s,OH=H*s;
     if(OW%2||OH%2)throw new Error('გამოსავლის ზომა ლუწი უნდა იყოს.');
     if(OW>VID_MAX_DIM||OH>VID_MAX_DIM||OW*OH>VID_MAX_PX)throw new Error('შედეგი ('+OW+'×'+OH+') ზედმეტად დიდია ვიდეოსთვის. აირჩიე 2×.');
-    progress(0,'ვხსნი ძრავას…','ნეირონული მოდელის ინიციალიზაცია');
-    var sess=await warmup(await getSession());
+    progress(0,'ვხსნი ძრავას…','მოდელის ჩატვირთვა მეხსიერებაში'+(S.hasGpu?'':' (CPU-ზე დიდ მოდელს რამდენიმე წუთი შეიძლება დასჭირდეს — გვერდი დროებით გაჩერდება)'));
+    await sleep(80);var sess=await getSession();progress(0,'ვამოწმებ მოდელს…','პირველი გაშვება');await sleep(80);sess=await warmup(sess);
     progress(0,'ვამზადებ კოდირებას…','');
     sink=await makeSink(OW,OH,fps);
     var src=document.createElement('canvas');src.width=W;src.height=H;var sx=src.getContext('2d',{willReadFrequently:true});
