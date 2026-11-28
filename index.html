@@ -7841,70 +7841,105 @@ document.addEventListener('moon:user',function(){try{if(window.__moonAcct||docum
 </article>
 
     <article class="mn-view" data-view="quality" id="qlView">
-  <div class="ql-hero"><h2>ხარისხი</h2><p class="ql-sub">გააუმჯობესე ვიდეო პირდაპირ შენს ვიდეოქარდზე (WebGPU). ფაილი არ იტვირთება სერვერზე — დამუშავება შენს მოწყობილობაზე ხდება.</p></div>
-  <div class="ql-gpu" id="qlGpu">GPU-ს ვამოწმებ…</div>
+  <header class="ql-hero">
+    <span class="ql-badge">AI UPSCALER</span>
+    <h2>MOON4K 1.2</h2>
+    <p class="ql-sub">ნეირონული გაუმჯობესება ფოტოებისთვის და ვიდეოს კადრებისთვის. დამუშავება სრულად შენს მოწყობილობაზე ხდება — ფაილი არსად იტვირთება.</p>
+  </header>
 
-  <div class="ql-engines" id="qlEngines" role="radiogroup">
-    <button type="button" class="ql-eng is-on" data-e="1.1" role="radio" aria-checked="true">
-      <span class="ql-tag ql-tag--fast">⚡ სწრაფი ვერსია</span><b>MOON4K 1.1</b>
-      <small>რეალურ დროში · მსუბუქი · ანიმეს და ხაზოვანი გამოსახულებისთვის იდეალურია</small></button>
-    <button type="button" class="ql-eng" data-e="1.2" role="radio" aria-checked="false">
-      <span class="ql-tag ql-tag--hq">✦ მაქსიმალური ხარისხი</span><b>MOON4K 1.2</b>
-      <small>ნელი, მძიმე · ღრმა ნეირონული გაუმჯობესება · ანიმე და რეალური ვიდეო</small></button>
+  <div class="ql-status" id="qlStatus">
+    <div class="ql-st"><span class="ql-dot" id="qlGpuDot"></span><div><b>დამუშავების ძრავა</b><small id="qlGpu">მოწმდება…</small></div></div>
+    <div class="ql-st"><span class="ql-dot" id="qlModelDot"></span><div><b>ნეირონული მოდელი</b><small id="ql12Name">მოწმდება…</small></div></div>
   </div>
 
-  <label class="ql-drop" for="qlInput"><b>აირჩიე ვიდეო ან ფოტო</b><span>MP4 · MOV · WEBM · JPG · PNG · WEBP</span>
-    <input type="file" id="qlInput" accept="video/*,image/*" hidden></label>
+  <ol class="ql-steps">
+    <li class="is-on" id="qlS1"><i>1</i><span>ფაილი</span></li>
+    <li id="qlS2"><i>2</i><span>პარამეტრები</span></li>
+    <li id="qlS3"><i>3</i><span>შედეგი</span></li>
+  </ol>
 
+  <section class="ql-panel" id="qlStep1">
+    <label class="ql-drop" id="qlDrop" for="qlInput">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <b>ჩააგდე ფაილი ან დააჭირე არჩევას</b>
+      <span>JPG · PNG · WEBP · MP4 · MOV · WEBM</span>
+      <input type="file" id="qlInput" accept="video/*,image/*" hidden>
+    </label>
+    <p class="ql-note" id="qlNote">ვიდეოს შემთხვევაში მუშავდება ერთი კადრი — გააჩერე სასურველ მომენტზე და დააჭირე „ამ კადრის დამუშავებას“.</p>
+  </section>
 
-  <div class="ql-card" id="ql12" hidden>
-    <div class="ql-row"><label>MOON4K 1.2 მოდელი</label><div class="ql-pick" id="ql12Pick"><i>⬇</i><span id="ql12Name">მოდელის ჩამოტვირთვა (≈5 MB, მხოლოდ ერთხელ)</span></div><input type="file" id="ql12Model" hidden></div>
-    <div class="ql-row"><label>დამუშავდება ფოტო ან ვიდეოს მიმდინარე კადრი</label><button type="button" id="ql12Run" class="ql-run">✦ 1.2-ით გაუმჯობესება</button></div>
-    <div id="ql12St" class="ql-sub"></div>
-    <div id="ql12Cmp" hidden><div class="ql-cmp"><canvas id="ql12Out"></canvas><canvas id="ql12Orig"></canvas><i id="ql12Ln"></i><span class="ql-lb l">ორიგინალი</span><span class="ql-lb r">MOON4K 1.2</span></div><input type="range" id="ql12Rng" min="0" max="100" value="50" class="ql-rng"></div>
-    <a id="ql12Dl" class="ql-run" hidden download="moon4k-1.2.png">⬇ PNG-ის შენახვა</a>
-  </div>
-  <div class="ql-stage" id="qlStage" hidden>
-    <canvas id="qlCanvas"></canvas>
-    <div class="ql-bar">
-      <button type="button" id="qlPlay">▶ / ❚❚</button>
-      <button type="button" id="qlHold">👁 დაჭერით ორიგინალი</button>
-      <button type="button" id="qlRec">⬇ დამუშავებული ვიდეოს შენახვა</button>
-      <span id="qlInfo"></span>
+  <section class="ql-panel" id="qlStage" hidden>
+    <div class="ql-media" id="qlMedia">
+      <canvas id="qlPrev"></canvas>
+      <video id="qlVideo" controls playsinline muted hidden></video>
     </div>
-  </div>
+    <div class="ql-meta">
+      <span id="qlFile" class="ql-file"></span>
+      <button type="button" class="ql-link" id="qlChange">ფაილის შეცვლა</button>
+    </div>
+    <div class="ql-ff" id="qlFfRow" hidden>
+      <label for="qlFfT">კადრი (წამი)</label>
+      <input type="number" id="qlFfT" min="0" step="0.1" value="0">
+      <button type="button" class="ql-ghost" id="qlFfGo">კადრის გამოცვლა</button>
+    </div>
 
-  <div class="ql-card" id="qlCtl">
-    <div class="ql-row"><label>გაზრდა</label>
-      <div class="ql-seg" id="qlScale"><button type="button" data-v="1">1×</button><button type="button" data-v="2" class="is-on">2×</button><button type="button" data-v="3">3×</button><button type="button" data-v="4">4×</button></div></div>
-    <div class="ql-row"><label>სიმკვეთრე <i id="qv-sharp">0.60</i></label><input type="range" id="q-sharp" min="0" max="1.5" step="0.05" value="0.6"></div>
-    <div class="ql-row"><label>ხაზების გამკვრივება <i id="qv-thin">0.35</i></label><input type="range" id="q-thin" min="0" max="1" step="0.05" value="0.35"></div>
-    <div class="ql-row"><label>ხმაურის მოხსნა <i id="qv-den">0.30</i></label><input type="range" id="q-den" min="0" max="1" step="0.05" value="0.3"></div>
-    <div class="ql-row"><label>ფერების სიმკვეთრე <i id="qv-sat">1.05</i></label><input type="range" id="q-sat" min="0.5" max="1.5" step="0.05" value="1.05"></div>
-    <div class="ql-row"><label>კონტრასტი <i id="qv-con">1.05</i></label><input type="range" id="q-con" min="0.7" max="1.4" step="0.05" value="1.05"></div>
-  </div>
+    <div class="ql-opts">
+      <div class="ql-opt">
+        <label>გარჩევადობა</label>
+        <div class="ql-seg" id="qlScale" role="radiogroup">
+          <button type="button" data-v="2" class="is-on" role="radio" aria-checked="true">2× <small>დაბალანსებული</small></button>
+          <button type="button" data-v="4" role="radio" aria-checked="false">4× <small>მაქსიმუმი</small></button>
+        </div>
+      </div>
+      <div class="ql-opt">
+        <label>ფორმატი</label>
+        <div class="ql-seg" id="qlFmt" role="radiogroup">
+          <button type="button" data-v="png" class="is-on" role="radio" aria-checked="true">PNG <small>უკომპრესიო</small></button>
+          <button type="button" data-v="jpg" role="radio" aria-checked="false">JPG <small>მცირე ზომა</small></button>
+        </div>
+      </div>
+    </div>
 
-  <section class="ql-enh" id="qlEnh">
-    <h3>ENHANCER</h3>
-    <p class="ql-sub">ყველაფერი, რისი შეცვლაც შეუძლია უფასო MOON4K ხარისხებს:</p>
+    <div class="ql-est" id="qlEst"></div>
+    <button type="button" id="ql12Run" class="ql-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span id="qlGoT">გაუმჯობესება</span></button>
+  </section>
+
+  <section class="ql-panel ql-prog" id="qlProg" hidden>
+    <div class="ql-pt"><b id="qlPT">მუშავდება…</b><span id="qlPP">0%</span></div>
+    <div class="ql-bar"><i id="qlBarFill"></i></div>
+    <div class="ql-ps"><span id="ql12St"></span><button type="button" class="ql-link" id="qlCancel">გაუქმება</button></div>
+  </section>
+
+  <section class="ql-panel" id="ql12Cmp" hidden>
+    <div class="ql-rh"><b>შედეგი მზადაა</b><span id="qlResInfo"></span></div>
+    <div class="ql-cmp" id="qlCmpBox">
+      <canvas id="ql12Out"></canvas>
+      <canvas id="ql12Orig"></canvas>
+      <i id="ql12Ln"></i>
+      <span class="ql-lb l">ორიგინალი</span><span class="ql-lb r">MOON4K 1.2</span>
+    </div>
+    <input type="range" id="ql12Rng" min="0" max="100" value="50" class="ql-rng" aria-label="შედარება">
+    <div class="ql-actions">
+      <a id="ql12Dl" class="ql-go" download="moon4k-1.2.png">⬇ ჩამოტვირთვა</a>
+      <button type="button" class="ql-ghost" id="qlAgain">ახალი ფაილი</button>
+    </div>
+  </section>
+
+  <section class="ql-info">
+    <h3>რას აკეთებს MOON4K 1.2</h3>
     <div class="ql-grid">
-      <div class="ql-box"><h4>MOON4K 1.1 <em>⚡ სწრაფი · მუშაობს ახლავე</em></h4><ul>
-        <li>გარჩევადობის გაზრდა 1×–4× (მაგ. 1080p → 4K)</li>
-        <li>ხაზების გამკვრივება და გასწორება (ანიმეს კონტურები)</li>
-        <li>კიდეების სიმკვეთრე</li>
-        <li>მსუბუქი ხმაურის მოხსნა</li>
-        <li>ფერების სიმკვეთრე (სატურაცია)</li>
-        <li>კონტრასტი</li>
-        <li>რეალურ დროში გადახედვა და შენახვა (WEBM)</li></ul></div>
-      <div class="ql-box"><h4>MOON4K 1.2 <em>✦ ნელი · მაქსიმალური ხარისხი</em></h4><ul>
-        <li>გარჩევადობის გაზრდა 2×–4× ნეირონული მოდელით</li>
-        <li>დაბინდული გამოსახულების გამოსწორება</li>
-        <li>შეკუმშვის არტეფაქტების (კუბიკების) მოშორება</li>
-        <li>ძლიერი ხმაურის მოხსნა</li>
-        <li>წვრილი დეტალების და ტექსტურის აღდგენა</li>
-        <li>ანიმეც და რეალური ვიდეოც</li>
-        <li><b>რეჟიმი:</b> ახლა მუშაობს ერთ კადრზე · მოდელი ავტომატურად იტვირთება (≈5 MB, ერთხელ)</li></ul></div>
+      <div class="ql-feat"><b>დეტალების აღდგენა</b><p>ნეირონული ქსელი აღადგენს წვრილ დეტალებს და ტექსტურას, რომლებიც ორიგინალში დაკარგულია.</p></div>
+      <div class="ql-feat"><b>არტეფაქტების მოშორება</b><p>ასუფთავებს შეკუმშვის „კუბიკებს“ და ძლიერ ხმაურს, ბუნებრივი გამოსახულების შენარჩუნებით.</p></div>
+      <div class="ql-feat"><b>ანიმე და რეალური ფოტო</b><p>ერთი მოდელი კარგად მუშაობს როგორც ანიმეზე და ილუსტრაციაზე, ისე რეალისტურ გამოსახულებაზე.</p></div>
+      <div class="ql-feat"><b>სრული კონფიდენციალურობა</b><p>ფაილი არ ტოვებს შენს მოწყობილობას. მოდელი (≈5 MB) მხოლოდ ერთხელ ჩამოიტვირთება და ინახება ბრაუზერში.</p></div>
     </div>
+    <table class="ql-spec">
+      <tr><th>მოდელი</th><td>Real-ESRGAN General x4</td></tr>
+      <tr><th>გაზრდა</th><td>2× და 4×</td></tr>
+      <tr><th>შეყვანა</th><td>ფოტო ან ვიდეოს ერთი კადრი</td></tr>
+      <tr><th>დამუშავება</th><td>WebGPU (სწრაფი) ან CPU (ნელი, რეზერვი)</td></tr>
+      <tr><th>რეკომენდებული ზომა</th><td>1920×1080-მდე</td></tr>
+    </table>
   </section>
   <div class="ql-toast" id="qlToast"></div>
 </article>
@@ -38186,241 +38221,395 @@ html body #hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu
 }
 </style>
 <style id="ql-css">
-html body .mn-view[data-view="quality"]{max-width:980px}
-#qlView{color:#e8eaf0}
-#qlView .ql-hero{text-align:center;margin:0 0 18px}
-#qlView .ql-sub{margin:6px 0 0;color:#a3a8b8;font-size:14px;line-height:1.5}
-#qlView .ql-gpu{margin:0 auto 16px;padding:9px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;font-size:13px;text-align:center;background:#12141a}
-#qlView .ql-gpu.ok{border-color:rgba(120,220,150,.45);color:#a9f0c0}
-#qlView .ql-gpu.bad{border-color:rgba(255,120,120,.45);color:#ffb0b0}
-#qlView .ql-engines{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-@media(max-width:620px){#qlView .ql-engines,#qlView .ql-grid{grid-template-columns:1fr}}
-#qlView .ql-eng{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:#12141a;transition:.2s}
-#qlView .ql-eng b{font-size:22px;letter-spacing:.3px}
-#qlView .ql-eng small{color:#9aa0b2;font-size:12.5px;line-height:1.4}
-#qlView .ql-eng.is-on{border-color:#fff;background:#1a1d26;box-shadow:0 0 0 1px #fff inset}
-#qlView .ql-tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;align-self:flex-start}
-#qlView .ql-tag--fast{background:#c6ff3d;color:#111}
-#qlView .ql-tag--hq{background:#2a2e3b;color:#dfe3f2}
-#qlView .ql-drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px;border:1.5px dashed rgba(255,255,255,.25);border-radius:16px;cursor:pointer;background:#10121a;margin-bottom:14px}
-#qlView .ql-drop b{font-size:16px}#qlView .ql-drop span{color:#8f95a8;font-size:12px}
-#qlView .ql-stage{margin-bottom:14px}
-#qlView canvas{width:100%;max-height:60vh;object-fit:contain;background:#000;border-radius:14px;display:block}
-#qlView .ql-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-#qlView .ql-bar button,#qlView .ql-seg button{all:unset;cursor:pointer;padding:9px 14px;border-radius:10px;background:#20232e;border:1px solid rgba(255,255,255,.12);font-size:13px}
-#qlView .ql-bar button:hover,#qlView .ql-seg button:hover{background:#2b2f3d}
-#qlView #qlInfo{color:#8f95a8;font-size:12px}
-#qlView .ql-card{padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:#12141a;margin-bottom:18px}
-#qlView .ql-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:13.5px}
-#qlView .ql-row label{flex:0 0 52%}#qlView .ql-row i{font-style:normal;color:#c6ff3d;margin-left:6px}
-#qlView .ql-row input[type=range]{flex:1;min-width:0;accent-color:#c6ff3d}
-#qlView .ql-seg{display:flex;gap:6px}#qlView .ql-seg button.is-on{background:#fff;color:#111}
-#qlView .ql-enh h3{margin:0;font-size:24px;letter-spacing:2px}
-#qlView .ql-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-#qlView .ql-box{padding:14px 16px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:#12141a}
-#qlView .ql-box h4{margin:0 0 8px;font-size:17px}#qlView .ql-box h4 em{display:block;font-style:normal;font-size:12px;color:#c6ff3d;margin-top:3px}
-#qlView .ql-box ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;color:#cfd3e0}
-#qlView .ql-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99999;max-width:90vw}
-#qlView .ql-toast.show{opacity:1}
-#qlView .ql-run{all:unset;cursor:pointer;padding:9px 14px;border-radius:10px;background:#c6ff3d;color:#111;font-size:13px;font-weight:700}#qlView #ql12Out{margin-top:10px}#qlView #ql12Dl{display:inline-block;margin-top:8px}
-@media(max-width:760px){
-#qlView{overflow-x:hidden}
-#qlView .ql-engines,#qlView .ql-grid{grid-template-columns:1fr!important}
-#qlView .ql-row{flex-direction:column;align-items:stretch;gap:6px}
-#qlView .ql-row label{flex:none;width:100%}
-#qlView .ql-row input[type=range]{width:100%;flex:none}
-#qlView .ql-row input[type=file]{max-width:100%;font-size:12px}
-#qlView .ql-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
-#qlView .ql-seg button{text-align:center;padding:10px 0}
-#qlView .ql-run{text-align:center;box-sizing:border-box;width:100%}
-#qlView .ql-bar button{flex:1 1 100%;text-align:center;box-sizing:border-box}
-#qlView .ql-box ul{padding-left:20px}
-#qlView canvas{max-width:100%;height:auto}
-}
-#qlView .ql-pick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px dashed rgba(255,255,255,.28);border-radius:12px;background:#0f1117;color:#e8eaf0;font-size:13.5px;cursor:pointer;flex:1;min-width:0}
-#qlView .ql-pick i{font-style:normal;font-size:18px;color:#c6ff3d}
-#qlView .ql-pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#qlView .ql-pick:hover{background:#171a23;border-color:#c6ff3d}
-#qlView .ql-cmp{position:relative;margin-top:10px;border-radius:12px;overflow:hidden;line-height:0;background:#000}
-#qlView .ql-cmp canvas{width:100%!important;height:auto!important;max-height:none!important;display:block;border-radius:0}
+html body .mn-view[data-view="quality"]{max-width:880px}
+#qlView{color:#e8eaf0;overflow-x:hidden;padding-bottom:40px}
+#qlView *{box-sizing:border-box}
+#qlView [hidden]{display:none!important}
+#qlView .ql-hero{text-align:center;margin:0 0 22px}
+#qlView .ql-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.6px;padding:4px 12px;border-radius:99px;background:rgba(198,255,61,.12);color:#c6ff3d;border:1px solid rgba(198,255,61,.3)}
+#qlView .ql-hero h2{margin:12px 0 8px;font-size:40px;letter-spacing:.5px;line-height:1.1}
+#qlView .ql-sub{margin:0 auto;max-width:620px;color:#a3a8b8;font-size:14px;line-height:1.6}
+#qlView .ql-status{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+#qlView .ql-st{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:#12141a}
+#qlView .ql-st b{display:block;font-size:13px}
+#qlView .ql-st small{display:block;margin-top:2px;color:#9aa0b2;font-size:12px;line-height:1.4;word-break:break-word}
+#qlView .ql-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#5b6072}
+#qlView .ql-dot.ok{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.15)}
+#qlView .ql-dot.warn{background:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.15)}
+#qlView .ql-dot.busy{background:#c6ff3d;animation:qlPulse 1.1s ease-in-out infinite}
+@keyframes qlPulse{50%{opacity:.35}}
+#qlView .ql-steps{list-style:none;display:flex;justify-content:center;gap:8px;margin:0 0 16px;padding:0}
+#qlView .ql-steps li{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;font-size:13px;color:#7d8397;border:1px solid transparent}
+#qlView .ql-steps li i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1d202a;font-size:12px;font-weight:700}
+#qlView .ql-steps li.is-on{color:#fff;background:#171a23;border-color:rgba(255,255,255,.12)}
+#qlView .ql-steps li.is-on i{background:#c6ff3d;color:#111}
+#qlView .ql-steps li.is-done i{background:#2a2e3b;color:#c6ff3d}
+#qlView .ql-ff{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#0f1117;font-size:13px;color:#b5bacb}
+#qlView .ql-ff input{width:90px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#1a1d26;color:#fff;font-size:14px}
+#qlView .ql-ff .ql-ghost{width:auto;padding:9px 14px;font-size:13px}
+#qlView .ql-note.busy{color:#c6ff3d}
+#qlView .ql-note.err{color:#ffb0b0;border:1px solid rgba(255,120,120,.4);border-radius:10px;padding:10px 12px}
+#qlView .ql-panel{padding:18px;border:1px solid rgba(255,255,255,.09);border-radius:18px;background:#12141a;margin-bottom:16px}
+#qlView .ql-drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:38px 20px;border:1.5px dashed rgba(255,255,255,.22);border-radius:14px;cursor:pointer;background:#0f1117;transition:.2s;text-align:center}
+#qlView .ql-drop:hover,#qlView .ql-drop.is-over{border-color:#c6ff3d;background:#151a14}
+#qlView .ql-drop svg{width:34px;height:34px;fill:none;stroke:#c6ff3d;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
+#qlView .ql-drop b{font-size:16px}
+#qlView .ql-drop span{color:#8f95a8;font-size:12px;letter-spacing:.4px}
+#qlView .ql-note{margin:12px 2px 0;color:#8f95a8;font-size:12.5px;line-height:1.5}
+#qlView .ql-media{position:relative;border-radius:12px;overflow:hidden;background:#000;line-height:0}
+#qlView .ql-media canvas,#qlView .ql-media video{width:100%;height:auto;max-height:56vh;object-fit:contain;display:block;background:#000}
+#qlView .ql-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 2px 14px;font-size:12.5px;color:#9aa0b2}
+#qlView .ql-file{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qlView .ql-link{all:unset;cursor:pointer;color:#c6ff3d;font-size:12.5px;white-space:nowrap}
+#qlView .ql-link:hover{text-decoration:underline}
+#qlView .ql-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#qlView .ql-opt label{display:block;margin:0 0 7px;font-size:12px;font-weight:600;color:#a3a8b8}
+#qlView .ql-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#qlView .ql-seg button{all:unset;cursor:pointer;text-align:center;padding:10px 8px;border-radius:12px;background:#1a1d26;border:1px solid rgba(255,255,255,.1);font-size:15px;font-weight:700;transition:.15s}
+#qlView .ql-seg button small{display:block;margin-top:2px;font-size:11px;font-weight:400;color:#8f95a8}
+#qlView .ql-seg button:hover{border-color:rgba(255,255,255,.28)}
+#qlView .ql-seg button.is-on{background:#fff;color:#111;border-color:#fff}
+#qlView .ql-seg button.is-on small{color:#555}
+#qlView .ql-est{margin:14px 2px 12px;padding:10px 12px;border-radius:10px;background:#0f1117;border:1px solid rgba(255,255,255,.07);font-size:12.5px;line-height:1.5;color:#b5bacb}
+#qlView .ql-est b{color:#fff}
+#qlView .ql-est.warn{border-color:rgba(251,191,36,.4);color:#fcd98a}
+#qlView .ql-go{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:14px 18px;border-radius:14px;background:#c6ff3d;color:#111;font-size:15px;font-weight:800;text-align:center;transition:.15s}
+#qlView .ql-go:hover{filter:brightness(1.06)}
+#qlView .ql-go:disabled,#qlView .ql-go[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+#qlView .ql-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#qlView .ql-ghost{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;width:100%;padding:14px 18px;border-radius:14px;background:#1a1d26;border:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:600;box-sizing:border-box}
+#qlView .ql-ghost:hover{background:#232735}
+#qlView .ql-pt{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+#qlView .ql-pt b{font-size:15px}#qlView .ql-pt span{font-size:22px;font-weight:800;color:#c6ff3d;font-variant-numeric:tabular-nums}
+#qlView .ql-bar{height:8px;border-radius:99px;background:#1d202a;overflow:hidden}
+#qlView .ql-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9be12c,#c6ff3d);transition:width .25s}
+#qlView .ql-ps{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:12.5px;color:#9aa0b2;align-items:center}
+#qlView .ql-rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+#qlView .ql-rh b{font-size:16px}#qlView .ql-rh span{font-size:12.5px;color:#9aa0b2;text-align:right}
+#qlView .ql-cmp{position:relative;border-radius:12px;overflow:hidden;line-height:0;background:#000;user-select:none}
+#qlView .ql-cmp canvas{width:100%!important;height:auto!important;display:block}
 #qlView .ql-cmp #ql12Orig{position:absolute;left:0;top:0;clip-path:inset(0 50% 0 0)}
 #qlView .ql-cmp #ql12Ln{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#c6ff3d;box-shadow:0 0 8px #c6ff3d}
-#qlView .ql-lb{position:absolute;top:8px;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;line-height:1.3;font-weight:700}
-#qlView .ql-lb.l{left:8px}#qlView .ql-lb.r{right:8px;background:#c6ff3d;color:#111}
-#qlView .ql-rng{width:100%;margin:10px 0 0;accent-color:#c6ff3d}
-#qlView [hidden]{display:none!important}
+#qlView .ql-lb{position:absolute;top:10px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;line-height:1.3;font-weight:700}
+#qlView .ql-lb.l{left:10px}#qlView .ql-lb.r{right:10px;background:#c6ff3d;color:#111}
+#qlView .ql-rng{width:100%;margin:12px 0 0;accent-color:#c6ff3d}
+#qlView .ql-actions{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:14px}
+#qlView .ql-info{margin-top:26px}
+#qlView .ql-info h3{margin:0 0 12px;font-size:20px}
+#qlView .ql-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#qlView .ql-feat{padding:14px 16px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:#12141a}
+#qlView .ql-feat b{display:block;font-size:14px;margin-bottom:4px;color:#fff}
+#qlView .ql-feat p{margin:0;font-size:13px;line-height:1.55;color:#a3a8b8}
+#qlView .ql-spec{width:100%;margin-top:12px;border-collapse:collapse;font-size:13px;border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;background:#12141a}
+#qlView .ql-spec th,#qlView .ql-spec td{padding:10px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)}
+#qlView .ql-spec tr:last-child th,#qlView .ql-spec tr:last-child td{border-bottom:0}
+#qlView .ql-spec th{width:38%;color:#8f95a8;font-weight:500}
+#qlView .ql-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99999;max-width:90vw;text-align:center}
+#qlView .ql-toast.show{opacity:1}
+@media(max-width:620px){
+  #qlView .ql-status,#qlView .ql-opts,#qlView .ql-grid,#qlView .ql-actions{grid-template-columns:1fr}
+  #qlView .ql-hero h2{font-size:32px}
+  #qlView .ql-steps li span{display:none}
+  #qlView .ql-steps li.is-on span{display:inline}
+  #qlView .ql-drop{padding:30px 14px}
+}
 </style>
 <script id="ql-js">
 (function(){
 var $=function(i){return document.getElementById(i)};
-var gpuBox=$('qlGpu'),cv=$('qlCanvas'),stage=$('qlStage'),inp=$('qlInput'),info=$('qlInfo'),tz=$('qlToast');
-if(!gpuBox||!cv)return;
-var eng='1.1',scale=2,dev=null,ctx=null,pipe=null,smp=null,ubuf=null,fmt=null,vid=null,url=null,raf=0,rec=null;
-var cmpHold=false,isImg=false;
-var P={sharp:.6,thin:.35,den:.3,sat:1.05,con:1.05};
-function toast(t){tz.textContent=t;tz.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){tz.classList.remove('show')},3200)}
-var WGSL='struct U{src:vec2<f32>,sharp:f32,den:f32,thin:f32,sat:f32,con:f32,pad:f32};'+
-'@group(0) @binding(0) var smp:sampler;@group(0) @binding(1) var vt:texture_external;@group(0) @binding(2) var<uniform> u:U;'+
-'struct VO{@builtin(position) p:vec4<f32>,@location(0) uv:vec2<f32>};'+
-'@vertex fn vs(@builtin(vertex_index) i:u32)->VO{var P=array<vec2<f32>,3>(vec2<f32>(-1.0,-1.0),vec2<f32>(3.0,-1.0),vec2<f32>(-1.0,3.0));var o:VO;let p=P[i];o.p=vec4<f32>(p,0.0,1.0);o.uv=vec2<f32>((p.x+1.0)*0.5,(1.0-p.y)*0.5);return o;}'+
-'fn S(uv:vec2<f32>)->vec3<f32>{return textureSampleBaseClampToEdge(vt,smp,uv).rgb;}'+
-'fn L(c:vec3<f32>)->f32{return dot(c,vec3<f32>(0.299,0.587,0.114));}'+
-'@fragment fn fs(i:VO)->@location(0) vec4<f32>{let t=1.0/u.src;let c=S(i.uv);'+
-'let n=S(i.uv+vec2<f32>(0.0,-t.y));let s=S(i.uv+vec2<f32>(0.0,t.y));let w=S(i.uv+vec2<f32>(-t.x,0.0));let e=S(i.uv+vec2<f32>(t.x,0.0));'+
-'let blur=(c*4.0+n+s+w+e)/8.0;let d=abs(L(c)-L(blur));'+
-'var o=mix(c,blur,u.den*(1.0-smoothstep(0.02,0.12,d)));'+
-'let mn=min(min(min(n,s),min(w,e)),c);let g=max(abs(L(n)-L(s)),abs(L(w)-L(e)));'+
-'o=mix(o,mn,u.thin*smoothstep(0.04,0.25,g)*0.6);'+
-'o=o+(o-blur)*u.sharp;let y=L(o);o=mix(vec3<f32>(y),o,u.sat);o=(o-vec3<f32>(0.5))*u.con+vec3<f32>(0.5);'+
-'return vec4<f32>(clamp(o,vec3<f32>(0.0),vec3<f32>(1.0)),1.0);}';
+if(!$('qlView'))return;
+var MODEL_URL='https://huggingface.co/baker76/upscale-models/resolve/main/RealESR_General_x4.onnx',CACHE='moon4k-1.2-model-v1';
+var ORT_URL='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js';
+var MAX_IN_PX=40e6,MAX_OUT_PX=100e6,MAX_OUT_DIM=16384,WARN_PX=1920*1080;
 
-async function initGPU(){
-  if(!navigator.gpu){gpuBox.textContent='WebGPU ამ ბრაუზერში მიუწვდომელია — გამოიყენე Chrome/Edge (ახალი ვერსია).';gpuBox.className='ql-gpu bad';return false}
+var S={kind:null,url:null,W:0,H:0,src:null,scale:2,fmt:'png',mbuf:null,sess:null,provider:null,hasGpu:false,gpuName:'',busy:false,cancel:false,modelP:null,dlUrl:null};
+var vid=$('qlVideo'),prev=$('qlPrev');
+
+function toast(t){var tz=$('qlToast');tz.textContent=t;tz.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){tz.classList.remove('show')},3600)}
+function st(t){$('ql12St').textContent=t}
+function fmtTime(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r}
+function setStep(n){[1,2,3].forEach(function(i){var li=$('qlS'+i);li.classList.toggle('is-on',i===n);li.classList.toggle('is-done',i<n)})}
+function show(id,on){$(id).hidden=!on}
+
+/* ---------- engine ---------- */
+function renderEngine(){
+  var d=$('qlGpuDot'),t=$('qlGpu');
+  if(S.provider==='webgpu'||(S.hasGpu&&!S.provider)){d.className='ql-dot ok';t.textContent='WebGPU'+(S.gpuName?' · '+S.gpuName:'')+' — სწრაფი რეჟიმი'}
+  else{d.className='ql-dot warn';t.textContent='CPU რეჟიმი — WebGPU მიუწვდომელია, დამუშავება უფრო ნელი იქნება'}
+}
+async function detectEngine(){
   try{
-    var ad=await navigator.gpu.requestAdapter();if(!ad)throw 0;
-    dev=await ad.requestDevice();
-    ctx=cv.getContext('webgpu');fmt=navigator.gpu.getPreferredCanvasFormat();
-    ctx.configure({device:dev,format:fmt,alphaMode:'opaque'});
-    var m=dev.createShaderModule({code:WGSL});
-    pipe=dev.createRenderPipeline({layout:'auto',vertex:{module:m,entryPoint:'vs'},fragment:{module:m,entryPoint:'fs',targets:[{format:fmt}]},primitive:{topology:'triangle-list'}});
-    smp=dev.createSampler({magFilter:'linear',minFilter:'linear'});
-    ubuf=dev.createBuffer({size:32,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
-    var inf=(ad.info&&ad.info.description)||(ad.info&&ad.info.vendor)||'GPU';
-    gpuBox.textContent='✓ WebGPU მზადაა · '+inf;gpuBox.className='ql-gpu ok';return true;
-  }catch(e){gpuBox.textContent='WebGPU-ს ინიციალიზაცია ვერ მოხერხდა.';gpuBox.className='ql-gpu bad';return false}
+    if(navigator.gpu){var ad=await navigator.gpu.requestAdapter();
+      if(ad){S.hasGpu=true;var i=ad.info||{};S.gpuName=i.description||i.device||i.vendor||''}}
+  }catch(e){}
+  renderEngine();updateEst();
 }
-var ready=null;function gpu(){return ready||(ready=initGPU())}
 
-function applyEng(){
-  var is12=(eng==='1.2');
-  $('ql12').hidden=!is12;$('qlCtl').hidden=is12;$('qlRec').hidden=is12||isImg;$('qlHold').hidden=is12;
-  if(rec&&rec.state==='recording')rec.stop();
-  $('ql12Cmp').hidden=true;$('ql12Dl').hidden=true;$('ql12St').textContent='';
-  if(is12&&window.__ql12Get)window.__ql12Get();
-  sizeCanvas();
+/* ---------- model ---------- */
+function modelState(txt,cls){$('ql12Name').textContent=txt;$('qlModelDot').className='ql-dot '+(cls||'')}
+async function checkModelCache(){
+  try{if(window.caches){var c=await caches.open(CACHE),m=await c.match(MODEL_URL);
+    if(m){S.mbuf=await m.arrayBuffer();modelState('Real-ESRGAN General x4 · მზადაა','ok');return}}}catch(e){}
+  modelState('ჩაიტვირთება პირველი გამოყენებისას (≈5 MB, მხოლოდ ერთხელ)','');
 }
-function sizeCanvas(){
-  if(!vid||!vid.videoWidth)return;var lim=dev?dev.limits.maxTextureDimension2D:4096;
-  var sc=(eng==='1.2')?1:scale;var w=vid.videoWidth*sc,h=vid.videoHeight*sc,k=Math.min(1,lim/w,lim/h);
-  cv.width=Math.round(w*k);cv.height=Math.round(h*k);
-  info.textContent=vid.videoWidth+'×'+vid.videoHeight+' → '+cv.width+'×'+cv.height+(eng==='1.2'?' · ორიგინალი (1.2-ით დასამუშავებელი კადრი)':' · MOON4K 1.1');
+function ensureModel(onP){
+  if(S.mbuf)return Promise.resolve(true);
+  if(S.modelP)return S.modelP;
+  S.modelP=(async function(){
+    try{
+      modelState('იტვირთება…','busy');
+      var r=await fetch(MODEL_URL);if(!r.ok)throw new Error('HTTP '+r.status);
+      var tot=+r.headers.get('content-length')||5000000,rd=r.body.getReader(),ch=[],got=0;
+      for(;;){var x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;
+        var p=Math.min(99,Math.round(got/tot*100));modelState('იტვირთება: '+p+'%','busy');if(onP)onP(p)}
+      if(got<1000000)throw new Error('ფაილი არასრულია');
+      var b=new Uint8Array(got),o=0;ch.forEach(function(a){b.set(a,o);o+=a.length});
+      S.mbuf=b.buffer;S.sess=null;
+      try{if(window.caches){var c=await caches.open(CACHE);await c.put(MODEL_URL,new Response(b.slice(0).buffer))}}catch(e){}
+      modelState('Real-ESRGAN General x4 · მზადაა','ok');return true;
+    }catch(e){
+      modelState('ჩამოტვირთვა ვერ მოხერხდა — შეამოწმე ინტერნეტი','warn');return false;
+    }finally{S.modelP=null}
+  })();
+  return S.modelP;
 }
-function frame(){
-  if(!vid||!dev)return;
-  if(vid.readyState>=2&&vid.videoWidth){
-    dev.queue.writeBuffer(ubuf,0,new Float32Array((eng==='1.2'||cmpHold)?[vid.videoWidth,vid.videoHeight,0,0,0,1,1,0]:[vid.videoWidth,vid.videoHeight,P.sharp,P.den,P.thin,P.sat,P.con,0]));
-    var vf=isImg?new VideoFrame(vid,{timestamp:0}):null;var ext=dev.importExternalTexture({source:vf||vid});
-    var bg=dev.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:[{binding:0,resource:smp},{binding:1,resource:ext},{binding:2,resource:{buffer:ubuf}}]});
-    var enc=dev.createCommandEncoder();
-    var pass=enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),loadOp:'clear',storeOp:'store',clearValue:{r:0,g:0,b:0,a:1}}]});
-    pass.setPipeline(pipe);pass.setBindGroup(0,bg);pass.draw(3);pass.end();dev.queue.submit([enc.finish()]);if(vf)vf.close();
+function loadOrt(){return new Promise(function(res,rej){
+  if(window.ort)return res();
+  var sc=document.createElement('script');sc.src=ORT_URL;sc.onload=res;
+  sc.onerror=function(){rej(new Error('ძრავა ვერ ჩაიტვირთა — შეამოწმე ინტერნეტი'))};
+  document.head.appendChild(sc)})}
+async function getSession(){
+  if(S.sess)return S.sess;
+  await loadOrt();
+  try{ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;ort.env.wasm.proxy=false}catch(e){}
+  var tries=S.hasGpu?[['webgpu'],['wasm']]:[['wasm']],last;
+  for(var i=0;i<tries.length;i++){
+    try{S.sess=await ort.InferenceSession.create(S.mbuf,{executionProviders:tries[i]});S.provider=tries[i][0];renderEngine();return S.sess}
+    catch(e){last=e}
   }
-  raf=requestAnimationFrame(frame);
+  throw last||new Error('მოდელის გახსნა ვერ მოხერხდა');
 }
-inp.addEventListener('change',async function(){
-  var f=inp.files&&inp.files[0];if(!f)return;
-  if(!(await gpu()))return toast('WebGPU საჭიროა');
-  cancelAnimationFrame(raf);if(url)URL.revokeObjectURL(url);
-  isImg=/^image\//.test(f.type);
-  $('qlPlay').hidden=isImg;$('qlRec').hidden=isImg||eng==='1.2';
-  url=URL.createObjectURL(f);
-  if(isImg){
-    if(!window.VideoFrame)return toast('ფოტოს რეჟიმი ამ ბრაუზერში მიუწვდომელია (გამოიყენე Chrome)');
-    var im=new Image();
-    im.onload=function(){var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.videoWidth=c.width;c.videoHeight=c.height;c.readyState=4;c.paused=true;c.play=function(){return Promise.resolve()};c.pause=function(){};vid=c;stage.hidden=false;sizeCanvas();frame()};
-    im.onerror=function(){toast('ფოტოს გახსნა ვერ მოხერხდა')};im.src=url;return;
+
+/* ---------- input ---------- */
+function outDims(){return{w:S.W*S.scale,h:S.H*S.scale}}
+function updateEst(){
+  var el=$('qlEst'),btn=$('ql12Run');if(!S.W){return}
+  var o=outDims(),px=S.W*S.H,blocked=false,cls='ql-est',msg;
+  var T=(S.hasGpu?128:64),tiles=Math.ceil(S.W/T)*Math.ceil(S.H/T);
+  if(px>MAX_IN_PX||o.w>MAX_OUT_DIM||o.h>MAX_OUT_DIM||o.w*o.h>MAX_OUT_PX){
+    blocked=true;cls+=' warn';
+    msg='შედეგი ('+o.w+'×'+o.h+') ზედმეტად დიდი იქნება ბრაუზერისთვის. აირჩიე 2× ან გამოიყენე პატარა ფაილი.';
+  }else{
+    var speed=px<=.5e6?'სწრაფი':(px<=WARN_PX?'საშუალო':'ნელი');
+    msg='<b>'+S.W+'×'+S.H+'</b> → <b>'+o.w+'×'+o.h+'</b> · დამუშავების სიჩქარე: '+speed;
+    if(px>WARN_PX){cls+=' warn';msg+='. დიდი ფაილია — '+(S.hasGpu?'რამდენიმე წუთი შეიძლება დასჭირდეს.':'CPU-ზე ძალიან დიდხანს გაგრძელდება.')}
+    else if(!S.hasGpu){cls+=' warn';msg+='. WebGPU არ არის — CPU-ზე უფრო ნელია.'}
   }
-  vid=document.createElement('video');vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';vid.src=url;
-  vid.addEventListener('loadedmetadata',function(){stage.hidden=false;sizeCanvas();vid.play().catch(function(){});frame()});
-  vid.addEventListener('error',function(){toast('ვიდეოს გახსნა ვერ მოხერხდა')});
+  el.className=cls;el.innerHTML=msg;
+  btn.disabled=blocked;btn.setAttribute('aria-disabled',blocked);
+}
+function resetAll(){
+  if(S.busy){S.cancel=true}
+  if(S.url){URL.revokeObjectURL(S.url);S.url=null}
+  if(S.dlUrl){URL.revokeObjectURL(S.dlUrl);S.dlUrl=null}
+  vid.onerror=null;vid.onloadedmetadata=null;try{vid.pause()}catch(e){}vid.removeAttribute('src');
+  S.kind=null;S.src=null;S.W=S.H=0;$('qlInput').value='';S.ffFile=null;show('qlFfRow',false);if(ffm&&ffFileRef){try{ffm.FS.unlink('in.vid')}catch(e){}ffFileRef=null}
+  show('qlStep1',true);show('qlStage',false);show('qlProg',false);show('ql12Cmp',false);setStep(1);
+}
+function setReady(f){
+  $('qlFile').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';
+  $('qlGoT').textContent=(S.kind==='video'||S.ffFile)?'ამ კადრის გაუმჯობესება':'გაუმჯობესება';
+  show('qlStep1',false);show('qlStage',true);show('qlProg',false);show('ql12Cmp',false);setStep(2);
+  updateEst();ensureModel();
+}
+/* ---------- ffmpeg fallback (HEVC / unsupported codecs) ---------- */
+var FF_CORE='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/';
+if(window.__MOON_FF){FF_CORE=window.__MOON_FF.core}
+var ffm=null,ffP=null,ffFileRef=null,FF_MAX=8e8;
+function setNote(t,cls){var n=$('qlNote');n.className='ql-note'+(cls?' '+cls:'');n.innerHTML=t}
+var NOTE_DEFAULT='ვიდეოს შემთხვევაში მუშავდება ერთი კადრი — გააჩერე სასურველ მომენტზე და დააჭირე „ამ კადრის დამუშავებას“.';
+function loadScript(u){return new Promise(function(res,rej){var sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=function(){rej(new Error('ffmpeg ვერ ჩაიტვირთა — შეამოწმე ინტერნეტი'))};document.head.appendChild(sc)})}
+function loadFF(){
+  /* ffmpeg-ის ბირთვი პირდაპირ გვერდზე მუშაობს (worker-ის გარეშე) — ასე blob/cross-origin worker-ის შეზღუდვები არ გვეხება */
+  if(ffm)return Promise.resolve(ffm);
+  if(ffP)return ffP;
+  ffP=(async function(){
+    if(typeof createFFmpegCore!=='function')await loadScript(FF_CORE+'ffmpeg-core.js');
+    if(typeof createFFmpegCore!=='function')throw new Error('ffmpeg ვერ ჩაიტვირთა.');
+    var core=await createFFmpegCore({locateFile:function(p){return FF_CORE+p}});
+    core.setLogger(function(){});
+    ffm=core;return core;
+  })();
+  ffP.catch(function(){ffP=null});
+  return ffP;
+}
+function tick(){return new Promise(function(r){setTimeout(r,60)})}
+async function ffExtract(f,t){
+  if(f.size>FF_MAX){setNote('<b>ფაილი ძალიან დიდია</b> ('+(f.size/1048576|0)+' MB). ბრაუზერში ამ ზომის ვიდეოს გახსნა ვერ ხერხდება — ატვირთე კადრის ფოტო/სქრინშოტი.','err');return false}
+  setNote('ბრაუზერს ეს ვიდეო პირდაპირ არ შეუძლია გახსნას — ვხსნი ffmpeg-ით… პირველად ≈30 MB იტვირთება. გვერდი რამდენიმე წამით შეიძლება გაჩერდეს.','busy');
+  try{
+    var m=await loadFF();await tick();
+    if(ffFileRef!==f){try{m.FS.unlink('in.vid')}catch(e){}m.FS.writeFile('in.vid',new Uint8Array(await f.arrayBuffer()));ffFileRef=f}
+    try{m.FS.unlink('out.png')}catch(e){}
+    await tick();
+    m.setTimeout(-1);m.exec('-ss',String(t),'-i','in.vid','-frames:v','1','-y','out.png');m.reset();
+    var data;try{data=m.FS.readFile('out.png')}catch(e){throw new Error('ამ წამზე კადრი არ მოიძებნა ან ფორმატი ვერ წაიკითხა — სცადე უფრო ადრინდელი მომენტი.')}
+    return new Blob([data.slice()],{type:'image/png'});
+  }catch(e){setNote('<b>ვიდეოს გახსნა ვერ მოხერხდა.</b> '+(e&&e.message||e)+' ჩვეულებრივ გამოსავალს ფოტო/სქრინშოტი იძლევა.','err');return false}
+}
+function imgFrom(url,f,ffile){
+  var im=new Image();
+  im.onload=function(){
+    S.kind='image';S.W=im.naturalWidth;S.H=im.naturalHeight;
+    var c=document.createElement('canvas');c.width=S.W;c.height=S.H;c.getContext('2d').drawImage(im,0,0);S.src=c;
+    var k=Math.min(1,1600/S.W);prev.width=Math.round(S.W*k);prev.height=Math.round(S.H*k);
+    prev.getContext('2d').drawImage(im,0,0,prev.width,prev.height);
+    prev.hidden=false;vid.hidden=true;
+    S.ffFile=ffile||null;show('qlFfRow',!!ffile);
+    setNote(NOTE_DEFAULT);
+    setReady(f);
+  };
+  im.onerror=function(){resetAll();toast('ფოტოს გახსნა ვერ მოხერხდა.')};
+  im.src=url;
+}
+async function viaFF(f,t){
+  var blob=await ffExtract(f,t);if(!blob)return;
+  if(S.url)URL.revokeObjectURL(S.url);S.url=URL.createObjectURL(blob);
+  $('qlFfT').value=t;imgFrom(S.url,f,f);
+}
+$('qlFfGo').addEventListener('click',async function(){
+  if(!S.ffFile)return;var b=this;b.disabled=true;
+  var t=Math.max(0,parseFloat($('qlFfT').value)||0);
+  await viaFF(S.ffFile,t);b.disabled=false;
 });
-$('qlEngines').addEventListener('click',function(e){
-  var b=e.target.closest('.ql-eng');if(!b)return;
-  [].forEach.call(this.children,function(x){x.classList.toggle('is-on',x===b);x.setAttribute('aria-checked',x===b)});
-  eng=b.getAttribute('data-e');applyEng();
-});
-$('qlScale').addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b)return;scale=+b.getAttribute('data-v');
-  [].forEach.call(this.children,function(x){x.classList.toggle('is-on',x===b)});sizeCanvas();
-});
-[['sharp','q-sharp','qv-sharp'],['thin','q-thin','qv-thin'],['den','q-den','qv-den'],['sat','q-sat','qv-sat'],['con','q-con','qv-con']].forEach(function(a){
-  var r=$(a[1]),o=$(a[2]);r.addEventListener('input',function(){P[a[0]]=+r.value;o.textContent=(+r.value).toFixed(2)});
-});
-$('qlPlay').addEventListener('click',function(){if(!vid)return;vid.paused?vid.play():vid.pause()});
-(function(){var b=$('qlHold');function on(e){e.preventDefault();cmpHold=true;b.textContent='👁 ორიგინალია'}function off(){cmpHold=false;b.textContent='👁 დაჭერით ორიგინალი'}
-['pointerdown'].forEach(function(n){b.addEventListener(n,on)});['pointerup','pointerleave','pointercancel'].forEach(function(n){b.addEventListener(n,off)});})();
-$('qlRec').addEventListener('click',function(){
-  if(!vid||!window.MediaRecorder)return toast('ჩაწერა ამ ბრაუზერში მიუწვდომელია');
-  if(rec&&rec.state==='recording'){rec.stop();return}
-  var st=cv.captureStream(30);
-  try{var vs=vid.captureStream?vid.captureStream():null;if(vs)vs.getAudioTracks().forEach(function(t){st.addTrack(t)})}catch(e){}
-  var ch=[];rec=new MediaRecorder(st,{mimeType:'video/webm',videoBitsPerSecond:20000000});
-  rec.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};
-  rec.onstop=function(){vid.loop=true;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='moon4k-'+eng+'.webm';a.click();$('qlRec').textContent='⬇ დამუშავებული ვიდეოს შენახვა'};
-  vid.loop=false;vid.onended=function(){if(rec&&rec.state==='recording')rec.stop()};
-  vid.currentTime=0;vid.play();rec.start();$('qlRec').textContent='■ ჩაწერა… (შესაჩერებლად დააჭირე)';
-});
-window.__qlVid=function(){return vid};
-gpu();
+
+function handleFile(f){
+  if(!f)return;
+  var isImg=/^image\//.test(f.type),isVid=/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm|mkv|avi|hevc)$/i.test(f.name);
+  if(!isImg&&!isVid)return toast('მხარდაჭერილია მხოლოდ ფოტო და ვიდეო ფაილები.');
+  resetAll();setNote(NOTE_DEFAULT);
+  S.url=URL.createObjectURL(f);
+  if(isImg&&!/^video\//.test(f.type)){imgFrom(S.url,f,null);return}
+  S.kind='video';prev.hidden=true;vid.hidden=false;
+  var retried=false;
+  async function fallback(){
+    try{vid.pause()}catch(e){}vid.onerror=null;vid.onloadedmetadata=null;vid.removeAttribute('src');
+    await viaFF(f,0);
+  }
+  function load(u){
+    vid.onloadedmetadata=function(){S.W=vid.videoWidth;S.H=vid.videoHeight;if(!S.W){fallback();return}setReady(f)};
+    vid.onerror=function(){
+      if(!vid.getAttribute('src'))return;
+      if(!retried){retried=true;try{vid.pause()}catch(e){}if(S.url)URL.revokeObjectURL(S.url);S.url=URL.createObjectURL(new Blob([f],{type:'video/mp4'}));load(S.url);return}
+      fallback();
+    };
+    vid.src=u;
+  }
+  load(S.url);
+}
+var inp=$('qlInput'),drop=$('qlDrop');
+inp.addEventListener('change',function(){handleFile(inp.files&&inp.files[0])});
+['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('is-over')})});
+['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('is-over')})});
+drop.addEventListener('drop',function(e){handleFile(e.dataTransfer&&e.dataTransfer.files[0])});
+$('qlChange').addEventListener('click',resetAll);
+$('qlAgain').addEventListener('click',resetAll);
+
+function bindSeg(id,key){
+  $(id).addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    S[key]=key==='scale'?+b.getAttribute('data-v'):b.getAttribute('data-v');
+    [].forEach.call(this.children,function(x){var on=x===b;x.classList.toggle('is-on',on);x.setAttribute('aria-checked',on)});
+    updateEst();
+  });
+}
+bindSeg('qlScale','scale');bindSeg('qlFmt','fmt');
+
+/* ---------- compare slider ---------- */
+function setCmp(v){v=Math.max(0,Math.min(100,v));$('ql12Rng').value=v;$('ql12Orig').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('ql12Ln').style.left=v+'%'}
+$('ql12Rng').addEventListener('input',function(){setCmp(+this.value)});
+(function(){var box=$('qlCmpBox'),drag=false;
+  function mv(e){var r=box.getBoundingClientRect();setCmp((e.clientX-r.left)/r.width*100)}
+  box.addEventListener('pointerdown',function(e){drag=true;try{box.setPointerCapture(e.pointerId)}catch(_){}mv(e)});
+  box.addEventListener('pointermove',function(e){if(drag)mv(e)});
+  ['pointerup','pointercancel'].forEach(function(n){box.addEventListener(n,function(){drag=false})});
 })();
 
-(function(){
-var $=function(i){return document.getElementById(i)};
-var sess=null,mbuf=null;window.__ql12Auto=function(b){mbuf=b;sess=null;$('ql12Name').textContent='✓ MOON4K 1.2';st('მოდელი ავტომატურად ჩაიტვირთა.')};
-function st(t){$('ql12St').textContent=t}
-var ML=false;
-async function getModel(){
-  if(mbuf||ML)return;ML=true;
-  var U='https://huggingface.co/baker76/upscale-models/resolve/main/RealESR_General_x4.onnx',K='moon4k-1.2-model-v1';
-  try{
-    try{if(window.caches){var c=await caches.open(K),m=await c.match(U);if(m){mbuf=await m.arrayBuffer();sess=null;$('ql12Name').textContent='✓ მოდელი მზადაა';st('მოდელი მზადაა.');ML=false;return}}}catch(e){}
-    st('მოდელი იტვირთება…');$('ql12Name').textContent='იტვირთება…';
-    var r=await fetch(U);if(!r.ok)throw new Error('HTTP '+r.status);
-    var tot=+r.headers.get('content-length')||5000000,rd=r.body.getReader(),ch=[],got=0;
-    for(;;){var x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;st('მოდელი იტვირთება: '+Math.min(99,Math.round(got/tot*100))+'%')}
-    if(got<1000000)throw new Error('ფაილი არასრულია');
-    var b=new Uint8Array(got),o=0;ch.forEach(function(a){b.set(a,o);o+=a.length});
-    mbuf=b.buffer;sess=null;
-    try{if(window.caches){var c2=await caches.open(K);await c2.put(U,new Response(b.slice(0).buffer))}}catch(e){}
-    $('ql12Name').textContent='✓ მოდელი მზადაა';st('მოდელი ჩამოტვირთულია.');
-  }catch(e){$('ql12Name').textContent='⬇ სცადე თავიდან';st('მოდელის ჩამოტვირთვა ვერ მოხერხდა ('+(e&&e.message||e)+'). შეამოწმე ინტერნეტი.')}
-  ML=false;
+/* ---------- processing ---------- */
+$('qlCancel').addEventListener('click',function(){S.cancel=true;st('ვაუქმებ…')});
+function progress(p,title,sub){
+  $('qlBarFill').style.width=(p*100).toFixed(1)+'%';$('qlPP').textContent=Math.round(p*100)+'%';
+  if(title)$('qlPT').textContent=title;if(sub!==undefined)st(sub);
 }
-window.__ql12Get=getModel;
-$('ql12Pick').addEventListener('click',getModel);
-$('ql12Rng').addEventListener('input',function(){var v=+this.value;$('ql12Orig').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('ql12Ln').style.left=v+'%'});
-
-$('ql12Model').addEventListener('change',function(){var f=this.files[0];if(!f)return;if(!/\.onnx$/i.test(f.name)){mbuf=null;sess=null;this.value='';$('ql12Name').textContent='აირჩიე მოდელის ფაილი';return st('ეს ფაილი ('+f.name+') არ არის MOON4K 1.2 მოდელი. სურათი ან ვიდეო აქ არ გამოდგება.')}f.arrayBuffer().then(function(b){mbuf=b;sess=null;$('ql12Name').textContent='✓ '+f.name;st('მოდელი არჩეულია.')})});
-function loadOrt(){return new Promise(function(res,rej){if(window.ort)return res();var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js';sc.onload=res;sc.onerror=function(){rej(new Error('ძრავა ვერ ჩაიტვირთა (შეამოწმე ინტერნეტი)'))};document.head.appendChild(sc)})}
-$('ql12Run').addEventListener('click',async function(){
-  var vid=document.querySelector('#qlStage')&&window.__qlVid&&window.__qlVid();
-  if(!vid)return st('ჯერ აირჩიე ვიდეო.');
-  if(!mbuf){await getModel();if(!mbuf)return}
+async function run(){
+  if(S.busy||!S.W)return;
+  S.busy=true;S.cancel=false;
+  var W=S.W,H=S.H,s=S.scale,t0=Date.now();
+  var src=document.createElement('canvas');src.width=W;src.height=H;
+  var sx=src.getContext('2d',{willReadFrequently:true});
+  if(S.kind==='video')sx.drawImage(vid,0,0,W,H);else sx.drawImage(S.src,0,0);
+  show('qlStage',false);show('ql12Cmp',false);show('qlProg',true);
+  progress(0,'ვამზადებ…','');$('qlGpuDot').classList.add('busy');
   try{
-    st('ვტვირთავ ძრავას…');await loadOrt();
-    if(!sess){st('მოდელს ვხსნი…');sess=await ort.InferenceSession.create(mbuf,{executionProviders:['webgpu','wasm']})}
-    var W=vid.videoWidth,H=vid.videoHeight;
-    if(W*H>960*540&&!confirm('კადრი დიდია ('+W+'×'+H+'), შეიძლება ძალიან ნელი იყოს. გავაგრძელო?'))return st('გაუქმდა.');
-    var src=document.createElement('canvas');src.width=W;src.height=H;var sx=src.getContext('2d',{willReadFrequently:true});sx.drawImage(vid,0,0,W,H);
-    var T=64,PAD=8,scale=0,out=null,ox=null,nt=Math.ceil(W/T)*Math.ceil(H/T),k=0;
+    var ok=await ensureModel(function(p){progress(0,'მოდელის ჩამოტვირთვა','ჩამოტვირთვა: '+p+'%')});
+    if(!ok)throw new Error('მოდელი ვერ ჩაიტვირთა. შეამოწმე ინტერნეტი და სცადე თავიდან.');
+    progress(0,'ვხსნი ძრავას…','ნეირონული მოდელის ინიციალიზაცია');
+    var sess=await getSession();
+    var T=S.provider==='webgpu'?128:64,PAD=10;
+    var out=$('ql12Out');out.width=W*s;out.height=H*s;
+    var ox=out.getContext('2d');ox.imageSmoothingQuality='high';
+    var tmp=document.createElement('canvas'),tx2=tmp.getContext('2d');
+    var nt=Math.ceil(W/T)*Math.ceil(H/T),k=0,inName=sess.inputNames[0],outName=sess.outputNames[0];
     for(var ty=0;ty<H;ty+=T)for(var tx=0;tx<W;tx+=T){
+      if(S.cancel)throw new Error('__cancel');
       var x0=Math.max(0,tx-PAD),y0=Math.max(0,ty-PAD),x1=Math.min(W,tx+T+PAD),y1=Math.min(H,ty+T+PAD),w=x1-x0,h=y1-y0;
-      var d=sx.getImageData(x0,y0,w,h).data,a=new Float32Array(3*w*h);
-      for(var i=0;i<w*h;i++){a[i]=d[i*4]/255;a[w*h+i]=d[i*4+1]/255;a[2*w*h+i]=d[i*4+2]/255}
-      var inName=sess.inputNames[0],feeds={};feeds[inName]=new ort.Tensor('float32',a,[1,3,h,w]);
-      var r=await sess.run(feeds),o=r[sess.outputNames[0]],oh=o.dims[2],ow=o.dims[3];
-      if(!scale){scale=Math.round(ow/w);out=$('ql12Out');out.width=W*scale;out.height=H*scale;ox=out.getContext('2d')}
-      var id=ox.createImageData(ow,oh),dd=o.data,n=ow*oh;
-      for(var j=0;j<n;j++){id.data[j*4]=Math.max(0,Math.min(255,dd[j]*255));id.data[j*4+1]=Math.max(0,Math.min(255,dd[n+j]*255));id.data[j*4+2]=Math.max(0,Math.min(255,dd[2*n+j]*255));id.data[j*4+3]=255}
-      var tmp=document.createElement('canvas');tmp.width=ow;tmp.height=oh;tmp.getContext('2d').putImageData(id,0,0);
-      var cx=(tx-x0)*scale,cy=(ty-y0)*scale,cw=Math.min(T,W-tx)*scale,ch=Math.min(T,H-ty)*scale;
-      ox.drawImage(tmp,cx,cy,cw,ch,tx*scale,ty*scale,cw,ch);
-      st('მუშავდება: '+(++k)+' / '+nt);
+      var d=sx.getImageData(x0,y0,w,h).data,a=new Float32Array(3*w*h),wh=w*h;
+      for(var i=0;i<wh;i++){a[i]=d[i*4]/255;a[wh+i]=d[i*4+1]/255;a[2*wh+i]=d[i*4+2]/255}
+      var feeds={};feeds[inName]=new ort.Tensor('float32',a,[1,3,h,w]);
+      var r=await sess.run(feeds),o=r[outName],oh=o.dims[2],ow=o.dims[3],dd=o.data,n=ow*oh;
+      var id=tx2.createImageData(ow,oh);
+      for(var j=0;j<n;j++){
+        id.data[j*4]=Math.max(0,Math.min(255,dd[j]*255));id.data[j*4+1]=Math.max(0,Math.min(255,dd[n+j]*255));
+        id.data[j*4+2]=Math.max(0,Math.min(255,dd[2*n+j]*255));id.data[j*4+3]=255}
+      tmp.width=ow;tmp.height=oh;tx2.putImageData(id,0,0);
+      var m=ow/w,tw=Math.min(T,W-tx),th=Math.min(T,H-ty);
+      ox.drawImage(tmp,(tx-x0)*m,(ty-y0)*m,tw*m,th*m,tx*s,ty*s,tw*s,th*s);
+      k++;var el=(Date.now()-t0)/1000,eta=el/k*(nt-k);
+      progress(k/nt,'მუშავდება…','ფრაგმენტი '+k+' / '+nt+' · დარჩა ≈ '+fmtTime(eta));
+      if(k%4===0)await new Promise(function(r){setTimeout(r,0)});
     }
-    $('ql12Cmp').hidden=false;var og=$('ql12Orig');og.width=out.width;og.height=out.height;og.getContext('2d').drawImage(src,0,0,og.width,og.height);var dl=$('ql12Dl');dl.href=out.toDataURL('image/png');dl.hidden=false;
-    st('მზადაა: '+W+'×'+H+' → '+out.width+'×'+out.height+' ('+scale+'×)');
-  }catch(e){st('შეცდომა: '+(e&&e.message||e)+' — მოდელის ფაილი ვერ გამოიყენება.')}
-});
+    progress(1,'ვამთავრებ…','შედეგის მომზადება');
+    var og=$('ql12Orig');og.width=out.width;og.height=out.height;
+    var oc=og.getContext('2d');oc.imageSmoothingQuality='high';oc.drawImage(src,0,0,og.width,og.height);
+    await prepareDownload(out);
+    $('qlResInfo').textContent=W+'×'+H+' → '+out.width+'×'+out.height+' · '+s+'× · '+fmtTime((Date.now()-t0)/1000);
+    setCmp(50);show('qlProg',false);show('ql12Cmp',true);setStep(3);
+  }catch(e){
+    show('qlProg',false);
+    if(e&&e.message==='__cancel'){show('qlStage',true);toast('დამუშავება გაუქმდა.')}
+    else{show('qlStage',true);toast('შეცდომა: '+(e&&e.message||e));console.error(e)}
+  }
+  $('qlGpuDot').classList.remove('busy');renderEngine();
+  S.busy=false;
+}
+function prepareDownload(out){
+  return new Promise(function(res){
+    var jpg=S.fmt==='jpg',c=out;
+    if(jpg){c=document.createElement('canvas');c.width=out.width;c.height=out.height;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(out,0,0)}
+    c.toBlob(function(b){
+      if(S.dlUrl)URL.revokeObjectURL(S.dlUrl);
+      var a=$('ql12Dl');
+      if(!b){a.removeAttribute('href');return res()}
+      S.dlUrl=URL.createObjectURL(b);a.href=S.dlUrl;
+      a.download='moon4k-1.2-'+S.scale+'x.'+(jpg?'jpg':'png');
+      a.textContent='⬇ ჩამოტვირთვა ('+(jpg?'JPG':'PNG')+' · '+(b.size/1048576).toFixed(1)+' MB)';
+      res();
+    },jpg?'image/jpeg':'image/png',.95);
+  });
+}
+$('ql12Run').addEventListener('click',run);
+
+detectEngine();checkModelCache();
 })();
 </script>
 </body>
