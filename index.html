@@ -7865,7 +7865,7 @@ document.addEventListener('moon:user',function(){try{if(window.__moonAcct||docum
       <span>JPG · PNG · WEBP · MP4 · MOV · WEBM</span>
       <input type="file" id="qlInput" accept="video/*,image/*" hidden>
     </label>
-    <p class="ql-note" id="qlNote">ვიდეოს შემთხვევაში მუშავდება ერთი კადრი — გააჩერე სასურველ მომენტზე და დააჭირე „ამ კადრის დამუშავებას“.</p>
+    <p class="ql-note" id="qlNote">ვიდეოს შემთხვევაში შეგიძლია დაამუშაო ერთი კადრი (გააჩერე სასურველ მომენტზე) ან მთელი ვიდეო — შედეგი MP4 ფაილად ჩაიწერება.</p>
   </section>
 
   <section class="ql-panel" id="qlStage" hidden>
@@ -7884,6 +7884,30 @@ document.addEventListener('moon:user',function(){try{if(window.__moonAcct||docum
     </div>
 
     <div class="ql-opts">
+      <div class="ql-opt ql-wide">
+        <label>ნეირონული მოდელი</label>
+        <div class="ql-seg ql-seg4" id="qlModel" role="radiogroup">
+          <button type="button" data-v="general" role="radio" aria-checked="false">Real-ESRGAN <small>≈5 MB · უნივერსალური</small></button>
+          <button type="button" data-v="ultra" role="radio" aria-checked="false">UltraSharp V2 <small>≈52 MB · სრული</small></button>
+          <button type="button" data-v="lite" role="radio" aria-checked="false">UltraSharp V2 Lite <small>≈30 MB · მსუბუქი</small></button>
+          <button type="button" data-v="clear" role="radio" aria-checked="false">ClearReality V1 <small>≈1.9 MB · ძალიან სწრაფი</small></button>
+        </div>
+      </div>
+      <div class="ql-opt ql-wide" id="qlModeRow" hidden>
+        <label>დამუშავების რეჟიმი</label>
+        <div class="ql-seg" id="qlMode" role="radiogroup">
+          <button type="button" data-v="frame" class="is-on" role="radio" aria-checked="true">ერთი კადრი <small>შედეგი ფოტოდ</small></button>
+          <button type="button" data-v="video" role="radio" aria-checked="false">მთელი ვიდეო <small>შედეგი MP4 ფაილად</small></button>
+        </div>
+      </div>
+      <div class="ql-opt ql-wide" id="qlFpsRow" hidden>
+        <label>კადრების სიხშირე</label>
+        <div class="ql-seg ql-seg3" id="qlFps" role="radiogroup">
+          <button type="button" data-v="orig" class="is-on" role="radio" aria-checked="true">ორიგინალი <small>საუკეთესო</small></button>
+          <button type="button" data-v="30" role="radio" aria-checked="false">30 fps <small>უფრო სწრაფი</small></button>
+          <button type="button" data-v="24" role="radio" aria-checked="false">24 fps <small>ყველაზე სწრაფი</small></button>
+        </div>
+      </div>
       <div class="ql-opt">
         <label>გარჩევადობა</label>
         <div class="ql-seg" id="qlScale" role="radiogroup">
@@ -7912,6 +7936,7 @@ document.addEventListener('moon:user',function(){try{if(window.__moonAcct||docum
 
   <section class="ql-panel" id="ql12Cmp" hidden>
     <div class="ql-rh"><b>შედეგი მზადაა</b><span id="qlResInfo"></span></div>
+    <video id="qlOutVid" controls playsinline hidden></video>
     <div class="ql-cmp" id="qlCmpBox">
       <canvas id="ql12Out"></canvas>
       <canvas id="ql12Orig"></canvas>
@@ -7931,12 +7956,12 @@ document.addEventListener('moon:user',function(){try{if(window.__moonAcct||docum
       <div class="ql-feat"><b>დეტალების აღდგენა</b><p>ნეირონული ქსელი აღადგენს წვრილ დეტალებს და ტექსტურას, რომლებიც ორიგინალში დაკარგულია.</p></div>
       <div class="ql-feat"><b>არტეფაქტების მოშორება</b><p>ასუფთავებს შეკუმშვის „კუბიკებს“ და ძლიერ ხმაურს, ბუნებრივი გამოსახულების შენარჩუნებით.</p></div>
       <div class="ql-feat"><b>ანიმე და რეალური ფოტო</b><p>ერთი მოდელი კარგად მუშაობს როგორც ანიმეზე და ილუსტრაციაზე, ისე რეალისტურ გამოსახულებაზე.</p></div>
-      <div class="ql-feat"><b>სრული კონფიდენციალურობა</b><p>ფაილი არ ტოვებს შენს მოწყობილობას. მოდელი (≈5 MB) მხოლოდ ერთხელ ჩამოიტვირთება და ინახება ბრაუზერში.</p></div>
+      <div class="ql-feat"><b>სრული კონფიდენციალურობა</b><p>ფაილი არ ტოვებს შენს მოწყობილობას. არჩეული მოდელი მხოლოდ ერთხელ ჩამოიტვირთება და ინახება ბრაუზერში.</p></div>
     </div>
     <table class="ql-spec">
-      <tr><th>მოდელი</th><td>Real-ESRGAN General x4</td></tr>
+      <tr><th>მოდელი</th><td>Real-ESRGAN General x4 · UltraSharp V2 (+Lite) · ClearReality V1</td></tr>
       <tr><th>გაზრდა</th><td>2× და 4×</td></tr>
-      <tr><th>შეყვანა</th><td>ფოტო ან ვიდეოს ერთი კადრი</td></tr>
+      <tr><th>შეყვანა</th><td>ფოტო, ვიდეოს ერთი კადრი ან მთელი ვიდეო (MP4)</td></tr>
       <tr><th>დამუშავება</th><td>WebGPU (სწრაფი) ან CPU (ნელი, რეზერვი)</td></tr>
       <tr><th>რეკომენდებული ზომა</th><td>1920×1080-მდე</td></tr>
     </table>
@@ -38313,23 +38338,49 @@ html body .mn-view[data-view="quality"]{max-width:880px}
   #qlView .ql-steps li.is-on span{display:inline}
   #qlView .ql-drop{padding:30px 14px}
 }
+#qlView .ql-opt.ql-wide{grid-column:1/-1}
+#qlView .ql-seg.ql-seg3{grid-template-columns:repeat(3,1fr)}
+#qlView .ql-seg.ql-seg4{grid-template-columns:repeat(4,1fr)}
+#qlView .ql-seg.ql-seg4 button{font-size:13.5px;padding:10px 6px}
+#qlView .ql-seg.ql-seg3 button{font-size:14px}
+#qlView #qlOutVid{width:100%;max-height:72vh;border-radius:12px;background:#000;display:block}
+#qlView [hidden]{display:none!important}
+@media(max-width:620px){#qlView .ql-seg.ql-seg4{grid-template-columns:1fr 1fr}#qlView .ql-seg.ql-seg3{grid-template-columns:1fr}}
 </style>
 <script id="ql-js">
 (function(){
 var $=function(i){return document.getElementById(i)};
 if(!$('qlView'))return;
-var MODEL_URL='https://huggingface.co/baker76/upscale-models/resolve/main/RealESR_General_x4.onnx',CACHE='moon4k-1.2-model-v1';
+var HF='https://huggingface.co/';
+/* ---------- ნეირონული მოდელები (ყველა 4×, ONNX fp32) ---------- */
+var MODELS={
+  general:{name:'Real-ESRGAN General x4',size:'≈5 MB',min:1e6,urls:[HF+'baker76/upscale-models/resolve/main/RealESR_General_x4.onnx']},
+  ultra:{name:'UltraSharp V2',size:'≈52 MB',min:45e6,urls:[HF+'Kim2091/UltraSharpV2/resolve/main/4x-UltraSharpV2_fp32_op17.onnx',HF+'yuvraj108c/ComfyUI-Upscaler-Onnx/resolve/main/4x-UltraSharpV2.onnx']},
+  lite:{name:'UltraSharp V2 Lite',size:'≈30 MB',min:25e6,urls:[HF+'Kim2091/UltraSharpV2/resolve/main/4x-UltraSharpV2_Lite_fp32_op17.onnx',HF+'yuvraj108c/ComfyUI-Upscaler-Onnx/resolve/main/4x-UltraSharpV2_Lite.onnx']},
+  clear:{name:'ClearReality V1',size:'≈1.9 MB',min:1.2e6,urls:[HF+'yuvraj108c/ComfyUI-Upscaler-Onnx/resolve/main/4x-ClearRealityV1.onnx']}
+};
+var CACHE='moon4k-1.2-model-v1';
 var ORT_URL='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js';
+var MP4_URLS=['https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js','https://unpkg.com/mp4-muxer@5.1.3/build/mp4-muxer.js'];
+var WEBM_URLS=['https://cdn.jsdelivr.net/npm/webm-muxer@5.0.2/build/webm-muxer.js','https://unpkg.com/webm-muxer@5.0.2/build/webm-muxer.js'];
 var MAX_IN_PX=40e6,MAX_OUT_PX=100e6,MAX_OUT_DIM=16384,WARN_PX=1920*1080;
+var VID_MAX_DIM=4096,VID_MAX_PX=4096*2304,AUD_MAX=400e6;
 
-var S={kind:null,url:null,W:0,H:0,src:null,scale:2,fmt:'png',mbuf:null,sess:null,provider:null,hasGpu:false,gpuName:'',busy:false,cancel:false,modelP:null,dlUrl:null};
+var S={kind:null,url:null,W:0,H:0,src:null,scale:2,fmt:'png',model:'general',mode:'frame',fps:'orig',fpsOrig:0,hasAud:null,dur:0,file:null,
+  mbuf:null,mkey:null,sess:null,provider:null,hasGpu:false,gpuName:'',busy:false,cancel:false,modelP:null,dlUrl:null,
+  vUrl:null,tUrl:null,win:0,warm:'',ffFile:null};
+try{var sm=localStorage.getItem('moon4k.model');if(sm&&MODELS[sm])S.model=sm}catch(e){}
+var CAN_VIDEO=typeof VideoEncoder!=='undefined'&&typeof VideoFrame!=='undefined';
 var vid=$('qlVideo'),prev=$('qlPrev');
 
-function toast(t){var tz=$('qlToast');tz.textContent=t;tz.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){tz.classList.remove('show')},3600)}
+function toast(t){var tz=$('qlToast');tz.textContent=t;tz.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){tz.classList.remove('show')},4200)}
 function st(t){$('ql12St').textContent=t}
-function fmtTime(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r}
+function fmtTime(s){s=Math.max(0,Math.round(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return(h?h+':'+(m<10?'0':''):'')+m+':'+(r<10?'0':'')+r}
 function setStep(n){[1,2,3].forEach(function(i){var li=$('qlS'+i);li.classList.toggle('is-on',i===n);li.classList.toggle('is-done',i<n)})}
-function show(id,on){$(id).hidden=!on}
+function show(id,on){var e=$(id);if(e)e.hidden=!on}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function isVid(){return S.kind==='video'||!!S.ffFile}
+function vidMode(){return CAN_VIDEO&&isVid()&&S.mode==='video'}
 
 /* ---------- engine ---------- */
 function renderEngine(){
@@ -38347,58 +38398,160 @@ async function detectEngine(){
 
 /* ---------- model ---------- */
 function modelState(txt,cls){$('ql12Name').textContent=txt;$('qlModelDot').className='ql-dot '+(cls||'')}
+function curM(){return MODELS[S.model]}
+function notCachedTxt(){return curM().name+' · ჩაიტვირთება პირველი გამოყენებისას ('+curM().size+', მხოლოდ ერთხელ)'}
 async function checkModelCache(){
-  try{if(window.caches){var c=await caches.open(CACHE),m=await c.match(MODEL_URL);
-    if(m){S.mbuf=await m.arrayBuffer();modelState('Real-ESRGAN General x4 · მზადაა','ok');return}}}catch(e){}
-  modelState('ჩაიტვირთება პირველი გამოყენებისას (≈5 MB, მხოლოდ ერთხელ)','');
+  var key=S.model,M=MODELS[key];
+  try{if(window.caches){var c=await caches.open(CACHE);
+    for(var i=0;i<M.urls.length;i++){var m=await c.match(M.urls[i]);
+      if(m){var b=await m.arrayBuffer();if(key!==S.model)return;
+        if(b.byteLength>=M.min){S.mbuf=b;S.mkey=key;S.sess=null;modelState(M.name+' · მზადაა','ok');return}}}}}catch(e){}
+  if(key===S.model&&!S.mbuf)modelState(notCachedTxt(),'');
+}
+function releaseSession(){try{if(S.sess&&S.sess.release)S.sess.release()}catch(e){}S.sess=null;S.provider=null;S.win=0;S.warm='';renderEngine()}
+async function downloadModel(M,onP){
+  var lastErr;
+  for(var u=0;u<M.urls.length;u++){
+    var url=M.urls[u];
+    try{
+      var r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
+      var len=+r.headers.get('content-length')||0,tot=len||M.min*1.1,rd=r.body.getReader(),ch=[],got=0;
+      for(;;){var x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;
+        var p=Math.min(99,Math.round(got/tot*100));modelState(M.name+' · იტვირთება: '+p+'%','busy');if(onP)onP(p)}
+      if(got<M.min||(len&&got!==len))throw new Error('ფაილი არასრულია');
+      var b=new Uint8Array(got),o=0;ch.forEach(function(a){b.set(a,o);o+=a.length});
+      try{if(window.caches){var c=await caches.open(CACHE);await c.put(url,new Response(b.slice(0).buffer))}}catch(e){}
+      return b.buffer;
+    }catch(e){lastErr=e}
+  }
+  throw lastErr||new Error('ჩამოტვირთვა ვერ მოხერხდა');
 }
 function ensureModel(onP){
-  if(S.mbuf)return Promise.resolve(true);
+  if(S.mbuf&&S.mkey===S.model)return Promise.resolve(true);
   if(S.modelP)return S.modelP;
+  var key=S.model,M=MODELS[key];
   S.modelP=(async function(){
     try{
-      modelState('იტვირთება…','busy');
-      var r=await fetch(MODEL_URL);if(!r.ok)throw new Error('HTTP '+r.status);
-      var tot=+r.headers.get('content-length')||5000000,rd=r.body.getReader(),ch=[],got=0;
-      for(;;){var x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;
-        var p=Math.min(99,Math.round(got/tot*100));modelState('იტვირთება: '+p+'%','busy');if(onP)onP(p)}
-      if(got<1000000)throw new Error('ფაილი არასრულია');
-      var b=new Uint8Array(got),o=0;ch.forEach(function(a){b.set(a,o);o+=a.length});
-      S.mbuf=b.buffer;S.sess=null;
-      try{if(window.caches){var c=await caches.open(CACHE);await c.put(MODEL_URL,new Response(b.slice(0).buffer))}}catch(e){}
-      modelState('Real-ESRGAN General x4 · მზადაა','ok');return true;
+      modelState(M.name+' · იტვირთება…','busy');
+      var b=await downloadModel(M,onP);
+      if(key!==S.model)return false;
+      S.mbuf=b;S.mkey=key;releaseSession();
+      modelState(M.name+' · მზადაა','ok');return true;
     }catch(e){
-      modelState('ჩამოტვირთვა ვერ მოხერხდა — შეამოწმე ინტერნეტი','warn');return false;
+      if(key===S.model)modelState(M.name+' · ჩამოტვირთვა ვერ მოხერხდა — შეამოწმე ინტერნეტი','warn');
+      return false;
     }finally{S.modelP=null}
   })();
   return S.modelP;
 }
-function loadOrt(){return new Promise(function(res,rej){
-  if(window.ort)return res();
-  var sc=document.createElement('script');sc.src=ORT_URL;sc.onload=res;
-  sc.onerror=function(){rej(new Error('ძრავა ვერ ჩაიტვირთა — შეამოწმე ინტერნეტი'))};
-  document.head.appendChild(sc)})}
-async function getSession(){
-  if(S.sess)return S.sess;
+function selectModel(k){
+  if(!MODELS[k]||k===S.model||S.busy)return;
+  S.model=k;S.mbuf=null;S.mkey=null;releaseSession();
+  try{localStorage.setItem('moon4k.model',k)}catch(e){}
+  syncSeg('qlModel',k);modelState(notCachedTxt(),'');
+  checkModelCache().then(function(){if(S.W&&!S.mbuf)ensureModel()});
+}
+function loadAny(urls,test){
+  return new Promise(function(res,rej){
+    var i=0;
+    (function next(){
+      if(test()){return res()}
+      if(i>=urls.length)return rej(new Error('ბიბლიოთეკა ვერ ჩაიტვირთა — შეამოწმე ინტერნეტი'));
+      var sc=document.createElement('script');sc.src=urls[i++];sc.onload=function(){test()?res():next()};sc.onerror=next;document.head.appendChild(sc);
+    })();
+  });
+}
+function loadOrt(){return loadAny([ORT_URL],function(){return !!window.ort}).catch(function(){throw new Error('ძრავა ვერ ჩაიტვირთა — შეამოწმე ინტერნეტი')})}
+async function getSession(forceWasm){
+  if(S.sess&&!forceWasm)return S.sess;
   await loadOrt();
   try{ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;ort.env.wasm.proxy=false}catch(e){}
-  var tries=S.hasGpu?[['webgpu'],['wasm']]:[['wasm']],last;
+  var tries=(S.hasGpu&&!forceWasm)?[['webgpu'],['wasm']]:[['wasm']],last;
   for(var i=0;i<tries.length;i++){
-    try{S.sess=await ort.InferenceSession.create(S.mbuf,{executionProviders:tries[i]});S.provider=tries[i][0];renderEngine();return S.sess}
+    try{S.sess=await ort.InferenceSession.create(S.mbuf,{executionProviders:tries[i],graphOptimizationLevel:'all'});S.provider=tries[i][0];renderEngine();return S.sess}
     catch(e){last=e}
   }
   throw last||new Error('მოდელის გახსნა ვერ მოხერხდა');
 }
+function winNow(){return S.win||(S.provider==='webgpu'?160:96)}
+/* ერთხელ ვამოწმებთ: ფორმის შეზღუდვა / WebGPU-ს მხარდაჭერა; საჭიროებისას ავტომატურად გადავდივართ CPU-ზე */
+async function warmup(sess){
+  for(var att=0;att<4;att++){
+    var key=S.mkey+'|'+S.provider+'|'+winNow();
+    if(S.warm===key)return sess;
+    var w=winNow();
+    try{
+      var f={};f[sess.inputNames[0]]=new ort.Tensor('float32',new Float32Array(3*w*w),[1,3,w,w]);
+      await sess.run(f);S.warm=key;return sess;
+    }catch(e){
+      var msg=String(e&&e.message||e),mm=/Got:\s*\d+\s*Expected:\s*(\d+)/.exec(msg);
+      if(mm){S.win=+mm[1];continue}
+      if(S.provider==='webgpu'){S.sess=null;S.provider=null;sess=await getSession(true);continue}
+      throw e;
+    }
+  }
+  throw new Error('მოდელის გაშვება ვერ მოხერხდა.');
+}
+
+/* ---------- ფრაგმენტული (tile) გაზრდა: ერთი კადრი canvas-იდან ---------- */
+function makeUp(sess,W,H,s){
+  var win=winNow(),PAD=16,T=win-2*PAD;
+  if(S.win){PAD=Math.min(16,Math.max(0,(win-16)>>1));T=win-2*PAD;if(T<8)throw new Error('მოდელის შესასვლელი ზომა მხარდაუჭერელია.')}
+  var nx=Math.ceil(W/T),ny=Math.ceil(H/T),Pw=nx*T+2*PAD,Ph=ny*T+2*PAD,wh=win*win;
+  var P=document.createElement('canvas');P.width=Pw;P.height=Ph;
+  var px=P.getContext('2d',{willReadFrequently:true});px.imageSmoothingEnabled=false;
+  var tmp=document.createElement('canvas'),tctx=tmp.getContext('2d'),id=null,a=new Float32Array(3*wh);
+  var inName=sess.inputNames[0],outName=sess.outputNames[0];
+  return{nt:nx*ny,
+    frame:async function(src,octx,cb){
+      px.clearRect(0,0,Pw,Ph);px.drawImage(src,PAD,PAD);
+      /* კიდეების გაგრძელება (replicate) — ფრაგმენტის ირგვლივ ხარვეზი რომ არ დარჩეს */
+      if(PAD>0)px.drawImage(src,0,0,1,H,0,PAD,PAD,H);
+      var rw=Pw-PAD-W;if(rw>0)px.drawImage(src,W-1,0,1,H,PAD+W,PAD,rw,H);
+      if(PAD>0)px.drawImage(P,0,PAD,Pw,1,0,0,Pw,PAD);
+      var bh=Ph-PAD-H;if(bh>0)px.drawImage(P,0,PAD+H-1,Pw,1,0,PAD+H,Pw,bh);
+      var k=0;
+      for(var ty=0;ty<ny;ty++)for(var tx=0;tx<nx;tx++){
+        if(S.cancel)throw new Error('__cancel');
+        var d=px.getImageData(tx*T,ty*T,win,win).data;
+        for(var q=0;q<wh;q++){a[q]=d[q*4]/255;a[wh+q]=d[q*4+1]/255;a[2*wh+q]=d[q*4+2]/255}
+        var feeds={};feeds[inName]=new ort.Tensor('float32',a,[1,3,win,win]);
+        var r=await sess.run(feeds),o=r[outName],oh=o.dims[2],ow=o.dims[3],dd=o.data,n=ow*oh;
+        if(!(dd instanceof Float32Array))throw new Error('მოდელის გამოსავალის ტიპი მხარდაუჭერელია.');
+        if(!id||id.width!==ow||id.height!==oh){id=tctx.createImageData(ow,oh);tmp.width=ow;tmp.height=oh}
+        var u=id.data;
+        for(var j=0;j<n;j++){u[j*4]=dd[j]*255;u[j*4+1]=dd[n+j]*255;u[j*4+2]=dd[2*n+j]*255;u[j*4+3]=255}
+        tctx.putImageData(id,0,0);
+        var m=ow/win,tw=Math.min(T,W-tx*T),th=Math.min(T,H-ty*T);
+        octx.drawImage(tmp,PAD*m,PAD*m,tw*m,th*m,tx*T*s,ty*T*s,tw*s,th*s);
+        k++;if(cb)await cb(k);
+      }
+    }};
+}
 
 /* ---------- input ---------- */
 function outDims(){return{w:S.W*S.scale,h:S.H*S.scale}}
+function syncSeg(id,val){[].forEach.call($(id).children,function(x){var on=x.getAttribute('data-v')===String(val);x.classList.toggle('is-on',on);x.setAttribute('aria-checked',on)})}
+function refreshVidUi(){
+  var v=isVid()&&CAN_VIDEO;
+  show('qlModeRow',v);show('qlFpsRow',v&&S.mode==='video');
+  $('qlGoT').textContent=vidMode()?'ვიდეოს გაუმჯობესება':(isVid()?'ამ კადრის გაუმჯობესება':'გაუმჯობესება');
+}
 function updateEst(){
   var el=$('qlEst'),btn=$('ql12Run');if(!S.W){return}
-  var o=outDims(),px=S.W*S.H,blocked=false,cls='ql-est',msg;
-  var T=(S.hasGpu?128:64),tiles=Math.ceil(S.W/T)*Math.ceil(S.H/T);
+  var o=outDims(),px=S.W*S.H,blocked=false,cls='ql-est',msg,vm=vidMode();
+  var win=winNow(),T=win-32,tiles=Math.ceil(S.W/T)*Math.ceil(S.H/T);
   if(px>MAX_IN_PX||o.w>MAX_OUT_DIM||o.h>MAX_OUT_DIM||o.w*o.h>MAX_OUT_PX){
     blocked=true;cls+=' warn';
     msg='შედეგი ('+o.w+'×'+o.h+') ზედმეტად დიდი იქნება ბრაუზერისთვის. აირჩიე 2× ან გამოიყენე პატარა ფაილი.';
+  }else if(vm&&(o.w>VID_MAX_DIM||o.h>VID_MAX_DIM||o.w*o.h>VID_MAX_PX)){
+    blocked=true;cls+=' warn';
+    msg='ვიდეოს შედეგი ('+o.w+'×'+o.h+') აჭარბებს ბრაუზერის ვიდეო-კოდეკის ლიმიტს (4096×2304). აირჩიე 2× ან უფრო პატარა ვიდეო.';
+  }else if(vm){
+    var f=S.fps==='orig'?S.fpsOrig:Math.min(+S.fps,S.fpsOrig||+S.fps),n=(S.dur&&f)?Math.floor(S.dur*f+1e-6):0;
+    msg='<b>'+S.W+'×'+S.H+'</b> → <b>'+o.w+'×'+o.h+'</b> · ვიდეო'+(n?' · ≈<b>'+n+'</b> კადრი'+(f?' ('+(+f.toFixed(2))+' fps)':''):'')+'. თითო კადრი ცალკე მუშავდება — გვერდი დატოვე ღია, დრო დამოკიდებულია მოწყობილობაზე.';
+    if(n&&n*tiles>6000)cls+=' warn';
+    if(!S.hasGpu){cls+=' warn';msg+=' WebGPU არ არის — CPU-ზე ვიდეო ძალიან ნელი იქნება.'}
   }else{
     var speed=px<=.5e6?'სწრაფი':(px<=WARN_PX?'საშუალო':'ნელი');
     msg='<b>'+S.W+'×'+S.H+'</b> → <b>'+o.w+'×'+o.h+'</b> · დამუშავების სიჩქარე: '+speed;
@@ -38410,24 +38563,63 @@ function updateEst(){
 }
 function resetAll(){
   if(S.busy){S.cancel=true}
-  if(S.url){URL.revokeObjectURL(S.url);S.url=null}
-  if(S.dlUrl){URL.revokeObjectURL(S.dlUrl);S.dlUrl=null}
+  [['url'],['dlUrl'],['vUrl'],['tUrl']].forEach(function(k){if(S[k[0]]){URL.revokeObjectURL(S[k[0]]);S[k[0]]=null}});
+  var ov=$('qlOutVid');try{ov.pause()}catch(e){}ov.removeAttribute('src');
   vid.onerror=null;vid.onloadedmetadata=null;try{vid.pause()}catch(e){}vid.removeAttribute('src');
-  S.kind=null;S.src=null;S.W=S.H=0;$('qlInput').value='';S.ffFile=null;show('qlFfRow',false);if(ffm&&ffFileRef){try{ffm.FS.unlink('in.vid')}catch(e){}ffFileRef=null}
+  S.kind=null;S.src=null;S.W=S.H=0;S.file=null;S.dur=0;S.fpsOrig=0;S.hasAud=null;S.mode='frame';S.fps='orig';
+  $('qlInput').value='';S.ffFile=null;show('qlFfRow',false);if(ffm&&ffFileRef){try{ffm.FS.unlink('in.vid')}catch(e){}ffFileRef=null}
+  syncSeg('qlMode','frame');syncSeg('qlFps','orig');refreshVidUi();
   show('qlStep1',true);show('qlStage',false);show('qlProg',false);show('ql12Cmp',false);setStep(1);
 }
 function setReady(f){
+  S.file=f;
   $('qlFile').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';
-  $('qlGoT').textContent=(S.kind==='video'||S.ffFile)?'ამ კადრის გაუმჯობესება':'გაუმჯობესება';
   show('qlStep1',false);show('qlStage',true);show('qlProg',false);show('ql12Cmp',false);setStep(2);
-  updateEst();ensureModel();
+  refreshVidUi();updateEst();
+  if(S.kind==='video'&&CAN_VIDEO&&!S.fpsOrig)probeVideo(S.url);
+  if(!S.mbuf)ensureModel();
 }
+/* ვიდეოს fps და ხმის არსებობა */
+function snapFps(x){
+  var L=[24000/1001,24,25,30000/1001,30,48,50,60000/1001,60,120],b=0,bd=1e9;
+  L.forEach(function(v){var d=Math.abs(v-x)/v;if(d<bd){bd=d;b=v}});
+  return bd<.03?b:Math.max(1,Math.min(120,Math.round(x*100)/100));
+}
+function probeVideo(url){
+  var mine=S.url;
+  detectFps(url).then(function(r){
+    if(S.url!==mine)return;
+    S.fpsOrig=r.fps||30;S.hasAud=r.audio;
+    var vv=document.createElement('video');vv.preload='metadata';vv.onloadedmetadata=function(){S.dur=vv.duration;updateEst()};vv.src=url;
+    updateEst();
+  });
+}
+function detectFps(url){return new Promise(function(res){
+  var v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+  if(!v.requestVideoFrameCallback)return res({fps:0,audio:null});
+  var ts=[],fin=false;
+  function done(){
+    if(fin)return;fin=true;
+    var aud=null;
+    try{if(v.mozHasAudio===false)aud=false;else if(v.mozHasAudio===true)aud=true;
+      else if(v.audioTracks&&v.audioTracks.length!==undefined)aud=v.audioTracks.length>0;
+      else if(typeof v.webkitAudioDecodedByteCount==='number'&&ts.length>=6)aud=v.webkitAudioDecodedByteCount>0?true:null}catch(e){}
+    try{v.pause()}catch(e){}v.removeAttribute('src');try{v.load()}catch(e){}
+    var d=[];for(var i=1;i<ts.length;i++){var x=ts[i]-ts[i-1];if(x>1e-4)d.push(x)}
+    if(d.length<3)return res({fps:0,audio:aud});
+    d.sort(function(a,b){return a-b});res({fps:snapFps(1/d[d.length>>1]),audio:aud});
+  }
+  function cb(n,meta){ts.push(meta.mediaTime);if(ts.length>=24)done();else v.requestVideoFrameCallback(cb)}
+  v.onloadeddata=function(){v.requestVideoFrameCallback(cb);var p=v.play();if(p&&p.catch)p.catch(done)};
+  v.onerror=done;setTimeout(done,4000);v.src=url;
+})}
+
 /* ---------- ffmpeg fallback (HEVC / unsupported codecs) ---------- */
 var FF_CORE='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/';
 if(window.__MOON_FF){FF_CORE=window.__MOON_FF.core}
-var ffm=null,ffP=null,ffFileRef=null,FF_MAX=8e8;
+var ffm=null,ffP=null,ffFileRef=null,FF_MAX=8e8,FF_TR_MAX=2e8;
 function setNote(t,cls){var n=$('qlNote');n.className='ql-note'+(cls?' '+cls:'');n.innerHTML=t}
-var NOTE_DEFAULT='ვიდეოს შემთხვევაში მუშავდება ერთი კადრი — გააჩერე სასურველ მომენტზე და დააჭირე „ამ კადრის დამუშავებას“.';
+var NOTE_DEFAULT='ვიდეოს შემთხვევაში შეგიძლია დაამუშაო ერთი კადრი (გააჩერე სასურველ მომენტზე) ან მთელი ვიდეო — შედეგი MP4 ფაილად ჩაიწერება.';
 function loadScript(u){return new Promise(function(res,rej){var sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=function(){rej(new Error('ffmpeg ვერ ჩაიტვირთა — შეამოწმე ინტერნეტი'))};document.head.appendChild(sc)})}
 function loadFF(){
   /* ffmpeg-ის ბირთვი პირდაპირ გვერდზე მუშაობს (worker-ის გარეშე) — ასე blob/cross-origin worker-ის შეზღუდვები არ გვეხება */
@@ -38444,18 +38636,51 @@ function loadFF(){
   return ffP;
 }
 function tick(){return new Promise(function(r){setTimeout(r,60)})}
+async function ffPutInput(m,f){
+  if(ffFileRef!==f){try{m.FS.unlink('in.vid')}catch(e){}m.FS.writeFile('in.vid',new Uint8Array(await f.arrayBuffer()));ffFileRef=f}
+}
 async function ffExtract(f,t){
   if(f.size>FF_MAX){setNote('<b>ფაილი ძალიან დიდია</b> ('+(f.size/1048576|0)+' MB). ბრაუზერში ამ ზომის ვიდეოს გახსნა ვერ ხერხდება — ატვირთე კადრის ფოტო/სქრინშოტი.','err');return false}
   setNote('ბრაუზერს ეს ვიდეო პირდაპირ არ შეუძლია გახსნას — ვხსნი ffmpeg-ით… პირველად ≈30 MB იტვირთება. გვერდი რამდენიმე წამით შეიძლება გაჩერდეს.','busy');
   try{
     var m=await loadFF();await tick();
-    if(ffFileRef!==f){try{m.FS.unlink('in.vid')}catch(e){}m.FS.writeFile('in.vid',new Uint8Array(await f.arrayBuffer()));ffFileRef=f}
+    await ffPutInput(m,f);
     try{m.FS.unlink('out.png')}catch(e){}
     await tick();
     m.setTimeout(-1);m.exec('-ss',String(t),'-i','in.vid','-frames:v','1','-y','out.png');m.reset();
     var data;try{data=m.FS.readFile('out.png')}catch(e){throw new Error('ამ წამზე კადრი არ მოიძებნა ან ფორმატი ვერ წაიკითხა — სცადე უფრო ადრინდელი მომენტი.')}
     return new Blob([data.slice()],{type:'image/png'});
   }catch(e){setNote('<b>ვიდეოს გახსნა ვერ მოხერხდა.</b> '+(e&&e.message||e)+' ჩვეულებრივ გამოსავალს ფოტო/სქრინშოტი იძლევა.','err');return false}
+}
+/* მთელი ვიდეოს დამუშავებისთვის: უცნობი კოდეკის ვიდეო → H.264 MP4 (ბრაუზერისთვის გასაგები) */
+async function ffTranscode(f){
+  if(f.size>FF_TR_MAX)throw new Error('ამ კოდეკის ვიდეო ('+(f.size/1048576|0)+' MB) ბრაუზერში მთლიანად ვერ დამუშავდება. გადააკონვერტირე H.264 MP4-ად ან დაამუშავე ერთი კადრი.');
+  progress(0,'ვიდეოს მომზადება','ბრაუზერს ეს კოდეკი პირდაპირ არ შეუძლია — ვაკონვერტირებ (გვერდი შეიძლება დიდხანს გაჩერდეს)…');
+  await tick();
+  var m=await loadFF();await tick();
+  await ffPutInput(m,f);
+  try{m.FS.unlink('tr.mp4')}catch(e){}
+  m.setTimeout(-1);
+  m.exec('-i','in.vid','-map','0:v:0','-an','-c:v','libx264','-preset','ultrafast','-crf','14','-pix_fmt','yuv420p','-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2','-y','tr.mp4');m.reset();
+  var d;try{d=m.FS.readFile('tr.mp4')}catch(e){throw new Error('ვიდეოს კონვერტაცია ვერ მოხერხდა.')}
+  try{m.FS.unlink('tr.mp4')}catch(e){}
+  return URL.createObjectURL(new Blob([d.slice()],{type:'video/mp4'}));
+}
+async function ffAddAudio(vbytes,kind,f){
+  if(f.size>AUD_MAX)return null;
+  try{
+    var m=await loadFF();await tick();await ffPutInput(m,f);
+    var vn='v.'+kind,on='o.'+kind;
+    try{m.FS.unlink(on)}catch(e){}
+    m.FS.writeFile(vn,vbytes);
+    var args=['-i',vn,'-i','in.vid','-map','0:v:0','-map','1:a:0?','-c:v','copy'];
+    if(kind==='mp4')args.push('-c:a','aac','-b:a','192k','-movflags','+faststart');else args.push('-c:a','libopus','-b:a','160k');
+    args.push('-y',on);
+    m.setTimeout(-1);m.exec.apply(m,args);m.reset();
+    var d=m.FS.readFile(on);
+    try{m.FS.unlink(vn);m.FS.unlink(on)}catch(e){}
+    return d.length>1000?d.slice():null;
+  }catch(e){return null}
 }
 function imgFrom(url,f,ffile){
   var im=new Image();
@@ -38485,8 +38710,8 @@ $('qlFfGo').addEventListener('click',async function(){
 
 function handleFile(f){
   if(!f)return;
-  var isImg=/^image\//.test(f.type),isVid=/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm|mkv|avi|hevc)$/i.test(f.name);
-  if(!isImg&&!isVid)return toast('მხარდაჭერილია მხოლოდ ფოტო და ვიდეო ფაილები.');
+  var isImg=/^image\//.test(f.type),isVideo=/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm|mkv|avi|hevc)$/i.test(f.name);
+  if(!isImg&&!isVideo)return toast('მხარდაჭერილია მხოლოდ ფოტო და ვიდეო ფაილები.');
   resetAll();setNote(NOTE_DEFAULT);
   S.url=URL.createObjectURL(f);
   if(isImg&&!/^video\//.test(f.type)){imgFrom(S.url,f,null);return}
@@ -38497,7 +38722,7 @@ function handleFile(f){
     await viaFF(f,0);
   }
   function load(u){
-    vid.onloadedmetadata=function(){S.W=vid.videoWidth;S.H=vid.videoHeight;if(!S.W){fallback();return}setReady(f)};
+    vid.onloadedmetadata=function(){S.W=vid.videoWidth;S.H=vid.videoHeight;S.dur=vid.duration;if(!S.W){fallback();return}setReady(f)};
     vid.onerror=function(){
       if(!vid.getAttribute('src'))return;
       if(!retried){retried=true;try{vid.pause()}catch(e){}if(S.url)URL.revokeObjectURL(S.url);S.url=URL.createObjectURL(new Blob([f],{type:'video/mp4'}));load(S.url);return}
@@ -38515,15 +38740,20 @@ drop.addEventListener('drop',function(e){handleFile(e.dataTransfer&&e.dataTransf
 $('qlChange').addEventListener('click',resetAll);
 $('qlAgain').addEventListener('click',resetAll);
 
-function bindSeg(id,key){
+function bindSeg(id,key,num){
   $(id).addEventListener('click',function(e){
-    var b=e.target.closest('button');if(!b)return;
-    S[key]=key==='scale'?+b.getAttribute('data-v'):b.getAttribute('data-v');
-    [].forEach.call(this.children,function(x){var on=x===b;x.classList.toggle('is-on',on);x.setAttribute('aria-checked',on)});
+    var b=e.target.closest('button');if(!b||S.busy)return;
+    var v=b.getAttribute('data-v');
+    if(id==='qlModel'){selectModel(v);return}
+    S[key]=num?+v:v;
+    syncSeg(id,v);
+    if(key==='mode')refreshVidUi();
     updateEst();
   });
 }
-bindSeg('qlScale','scale');bindSeg('qlFmt','fmt');
+bindSeg('qlScale','scale',true);bindSeg('qlFmt','fmt');bindSeg('qlMode','mode');bindSeg('qlFps','fps');bindSeg('qlModel','model');
+syncSeg('qlModel',S.model);
+if(!CAN_VIDEO){var mr=$('qlModeRow');if(mr)mr.remove()}
 
 /* ---------- compare slider ---------- */
 function setCmp(v){v=Math.max(0,Math.min(100,v));$('ql12Rng').value=v;$('ql12Orig').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('ql12Ln').style.left=v+'%'}
@@ -38541,7 +38771,13 @@ function progress(p,title,sub){
   $('qlBarFill').style.width=(p*100).toFixed(1)+'%';$('qlPP').textContent=Math.round(p*100)+'%';
   if(title)$('qlPT').textContent=title;if(sub!==undefined)st(sub);
 }
-async function run(){
+var wl=null;
+async function lockOn(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function lockOff(){try{if(wl)wl.release()}catch(e){}wl=null}
+window.addEventListener('beforeunload',function(e){if(S.busy){e.preventDefault();e.returnValue=''}});
+function run(){return vidMode()?runVideo():runImage()}
+
+async function runImage(){
   if(S.busy||!S.W)return;
   S.busy=true;S.cancel=false;
   var W=S.W,H=S.H,s=S.scale,t0=Date.now();
@@ -38549,48 +38785,37 @@ async function run(){
   var sx=src.getContext('2d',{willReadFrequently:true});
   if(S.kind==='video')sx.drawImage(vid,0,0,W,H);else sx.drawImage(S.src,0,0);
   show('qlStage',false);show('ql12Cmp',false);show('qlProg',true);
-  progress(0,'ვამზადებ…','');$('qlGpuDot').classList.add('busy');
+  progress(0,'ვამზადებ…','');$('qlGpuDot').classList.add('busy');lockOn();
   try{
     var ok=await ensureModel(function(p){progress(0,'მოდელის ჩამოტვირთვა','ჩამოტვირთვა: '+p+'%')});
     if(!ok)throw new Error('მოდელი ვერ ჩაიტვირთა. შეამოწმე ინტერნეტი და სცადე თავიდან.');
     progress(0,'ვხსნი ძრავას…','ნეირონული მოდელის ინიციალიზაცია');
-    var sess=await getSession();
-    var T=S.provider==='webgpu'?128:64,PAD=10;
+    var sess=await warmup(await getSession());
     var out=$('ql12Out');out.width=W*s;out.height=H*s;
     var ox=out.getContext('2d');ox.imageSmoothingQuality='high';
-    var tmp=document.createElement('canvas'),tx2=tmp.getContext('2d');
-    var nt=Math.ceil(W/T)*Math.ceil(H/T),k=0,inName=sess.inputNames[0],outName=sess.outputNames[0];
-    for(var ty=0;ty<H;ty+=T)for(var tx=0;tx<W;tx+=T){
-      if(S.cancel)throw new Error('__cancel');
-      var x0=Math.max(0,tx-PAD),y0=Math.max(0,ty-PAD),x1=Math.min(W,tx+T+PAD),y1=Math.min(H,ty+T+PAD),w=x1-x0,h=y1-y0;
-      var d=sx.getImageData(x0,y0,w,h).data,a=new Float32Array(3*w*h),wh=w*h;
-      for(var i=0;i<wh;i++){a[i]=d[i*4]/255;a[wh+i]=d[i*4+1]/255;a[2*wh+i]=d[i*4+2]/255}
-      var feeds={};feeds[inName]=new ort.Tensor('float32',a,[1,3,h,w]);
-      var r=await sess.run(feeds),o=r[outName],oh=o.dims[2],ow=o.dims[3],dd=o.data,n=ow*oh;
-      var id=tx2.createImageData(ow,oh);
-      for(var j=0;j<n;j++){
-        id.data[j*4]=Math.max(0,Math.min(255,dd[j]*255));id.data[j*4+1]=Math.max(0,Math.min(255,dd[n+j]*255));
-        id.data[j*4+2]=Math.max(0,Math.min(255,dd[2*n+j]*255));id.data[j*4+3]=255}
-      tmp.width=ow;tmp.height=oh;tx2.putImageData(id,0,0);
-      var m=ow/w,tw=Math.min(T,W-tx),th=Math.min(T,H-ty);
-      ox.drawImage(tmp,(tx-x0)*m,(ty-y0)*m,tw*m,th*m,tx*s,ty*s,tw*s,th*s);
-      k++;var el=(Date.now()-t0)/1000,eta=el/k*(nt-k);
-      progress(k/nt,'მუშავდება…','ფრაგმენტი '+k+' / '+nt+' · დარჩა ≈ '+fmtTime(eta));
-      if(k%4===0)await new Promise(function(r){setTimeout(r,0)});
-    }
+    var up=makeUp(sess,W,H,s);
+    await up.frame(src,ox,function(k){
+      var el=(Date.now()-t0)/1000,eta=el/k*(up.nt-k);
+      progress(k/up.nt,'მუშავდება…','ფრაგმენტი '+k+' / '+up.nt+' · დარჩა ≈ '+fmtTime(eta));
+      if(k%4===0)return sleep(0);
+    });
     progress(1,'ვამთავრებ…','შედეგის მომზადება');
     var og=$('ql12Orig');og.width=out.width;og.height=out.height;
     var oc=og.getContext('2d');oc.imageSmoothingQuality='high';oc.drawImage(src,0,0,og.width,og.height);
     await prepareDownload(out);
-    $('qlResInfo').textContent=W+'×'+H+' → '+out.width+'×'+out.height+' · '+s+'× · '+fmtTime((Date.now()-t0)/1000);
+    showResult(false);
+    $('qlResInfo').textContent=curM().name+' · '+W+'×'+H+' → '+out.width+'×'+out.height+' · '+s+'× · '+fmtTime((Date.now()-t0)/1000);
     setCmp(50);show('qlProg',false);show('ql12Cmp',true);setStep(3);
   }catch(e){
     show('qlProg',false);
     if(e&&e.message==='__cancel'){show('qlStage',true);toast('დამუშავება გაუქმდა.')}
     else{show('qlStage',true);toast('შეცდომა: '+(e&&e.message||e));console.error(e)}
   }
-  $('qlGpuDot').classList.remove('busy');renderEngine();
+  lockOff();$('qlGpuDot').classList.remove('busy');renderEngine();
   S.busy=false;
+}
+function showResult(isVideo){
+  show('qlCmpBox',!isVideo);show('ql12Rng',!isVideo);show('qlOutVid',isVideo);
 }
 function prepareDownload(out){
   return new Promise(function(res){
@@ -38607,8 +38832,117 @@ function prepareDownload(out){
     },jpg?'image/jpeg':'image/png',.95);
   });
 }
-$('ql12Run').addEventListener('click',run);
 
+/* ---------- მთელი ვიდეო: კადრი-კადრ გაზრდა → H.264 (ან VP9) → MP4/WebM ---------- */
+function openVideo(url){return new Promise(function(res,rej){
+  var v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+  v.onloadeddata=function(){res(v)};
+  v.onerror=function(){rej(new Error('ვიდეოს გახსნა ვერ მოხერხდა.'))};
+  v.src=url;
+})}
+function seekTo(v,t){return new Promise(function(res,rej){
+  if(Math.abs(v.currentTime-t)<1e-4)return res();
+  var to=setTimeout(function(){cl();rej(new Error('ვიდეოს კადრის წაკითხვა ვერ მოხერხდა.'))},20000);
+  function ok(){cl();res()}function er(){cl();rej(new Error('ვიდეოს კადრის წაკითხვა ვერ მოხერხდა.'))}
+  function cl(){clearTimeout(to);v.removeEventListener('seeked',ok);v.removeEventListener('error',er)}
+  v.addEventListener('seeked',ok);v.addEventListener('error',er);v.currentTime=t;
+})}
+async function makeSink(w,h,fps){
+  var px=w*h,br=Math.max(4e6,Math.min(100e6,Math.round(px*fps*.14)));
+  var A=px<=2228224?['avc1.64002A','avc1.640034','avc1.4D0034']:['avc1.640034','avc1.640033','avc1.4D0034'];
+  var C=A.map(function(c){return{codec:c,kind:'mp4'}}).concat([{codec:'vp09.00.51.08',kind:'webm'},{codec:'vp09.00.60.08',kind:'webm'},{codec:'vp09.00.41.08',kind:'webm'},{codec:'vp8',kind:'webm'}]);
+  var pick=null,cfg;
+  for(var i=0;i<C.length&&!pick;i++){
+    cfg={codec:C[i].codec,width:w,height:h,bitrate:br,framerate:fps,latencyMode:'quality'};
+    if(C[i].kind==='mp4')cfg.avc={format:'avc'};
+    try{var sp=await VideoEncoder.isConfigSupported(cfg);if(sp&&sp.supported)pick=C[i]}catch(e){}
+  }
+  if(!pick)throw new Error('ამ ბრაუზერს ამ ზომის ვიდეოს კოდირება არ შეუძლია. გამოიყენე Chrome/Edge-ის ახალი ვერსია ან აირჩიე 2×.');
+  var kind=pick.kind,muxer,target;
+  if(kind==='mp4'){
+    await loadAny(MP4_URLS,function(){return !!window.Mp4Muxer});
+    target=new Mp4Muxer.ArrayBufferTarget();
+    muxer=new Mp4Muxer.Muxer({target:target,video:{codec:'avc',width:w,height:h,frameRate:Math.max(1,Math.round(fps))},fastStart:'in-memory'});
+  }else{
+    await loadAny(WEBM_URLS,function(){return !!window.WebMMuxer});
+    target=new WebMMuxer.ArrayBufferTarget();
+    muxer=new WebMMuxer.Muxer({target:target,video:{codec:pick.codec==='vp8'?'V_VP8':'V_VP9',width:w,height:h,frameRate:Math.max(1,Math.round(fps))}});
+  }
+  var sink={kind:kind,err:null,codec:pick.codec};
+  sink.enc=new VideoEncoder({output:function(ch,meta){try{muxer.addVideoChunk(ch,meta)}catch(e){sink.err=e}},error:function(e){sink.err=e}});
+  sink.enc.configure(cfg);
+  sink.finish=async function(){await sink.enc.flush();if(sink.err)throw sink.err;sink.enc.close();muxer.finalize();return new Uint8Array(target.buffer)};
+  return sink;
+}
+async function runVideo(){
+  if(S.busy||!S.W)return;
+  S.busy=true;S.cancel=false;
+  var t0=Date.now(),s=S.scale,sink=null,vsrc=null,vname='';
+  show('qlStage',false);show('ql12Cmp',false);show('qlProg',true);
+  progress(0,'ვამზადებ…','');$('qlGpuDot').classList.add('busy');lockOn();
+  try{
+    var ok=await ensureModel(function(p){progress(0,'მოდელის ჩამოტვირთვა','ჩამოტვირთვა: '+p+'%')});
+    if(!ok)throw new Error('მოდელი ვერ ჩაიტვირთა. შეამოწმე ინტერნეტი და სცადე თავიდან.');
+    var url=S.url;
+    if(S.kind!=='video'){if(S.tUrl){URL.revokeObjectURL(S.tUrl);S.tUrl=null}S.tUrl=await ffTranscode(S.ffFile);url=S.tUrl}
+    vsrc=await openVideo(url);
+    var dur=vsrc.duration,W=vsrc.videoWidth,H=vsrc.videoHeight;
+    if(!isFinite(dur)||dur<=0||!W)throw new Error('ვიდეოს პარამეტრები ვერ განისაზღვრა.');
+    var fo=S.fpsOrig,aud=S.hasAud;
+    if(S.kind!=='video'||!fo){var pr=await detectFps(url);fo=pr.fps||fo||30;if(S.kind==='video')aud=pr.audio}
+    S.fpsOrig=fo;
+    var fps=S.fps==='orig'?fo:Math.min(+S.fps,fo),total=Math.max(1,Math.floor(dur*fps+1e-6));
+    var OW=W*s,OH=H*s;
+    if(OW%2||OH%2)throw new Error('გამოსავლის ზომა ლუწი უნდა იყოს.');
+    if(OW>VID_MAX_DIM||OH>VID_MAX_DIM||OW*OH>VID_MAX_PX)throw new Error('შედეგი ('+OW+'×'+OH+') ზედმეტად დიდია ვიდეოსთვის. აირჩიე 2×.');
+    progress(0,'ვხსნი ძრავას…','ნეირონული მოდელის ინიციალიზაცია');
+    var sess=await warmup(await getSession());
+    progress(0,'ვამზადებ კოდირებას…','');
+    sink=await makeSink(OW,OH,fps);
+    var src=document.createElement('canvas');src.width=W;src.height=H;var sx=src.getContext('2d',{willReadFrequently:true});
+    var out=document.createElement('canvas');out.width=OW;out.height=OH;var ox=out.getContext('2d');ox.imageSmoothingQuality='high';
+    var up=makeUp(sess,W,H,s),kf=Math.max(1,Math.round(fps*2)),tf=Date.now(),last=null;
+    for(var i=0;i<total;i++){
+      if(S.cancel)throw new Error('__cancel');
+      if(sink.err)throw sink.err;
+      await seekTo(vsrc,Math.min(dur-.001,(i+.5)/fps));
+      sx.drawImage(vsrc,0,0,W,H);
+      if(i===0)tf=Date.now();
+      await up.frame(src,ox,null);
+      var vf=new VideoFrame(out,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+      sink.enc.encode(vf,{keyFrame:i%kf===0});vf.close();
+      while(sink.enc.encodeQueueSize>3){await sleep(8);if(sink.err)throw sink.err}
+      var k=i+1,el=(Date.now()-tf)/1000,eta=el/k*(total-k);
+      progress(k/total,'მუშავდება…','კადრი '+k+' / '+total+' · დარჩა ≈ '+fmtTime(eta));
+      await sleep(0);
+    }
+    progress(1,'ვასრულებ…','ვიდეოს ჩაწერა');
+    var bytes=await sink.finish(),kind=sink.kind,note='';
+    vsrc.removeAttribute('src');try{vsrc.load()}catch(e){}
+    if(aud!==false){
+      progress(1,'ვამატებ ხმას…','ხმის გადატანა ორიგინალიდან (ffmpeg)');await sleep(30);
+      var f2=S.file||S.ffFile,wa=f2?await ffAddAudio(bytes,kind,f2):null;
+      if(wa){bytes=wa}else if(aud===true){note=' · ხმის გადატანა ვერ მოხერხდა'}
+    }
+    var blob=new Blob([bytes],{type:kind==='mp4'?'video/mp4':'video/webm'});
+    if(S.vUrl)URL.revokeObjectURL(S.vUrl);S.vUrl=URL.createObjectURL(blob);
+    var ov=$('qlOutVid');ov.src=S.vUrl;
+    var a=$('ql12Dl');a.href=S.vUrl;a.download='moon4k-1.2-'+s+'x.'+(kind==='mp4'?'mp4':'webm');
+    a.textContent='⬇ ჩამოტვირთვა ('+(kind==='mp4'?'MP4':'WebM')+' · '+(blob.size/1048576).toFixed(1)+' MB)';
+    showResult(true);
+    $('qlResInfo').textContent=curM().name+' · '+W+'×'+H+' → '+OW+'×'+OH+' · '+s+'× · '+total+' კადრი · '+(+fps.toFixed(2))+' fps · '+fmtTime((Date.now()-t0)/1000)+note;
+    show('qlProg',false);show('ql12Cmp',true);setStep(3);
+  }catch(e){
+    try{if(sink&&sink.enc&&sink.enc.state!=='closed')sink.enc.close()}catch(_){}
+    show('qlProg',false);
+    if(e&&e.message==='__cancel'){show('qlStage',true);toast('დამუშავება გაუქმდა.')}
+    else{show('qlStage',true);toast('შეცდომა: '+(e&&e.message||e));console.error(e)}
+  }
+  if(S.tUrl){URL.revokeObjectURL(S.tUrl);S.tUrl=null}
+  lockOff();$('qlGpuDot').classList.remove('busy');renderEngine();
+  S.busy=false;
+}
+$('ql12Run').addEventListener('click',run);
 detectEngine();checkModelCache();
 })();
 </script>
