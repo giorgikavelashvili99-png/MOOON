@@ -38469,6 +38469,64 @@ function loadAny(urls,test){
     })();
   });
 }
+/* ზოგ ONNX მოდელში გამოსავლის განზომილებებს იგივე სახელი აქვს, რაც შესასვლელისას (height/width),
+   მაშინ რომ გამოსავალი 4×-ით დიდია. WebGPU ამის გამო ბუფერს არასწორად იყენებს. ვარქმევთ გამოსავლის განზომილებებს ახალ სახელებს. */
+function fixDimNames(buf){
+  try{
+    var u=new Uint8Array(buf);
+    function rv(p){var v=0,m=1,b;do{b=u[p++];v+=(b&127)*m;m*=128}while(b&128);return[v,p]}
+    function wv(n){var o=[];while(n>=128){o.push(n%128+128);n=Math.floor(n/128)}o.push(n);return new Uint8Array(o)}
+    function parse(a,b){
+      var fs=[],p=a;
+      while(p<b){
+        var ts=p,t=rv(p);p=t[1];var num=Math.floor(t[0]/8),wt=t[0]%8,ds,de;
+        if(wt===0){ds=p;p=rv(p)[1];de=p}
+        else if(wt===1){ds=p;p+=8;de=p}
+        else if(wt===5){ds=p;p+=4;de=p}
+        else if(wt===2){var l=rv(p);ds=l[1];de=ds+l[0];p=de}
+        else throw new Error('wt');
+        fs.push({num:num,wt:wt,ts:ts,ds:ds,de:de});
+      }
+      if(p!==b)throw new Error('len');
+      return fs;
+    }
+    function cat(parts){var n=0,i;for(i=0;i<parts.length;i++)n+=parts[i].length;var o=new Uint8Array(n),q=0;for(i=0;i<parts.length;i++){o.set(parts[i],q);q+=parts[i].length}return o}
+    function enc(num,bytes){return cat([wv(num*8+2),wv(bytes.length),bytes])}
+    function mapField(a,b,num,fn){
+      var fs=parse(a,b),ch=false,out=[];
+      fs.forEach(function(f){var r=null;if(f.num===num&&f.wt===2)r=fn(f.ds,f.de);if(r){ch=true;out.push(enc(num,r))}else out.push(u.subarray(f.ts,f.de))});
+      return ch?cat(out):null;
+    }
+    function dimParams(a,b,num,out){ /* VI -> type -> tensor -> shape -> dim -> param */
+      parse(a,b).forEach(function(f){if(f.num===2&&f.wt===2)parse(f.ds,f.de).forEach(function(g){if(g.num===1&&g.wt===2)parse(g.ds,g.de).forEach(function(h){if(h.num===2&&h.wt===2)parse(h.ds,h.de).forEach(function(k){if(k.num===1&&k.wt===2)parse(k.ds,k.de).forEach(function(d){if(d.num===2&&d.wt===2){out[new TextDecoder().decode(u.subarray(d.ds,d.de))]=1}})})})})});
+    }
+    var inNames={};
+    var model=parse(0,u.length),gf=null;
+    model.forEach(function(f){if(f.num===7&&f.wt===2)gf=f});
+    if(!gf)return buf;
+    var graph=parse(gf.ds,gf.de);
+    graph.forEach(function(f){if(f.num===11&&f.wt===2)dimParams(f.ds,f.de,0,inNames)});
+    if(!Object.keys(inNames).length)return buf;
+    function renameDim(a,b){
+      var fs=parse(a,b),ch=false,out=[];
+      fs.forEach(function(f){
+        if(f.num===2&&f.wt===2){var nm=new TextDecoder().decode(u.subarray(f.ds,f.de));
+          if(inNames[nm]){ch=true;out.push(enc(2,new TextEncoder().encode('out_'+nm)));return}}
+        out.push(u.subarray(f.ts,f.de));
+      });
+      return ch?cat(out):null;
+    }
+    function viFn(a,b){return mapField(a,b,2,function(a1,b1){return mapField(a1,b1,1,function(a2,b2){return mapField(a2,b2,2,function(a3,b3){return mapField(a3,b3,1,renameDim)})})})}
+    var changed=false,gparts=graph.map(function(f){
+      if(f.num===12&&f.wt===2){var nv=viFn(f.ds,f.de);if(nv){changed=true;return enc(12,nv)}}
+      return u.subarray(f.ts,f.de);
+    });
+    if(!changed)return buf;
+    var gbytes=cat(gparts);
+    var mparts=model.map(function(f){return f===gf?enc(7,gbytes):u.subarray(f.ts,f.de)});
+    return cat(mparts).buffer;
+  }catch(e){return buf}
+}
 /* ONNX Runtime მუშაობს ცალკე Web Worker-ში — გვერდი აღარ იყინება და გაუქმებაც მაშინვე მუშაობს */
 function workerMain(){
   var ort=null,sess=null;
@@ -38481,7 +38539,7 @@ function workerMain(){
         ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,self.navigator.hardwareConcurrency||2):1;
         sess=null;var last=null,prov=null,werr='';
         for(var i=0;i<m.eps.length;i++){
-          try{sess=await ort.InferenceSession.create(new Uint8Array(m.buf),{executionProviders:[m.eps[i]],graphOptimizationLevel:m.eps[i]==='wasm'?'basic':'all'});prov=m.eps[i];break}
+          try{sess=await ort.InferenceSession.create(new Uint8Array(fixDimNames(m.buf)),{executionProviders:[m.eps[i]],graphOptimizationLevel:m.eps[i]==='wasm'?'basic':'all'});prov=m.eps[i];break}
           catch(er){last=er;if(!werr)werr=String(er&&er.message||er)}
         }
         if(!sess)throw last||new Error('მოდელის გახსნა ვერ მოხერხდა');
@@ -38500,7 +38558,7 @@ function workerMain(){
 function spawnSession(eps){
   return new Promise(function(res,rej){
     var w;
-    try{w=new Worker(URL.createObjectURL(new Blob(['('+workerMain.toString()+')()'],{type:'text/javascript'})))}
+    try{w=new Worker(URL.createObjectURL(new Blob([fixDimNames.toString()+'\n('+workerMain.toString()+')()'],{type:'text/javascript'})))}
     catch(e){return rej(new Error('Web Worker ვერ შეიქმნა: '+(e&&e.message||e)))}
     killWorker();S.w=w;
     var id=0,pend={};
