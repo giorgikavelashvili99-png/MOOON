@@ -38386,7 +38386,7 @@ function vidMode(){return CAN_VIDEO&&isVid()&&S.mode==='video'}
 function renderEngine(){
   var d=$('qlGpuDot'),t=$('qlGpu');
   if(S.provider==='webgpu'||(S.hasGpu&&!S.provider)){d.className='ql-dot ok';t.textContent='WebGPU'+(S.gpuName?' · '+S.gpuName:'')+' — სწრაფი რეჟიმი'}
-  else{d.className='ql-dot warn';t.textContent='CPU რეჟიმი — WebGPU მიუწვდომელია'+(S.gpuWhy?' ('+S.gpuWhy+')':'')+', დამუშავება უფრო ნელი იქნება'}
+  else{d.className='ql-dot warn';t.textContent='CPU რეჟიმი — WebGPU მიუწვდომელია'+(S.gpuWhy?' ('+S.gpuWhy.slice(0,600)+')':'')+', დამუშავება უფრო ნელი იქნება'}
 }
 async function detectEngine(){
   S.gpuWhy='';
@@ -38416,7 +38416,7 @@ async function checkModelCache(){
   if(key===S.model&&!S.mbuf)modelState(notCachedTxt(),'');
 }
 function killWorker(){try{if(S.w)S.w.terminate()}catch(e){}S.w=null;S.sess=null;S.provider=null}
-function releaseSession(){killWorker();S.provider=null;S.win=0;S.warm='';renderEngine()}
+function releaseSession(){killWorker();S.gpuTry=[];S.gpuErr='';S.provider=null;S.win=0;S.warm='';renderEngine()}
 async function downloadModel(M,onP){
   var lastErr;
   for(var u=0;u<M.urls.length;u++){
@@ -38531,7 +38531,7 @@ async function getSession(forceWasm){
   var eps=(S.hasGpu&&!forceWasm)?['webgpu','wasm']:['wasm'];
   var sess=await spawnSession(eps);
   S.sess=sess;S.provider=sess.provider;
-  if(sess.provider!=='webgpu'&&sess.werr&&!forceWasm){S.gpuWhy='WebGPU-მ ამ მოდელზე ვერ გაიხსნა: '+sess.werr.slice(0,160);toast('ეს მოდელი WebGPU-ზე ვერ გაიხსნა და CPU-ზე გადავიდა — ძალიან ნელი იქნება. სცადე UltraSharp Lite ან ClearReality.')}
+  if(sess.provider!=='webgpu'&&sess.werr&&!forceWasm){S.gpuWhy='WebGPU-მ ამ მოდელზე ვერ გაიხსნა: '+sess.werr.slice(0,500);toast('ეს მოდელი WebGPU-ზე ვერ გაიხსნა და CPU-ზე გადავიდა — ძალიან ნელი იქნება. სცადე UltraSharp Lite ან ClearReality.')}
   renderEngine();return sess;
 }
 function winNow(){return S.win||(S.provider==='webgpu'?160:96)}
@@ -38547,7 +38547,15 @@ async function warmup(sess){
     }catch(e){
       var msg=String(e&&e.message||e),mm=/Got:\s*\d+\s*Expected:\s*(\d+)/.exec(msg);
       if(mm){S.win=+mm[1];continue}
-      if(S.provider==='webgpu'){S.gpuWhy='WebGPU-ზე გაშვება ვერ მოხერხდა: '+msg.slice(0,160);toast('WebGPU-ზე ეს მოდელი ვერ გაეშვა — გადავდივარ CPU-ზე (ნელია). სცადე Lite ან ClearReality.');killWorker();sess=await getSession(true);continue}
+      if(S.provider==='webgpu'){
+        console.error('WebGPU run failed (tile '+w+'):',msg);
+        if(!S.gpuErr)S.gpuErr=msg;
+        S.gpuTry=S.gpuTry||[];if(S.gpuTry.indexOf(w)<0)S.gpuTry.push(w);
+        var nx=[128,96,64].filter(function(c){return S.gpuTry.indexOf(c)<0})[0];
+        if(nx){S.win=nx;st('WebGPU: ვცდი უფრო პატარა ფრაგმენტს ('+nx+'px)…');killWorker();sess=await getSession();continue}
+        S.gpuWhy='WebGPU-ზე გაშვება ვერ მოხერხდა: '+String(S.gpuErr).slice(0,500);
+        toast('WebGPU-ზე ეს მოდელი ვერ გაეშვა — გადავდივარ CPU-ზე (ნელია). სცადე Lite ან ClearReality.');
+        killWorker();S.win=0;sess=await getSession(true);continue}
       throw e;
     }
   }
@@ -38557,7 +38565,7 @@ async function warmup(sess){
 /* ---------- ფრაგმენტული (tile) გაზრდა: ერთი კადრი canvas-იდან ---------- */
 function makeUp(sess,W,H,s){
   var win=winNow(),PAD=16,T=win-2*PAD;
-  if(S.win){PAD=Math.min(16,Math.max(0,(win-16)>>1));T=win-2*PAD;if(T<8)throw new Error('მოდელის შესასვლელი ზომა მხარდაუჭერელია.')}
+  if(S.win){PAD=Math.min(win<=96?8:16,Math.max(0,(win-16)>>1));T=win-2*PAD;if(T<8)throw new Error('მოდელის შესასვლელი ზომა მხარდაუჭერელია.')}
   var nx=Math.ceil(W/T),ny=Math.ceil(H/T),Pw=nx*T+2*PAD,Ph=ny*T+2*PAD,wh=win*win;
   var P=document.createElement('canvas');P.width=Pw;P.height=Ph;
   var px=P.getContext('2d',{willReadFrequently:true});px.imageSmoothingEnabled=false;
