@@ -7989,7 +7989,8 @@ document.addEventListener('moon:user',function(){try{if(window.__moonAcct||docum
       </div></div>
     <div class="hb-row"><div class="hb-rl"><b data-hb="rQ"></b><small data-hb="hQ"></small></div>
       <div class="hb-seg hb-seg--2" data-k="mode" role="radiogroup">
-        <button type="button" role="radio" data-v="rf" aria-checked="true">Constant Quality</button>
+        <button type="button" role="radio" data-v="auto" aria-checked="true">MOON Auto</button>
+        <button type="button" role="radio" data-v="rf" aria-checked="false">Constant Quality</button>
         <button type="button" role="radio" data-v="br" aria-checked="false">Avg Bitrate</button>
       </div>
       <div class="hb-q" id="hbQrf"><span class="hb-qv" id="hbRfV">RF 14</span>
@@ -32624,6 +32625,7 @@ html body .mn-view[data-view="compress"]{max-width:680px}
 #hbView .hb-seg button:hover{color:#fff}
 #hbView .hb-seg button[aria-checked="true"]{background:#fff;color:#070a11}
 #hbView .hb-seg--2{margin-bottom:14px}
+#hbView .hb-seg--2 button{font-size:11.5px;padding:9px 3px}
 #hbView .hb-q{display:flex;flex-direction:column;gap:10px}
 #hbView .hb-qv{font:700 26px 'JetBrains Mono',monospace;color:#fff;letter-spacing:-.02em}
 #hbView .hb-qs{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint)}
@@ -32753,7 +32755,7 @@ html body .mn-view[data-view="compress"]{max-width:680px}
       engineFail:'Не удалось загрузить движок — проверь интернет и повтори.',upFail:'Не удалось создать ссылку — повтори.'}
   };
   function L(){ var l=document.documentElement.lang; return D[l]?l:'ka'; }
-  var AUTO={ka:{bigger:'შედეგი ორიგინალზე დიდია. სცადე უფრო ძლიერი შეკუმშვა.',retry:'უფრო პატარა ზომით',kept:'ეს ფაილი უკვე მაქსიმალურად შეკუმშულია — შეკუმშვა მას ვერ დაპატარავებდა, ამიტომ ორიგინალი დაგიბრუნდა.'},en:{bigger:'The result is larger than the original. Try stronger compression.',retry:'Compress harder',kept:'This file is already as compressed as it gets — compressing would not make it smaller, so you get the original back.'},ru:{bigger:'Результат больше оригинала. Попробуй сильнее сжать.',retry:'Сжать сильнее',kept:'Этот файл уже максимально сжат — сжатие не уменьшило бы его, поэтому возвращаем оригинал.'}};
+  var AUTO={ka:{hQ:'MOON Auto: ბიტრეიტი წყაროს მიხედვით მცირდება — 50–100+ Mbps → 25, 25–50 → 15, 20–25 → 10, 15–20 → 7.5, 10–15 → 5. FPS, გარჩევადობა და კოდეკი უცვლელია. RF / Avg Bitrate — ხელით.',bigger:'შედეგი ორიგინალზე დიდია. სცადე უფრო ძლიერი შეკუმშვა.',retry:'უფრო პატარა ზომით',kept:'ეს ფაილი უკვე მაქსიმალურად შეკუმშულია — შეკუმშვა მას ვერ დაპატარავებდა, ამიტომ ორიგინალი დაგიბრუნდა.'},en:{hQ:'MOON Auto: bitrate is reduced by the source tier — 50–100+ Mbps → 25, 25–50 → 15, 20–25 → 10, 15–20 → 7.5, 10–15 → 5. FPS, resolution and codec stay the same. RF / Avg Bitrate are manual.',bigger:'The result is larger than the original. Try stronger compression.',retry:'Compress harder',kept:'This file is already as compressed as it gets — compressing would not make it smaller, so you get the original back.'},ru:{hQ:'MOON Auto: битрейт снижается по уровню исходника — 50–100+ Мбит/с → 25, 25–50 → 15, 20–25 → 10, 15–20 → 7.5, 10–15 → 5. FPS, разрешение и кодек не меняются. RF / Avg Bitrate — вручную.',bigger:'Результат больше оригинала. Попробуй сильнее сжать.',retry:'Сжать сильнее',kept:'Этот файл уже максимально сжат — сжатие не уменьшило бы его, поэтому возвращаем оригинал.'}};
   function t(k){ if(AUTO[L()]&&AUTO[L()][k]) return AUTO[L()][k]; var s=D[L()][k]; if(s==null) s=D.en[k]||''; return s; }
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -32762,7 +32764,7 @@ html body .mn-view[data-view="compress"]{max-width:680px}
 
   var el={};
   ['Drop','Input','File','Thumb','Dur','Nm','Chips','X','Msg','Set','Rf','RfV','Br','Qrf','Qbr','Act','Go','GoT','Prog','Pc','PT','PS','BarI','El','Eta','Fps','Cancel','Stay','Res','ResSub','Save','Sz0','Sz1','C1','Big','Retry','Dl','Link','LinkT','Again','Lnk','LnkA','Cp','Toast'].forEach(function(k){ el[k]=$('hb'+k); });
-  var S={state:'idle',file:null,info:null,meta:null,probing:false,token:0,opt:{res:'auto',mode:'rf',rf:14,br:20000,pre:'fast'},out:null,up:null,lock:null,t0:0,fps:0};
+  var S={state:'idle',file:null,info:null,meta:null,probing:false,token:0,opt:{res:'auto',mode:'auto',rf:14,br:20000,pre:'fast'},out:null,up:null,lock:null,t0:0,fps:0};
   var SHOW={idle:['hbDrop'],ready:['hbFile','hbAct'],busy:['hbFile','hbProg','hbStay'],done:['hbFile','hbRes']};
   var ALL=['hbDrop','hbFile','hbSet','hbAct','hbProg','hbStay','hbRes'];
 
@@ -32913,6 +32915,23 @@ html body .mn-view[data-view="compress"]{max-width:680px}
     if(!f||!(i.w&&i.h&&i.fps&&dur>0)) return true;
     return (f.size*8*0.97/dur)/(i.w*i.h*i.fps)>=0.008;
   }
+  /* MOON Auto: source overall bitrate (Mbps) -> target overall bitrate (Mbps). Below 10 Mbps: old ratio logic. Edit this table to change the tiers. */
+  function tierTarget(srcKbps){
+    var m=srcKbps/1000;
+    if(m>=50) return 25;      /* 50-100+  -> 25 */
+    if(m>=25) return 15;      /* 25-50    -> 15 */
+    if(m>=20) return 10;      /* 20-25    -> 10 */
+    if(m>15)  return 7.5;     /* 15-20    -> 7.5 (not specified: between 10 and 5) */
+    if(m>=10) return 5;       /* 10-15    -> 5  */
+    return null;
+  }
+  function calcKbps(srcKbps,minK,boost,mul){
+    var T=S.opt.mode==='auto'?tierTarget(srcKbps):null; S.tierT=T;
+    var k=Math.pow(.8,boost||0)*(mul||1);
+    if(T!==null) return Math.max(minK,Math.round(T*1000*.96*k));   /* .96 = room for the copied audio + container */
+    var ratio=S.opt.mode==='br'?Math.min(.95,S.opt.br/srcKbps):Math.max(.45,Math.min(.9,.72-(S.opt.rf-14)*.012));
+    return Math.max(minK,Math.round(srcKbps*ratio*k));
+  }
   function stopWC(){ var c=E.conv; E.conv=null; if(c){ try{ Promise.resolve(c.cancel()).catch(noop); }catch(e){} } }
   /* fast probe without downloading the 30 MB ffmpeg engine; on any failure the old wasm analysis runs instead */
   function analyseFast(file,tk){
@@ -32951,10 +32970,9 @@ html body .mn-view[data-view="compress"]{max-width:680px}
       var input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS});
       var sourceTrack=await input.getPrimaryVideoTrack(), sourceCfg=sourceTrack?await sourceTrack.getDecoderConfig():null, sourceColor=sourceTrack?await sourceTrack.getColorSpace():null;
       var sourceCodecString=sourceTrack&&typeof sourceTrack.getCodecParameterString==='function'?await sourceTrack.getCodecParameterString():null;
-      var sameHevc=!!(sourceTrack&&sourceTrack.codec==='hevc'&&!S.wcAvc), codec=sameHevc?'hevc':'avc';
+      var srcCodec=sourceTrack?sourceTrack.codec:null, sameHevc=!!(srcCodec==='hevc'&&!S.wcAvc), codec=(!S.wcAvc&&(srcCodec==='hevc'||srcCodec==='vp9'||srcCodec==='av1'))?srcCodec:'avc';
       var srcKbps=dur>0?file.size*8/dur/1000:8000;
-      var ratio=S.opt.mode==='br'?Math.min(.95,S.opt.br/srcKbps):Math.max(.45,Math.min(.9,.72-(S.opt.rf-14)*.012));
-      var kbps=Math.max(300,Math.round(srcKbps*ratio*Math.pow(.8,boost)*(S.mul||1)));
+      var kbps=calcKbps(srcKbps,300,boost,S.mul||1);
       var wt=0;
       if(codec==='avc'&&!S.wcDown&&i.w&&i.h&&typeof VideoEncoder.isConfigSupported==='function'&&Math.max(i.w,i.h)>1920){
         try{ var sup=await VideoEncoder.isConfigSupported({codec:'avc1.640034',width:i.w-i.w%2,height:i.h-i.h%2,bitrate:kbps*1000,framerate:Math.round(i.fps||30),hardwareAcceleration:'prefer-hardware'}); if(!sup||!sup.supported) S.wcDown=true; }catch(_){ S.wcDown=true; }
@@ -32963,7 +32981,7 @@ html body .mn-view[data-view="compress"]{max-width:680px}
       if(sameHevc&&(sourceCodecString||(sourceCfg&&sourceCfg.codec))) vo.fullCodecString=sourceCodecString||(sourceCfg&&sourceCfg.codec);
       var ow=0,oh=0;
       if(tg&&tg.scaled){ ow=tg.w; oh=tg.h; } else if(i.w&&i.h&&(i.w%2||i.h%2)){ ow=i.w; oh=i.h; }
-      if(S.wcDown&&i.w&&i.h){ var land=i.w>=i.h, sc=Math.min(1,(land?1920:1080)/i.w,(land?1080:1920)/i.h); ow=Math.round(i.w*sc); oh=Math.round(i.h*sc); kbps=Math.max(2000,Math.round(kbps*sc*sc*1.5)); vo.bitrate=kbps*1000; }
+      if(S.wcDown&&i.w&&i.h){ var land=i.w>=i.h, sc=Math.min(1,(land?1920:1080)/i.w,(land?1080:1920)/i.h); ow=Math.round(i.w*sc); oh=Math.round(i.h*sc); if(S.tierT===null||S.tierT===undefined) kbps=Math.max(2000,Math.round(kbps*sc*sc*1.5)); vo.bitrate=kbps*1000; }
       if(ow&&oh){ vo.width=ow-ow%2; vo.height=oh-oh%2; vo.fit='contain'; }
       var color={}; if(sourceColor) ['primaries','transfer','matrix','fullRange'].forEach(function(k){if(sourceColor[k]!==undefined) color[k]=sourceColor[k];});
       if(Object.keys(color).length) vo.onEncoderConfig=function(cfg){cfg.colorSpace=Object.assign({},cfg.colorSpace||{},color);};
@@ -32997,6 +33015,8 @@ html body .mn-view[data-view="compress"]{max-width:680px}
     })().then(function(blob){
       if(tk!==S.token) return;
       setProg(1,false);
+      var dur0=(S.info&&S.info.dur)||(S.meta&&S.meta.dur)||0;
+      if(S.tierT&&dur0>0){ var outM=blob.size*8/dur0/1e6; if(outM>S.tierT*1.05&&(S.tierRetry||0)<2){ S.tierRetry=(S.tierRetry||0)+1; S.mul=(S.mul||1)*Math.max(.5,S.tierT*.985/outM); dbg('tier retry '+outM.toFixed(1)+' Mbps'); setState('ready'); setTimeout(function(){ if(tk===S.token) compressWC(); },0); return; } }
       /* If compression has no clear gain, hand over to the bitrate-controlled fallback. */
       if(blob.size>=file.size*0.98){
         var mb=(blob.size/1048576).toFixed(0)+'MB';
@@ -33011,7 +33031,7 @@ html body .mn-view[data-view="compress"]{max-width:680px}
       try{ console.warn('WebCodecs path failed, falling back to ffmpeg.wasm',e); }catch(_){}
       S.wcWhy=String((e&&e.message)||e).slice(0,140); dbg('WC failed: '+S.wcWhy);
       /* HEVC hardware encoding is often unavailable in the browser; software x265 in wasm cannot handle 4K/60 in reasonable time, so retry once with hardware H.264 (8-bit sources only) */
-      var si=S.info||{}; if(si.v==='hevc'&&!S.wcAvc&&!si.tenBit&&si.w*si.h>=1920*1080){ S.wcAvc=true; setState('ready'); setTimeout(function(){ if(tk===S.token) compressWC(); },0); return; }
+      var si=S.info||{}; if(!S.wcAvc&&!si.tenBit&&(si.v==='hevc'?si.w*si.h>=1920*1080:(si.v==='vp9'||si.v==='av1'))){ S.wcAvc=true; setState('ready'); setTimeout(function(){ if(tk===S.token) compressWC(); },0); return; }
       if(!S.wcDown&&si.w&&si.h&&Math.max(si.w,si.h)>1920){ S.wcDown=true; setState('ready'); setTimeout(function(){ if(tk===S.token) compressWC(); },0); return; }
       S.wcFail=true; setState('ready');
       if(window.MediaRecorder&&typeof HTMLVideoElement.prototype.captureStream==='function'&&!S.mrTried){ S.mrTried=true; setTimeout(function(){ if(tk===S.token) compressMR(); },0); return; }
@@ -33023,8 +33043,7 @@ html body .mn-view[data-view="compress"]{max-width:680px}
   function buildArgs(path,fast){
     var f=S.file, i=S.info||{}, dur=i.dur||(S.meta&&S.meta.dur)||0, boost=S.boost||0;
     var srcKbps=(f&&dur>0)?(f.size*8/dur/1000):8000;
-    var ratio=S.opt.mode==='br'?Math.min(.95,S.opt.br/srcKbps):Math.max(.45,Math.min(.9,.72-(S.opt.rf-14)*.012));
-    var targetK=Math.max(300,Math.round(srcKbps*ratio*Math.pow(.8,boost)));
+    var targetK=calcKbps(srcKbps,300,boost,1);
     var big=!!(i.w&&i.h&&(Math.max(i.w,i.h)>1920||Math.min(i.w,i.h)>1080)); S.wasmScaled=big;
     var hevc=i.v==='hevc'&&!big, ten=hevc&&(i.tenBit||/\.(2|4)\./.test(i.codecString||'')||/main.?10|10.?bit/i.test(i.codecString||''));
     var encoder=hevc?'libx265':'libx264', pix=hevc?(ten?'yuv420p10le':'yuv420p'):'yuv420p';
@@ -33088,8 +33107,7 @@ html body .mn-view[data-view="compress"]{max-width:680px}
     E.conv={cancel:function(){ if(dead) return; dead=true; try{ if(rec&&rec.state!=='inactive'){ rec.onstop=null; rec.stop(); } }catch(_){} cleanup(); }};
     try{
       var i=S.info||{}, dur=i.dur||(S.meta&&S.meta.dur)||0, srcKbps=dur>0?file.size*8/dur/1000:8000;
-      var ratio=S.opt.mode==='br'?Math.min(.95,S.opt.br/srcKbps):Math.max(.45,Math.min(.9,.72-(S.opt.rf-14)*.012));
-      var kbps=Math.max(1500,Math.round(srcKbps*ratio*Math.pow(.8,S.boost||0)));
+      var kbps=calcKbps(srcKbps,1500,S.boost||0,1);
       var types=['video/mp4;codecs=avc1.640034,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=h264,opus','video/webm;codecs=vp9,opus','video/webm'], mime='';
       for(var k=0;k<types.length;k++){ if(MediaRecorder.isTypeSupported(types[k])){ mime=types[k]; break; } }
       if(!mime) throw new Error('no recorder type');
@@ -33144,7 +33162,7 @@ html body .mn-view[data-view="compress"]{max-width:680px}
     clearInterval(clk); clk=setInterval(function(){ if(S.state==='busy'){ var sec=(Date.now()-S.t0)/1000; el.El.textContent=clock(sec); if(!S.fps&&sec>30&&E.ff){ el.PS.textContent='მუშაობს… ('+Math.round(sec)+'წ) — პირველი პროცენტი ცოტა ხანში გამოჩნდება'; } } },1000);
     getEngine().then(function(f){ ff=f; if(tk!==S.token) throw new Error('stale'); el.PT.textContent=t('pTitleRun'); el.PS.textContent=t('pSubRun'); setProg(0,true); S.t0=Date.now(); return mountFile(ff,file); })
     .then(function(path){ if(tk!==S.token) throw new Error('stale'); return runFF(ff,path,false); })
-    .then(function(){ if(tk!==S.token) throw new Error('stale'); return probe(ff,'hbout.mp4').then(function(outInfo){ var src=S.info||{}; if(!S.wasmScaled){ var cn={avc:'h264',hevc:'hevc',vp9:'vp9',av1:'av1',vp8:'vp8'}; if(src.v&&outInfo.v&&(cn[src.v]||src.v)!==(cn[outInfo.v]||outInfo.v)) throw new Error('codec changed'); } }); })
+    .then(function(){ if(tk!==S.token) throw new Error('stale'); return probe(ff,'hbout.mp4').then(function(outInfo){ var src=S.info||{}; if(!S.wasmScaled){ var cn={avc:'h264',hevc:'hevc',vp9:'vp9',av1:'av1',vp8:'vp8'}; var sv=cn[src.v]||src.v; if(sv&&outInfo.v&&/^(h264|hevc)$/.test(sv)&&sv!==(cn[outInfo.v]||outInfo.v)) throw new Error('codec changed'); } }); })
     .then(function(){ if(tk!==S.token) throw new Error('stale'); setProg(1,false); return ff.readFile('hbout.mp4'); })
     .then(function(data){
       if(tk!==S.token) throw new Error('stale');
@@ -33231,7 +33249,7 @@ html body .mn-view[data-view="compress"]{max-width:680px}
     var f=files&&files[0]; if(!f||S.state==='busy') return;
     if(!isVideo(f)){ showMsg(t('notVideo'),'err'); return; }
     if(f.size>MAXB){ showMsg(t('tooBig'),'err'); return; }
-    S.token++; S.boost=0; S.wcOK=false; S.wcFail=false; S.wcTry=0; S.wcDown=false; S.mrTried=false; S.mul=1; S.wcRetry=0; S.wcWhy=''; var tk=S.token; revokeOut(); S.file=f; S.info=null; S.meta=null; clearMsg(); setThumb(null);
+    S.token++; S.boost=0; S.wcOK=false; S.wcFail=false; S.wcTry=0; S.wcDown=false; S.mrTried=false; S.mul=1; S.wcRetry=0; S.tierRetry=0; S.wcWhy=''; var tk=S.token; revokeOut(); S.file=f; S.info=null; S.meta=null; clearMsg(); setThumb(null);
     setState('ready'); wakeTF();
     makeThumb(f,function(r){ if(tk!==S.token) return; S.meta=r||{}; setThumb(r); render(); });
     analyseFast(f,tk);
