@@ -38479,13 +38479,13 @@ function workerMain(){
         if(!ort){importScripts(m.ort);ort=self.ort}
         ort.env.wasm.wasmPaths=m.base;
         ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,self.navigator.hardwareConcurrency||2):1;
-        sess=null;var last=null,prov=null;
+        sess=null;var last=null,prov=null,werr='';
         for(var i=0;i<m.eps.length;i++){
           try{sess=await ort.InferenceSession.create(new Uint8Array(m.buf),{executionProviders:[m.eps[i]],graphOptimizationLevel:m.eps[i]==='wasm'?'basic':'all'});prov=m.eps[i];break}
-          catch(er){last=er}
+          catch(er){last=er;if(!werr)werr=String(er&&er.message||er)}
         }
         if(!sess)throw last||new Error('მოდელის გახსნა ვერ მოხერხდა');
-        self.postMessage({id:m.id,ok:1,prov:prov,inN:sess.inputNames,outN:sess.outputNames});
+        self.postMessage({id:m.id,ok:1,prov:prov,werr:prov==='webgpu'?'':werr,inN:sess.inputNames,outN:sess.outputNames});
       }else if(m.t==='run'){
         var f={};f[m.name]=new ort.Tensor('float32',m.data,m.dims);
         var r=await sess.run(f),o=r[m.out],d=o.data;
@@ -38510,7 +38510,7 @@ function spawnSession(eps){
     function call(msg,tr){return new Promise(function(rs,rj){msg.id=++id;pend[id]=[];pend[id]={res:rs,rej:rj};w.postMessage(msg,tr||[])})}
     call({t:'init',ort:ORT_URL,base:ORT_URL.replace(/[^\/]*$/,''),eps:eps,buf:S.mbuf}).then(function(m){
       var inN=m.inN,outN=m.outN;
-      res({provider:m.prov,inputNames:inN,outputNames:outN,
+      res({provider:m.prov,werr:m.werr||'',inputNames:inN,outputNames:outN,
         run:function(feeds){var t=feeds[inN[0]];
           return call({t:'run',name:inN[0],out:outN[0],data:t.data,dims:t.dims},[t.data.buffer]).then(function(r){var o={};o[outN[0]]={dims:r.dims,data:r.data};return o})},
         release:function(){try{w.terminate()}catch(e){}}});
@@ -38530,7 +38530,9 @@ async function getSession(forceWasm){
   if(S.sess&&!forceWasm)return S.sess;
   var eps=(S.hasGpu&&!forceWasm)?['webgpu','wasm']:['wasm'];
   var sess=await spawnSession(eps);
-  S.sess=sess;S.provider=sess.provider;renderEngine();return sess;
+  S.sess=sess;S.provider=sess.provider;
+  if(sess.provider!=='webgpu'&&sess.werr&&!forceWasm){S.gpuWhy='WebGPU-მ ამ მოდელზე ვერ გაიხსნა: '+sess.werr.slice(0,160);toast('ეს მოდელი WebGPU-ზე ვერ გაიხსნა და CPU-ზე გადავიდა — ძალიან ნელი იქნება. სცადე UltraSharp Lite ან ClearReality.')}
+  renderEngine();return sess;
 }
 function winNow(){return S.win||(S.provider==='webgpu'?160:96)}
 /* ერთხელ ვამოწმებთ: ფორმის შეზღუდვა / WebGPU-ს მხარდაჭერა; საჭიროებისას ავტომატურად გადავდივართ CPU-ზე */
@@ -38545,7 +38547,7 @@ async function warmup(sess){
     }catch(e){
       var msg=String(e&&e.message||e),mm=/Got:\s*\d+\s*Expected:\s*(\d+)/.exec(msg);
       if(mm){S.win=+mm[1];continue}
-      if(S.provider==='webgpu'){killWorker();sess=await getSession(true);continue}
+      if(S.provider==='webgpu'){S.gpuWhy='WebGPU-ზე გაშვება ვერ მოხერხდა: '+msg.slice(0,160);toast('WebGPU-ზე ეს მოდელი ვერ გაეშვა — გადავდივარ CPU-ზე (ნელია). სცადე Lite ან ClearReality.');killWorker();sess=await getSession(true);continue}
       throw e;
     }
   }
