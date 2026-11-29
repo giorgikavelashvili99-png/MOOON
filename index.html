@@ -7884,15 +7884,6 @@ document.addEventListener('moon:user',function(){try{if(window.__moonAcct||docum
     </div>
 
     <div class="ql-opts">
-      <div class="ql-opt ql-wide">
-        <label>ნეირონული მოდელი</label>
-        <div class="ql-seg ql-seg4" id="qlModel" role="radiogroup">
-          <button type="button" data-v="general" role="radio" aria-checked="false">Real-ESRGAN <small>≈5 MB · უნივერსალური</small></button>
-          <button type="button" data-v="ultra" role="radio" aria-checked="false">UltraSharp V2 <small>≈52 MB · სრული</small></button>
-          <button type="button" data-v="lite" role="radio" aria-checked="false">UltraSharp V2 Lite <small>≈30 MB · მსუბუქი</small></button>
-          <button type="button" data-v="clear" role="radio" aria-checked="false">ClearReality V1 <small>≈1.9 MB · ძალიან სწრაფი</small></button>
-        </div>
-      </div>
       <div class="ql-opt ql-wide" id="qlModeRow" hidden>
         <label>დამუშავების რეჟიმი</label>
         <div class="ql-seg" id="qlMode" role="radiogroup">
@@ -7959,7 +7950,7 @@ document.addEventListener('moon:user',function(){try{if(window.__moonAcct||docum
       <div class="ql-feat"><b>სრული კონფიდენციალურობა</b><p>ფაილი არ ტოვებს შენს მოწყობილობას. არჩეული მოდელი მხოლოდ ერთხელ ჩამოიტვირთება და ინახება ბრაუზერში.</p></div>
     </div>
     <table class="ql-spec">
-      <tr><th>მოდელი</th><td>Real-ESRGAN General x4 · UltraSharp V2 (+Lite) · ClearReality V1</td></tr>
+      <tr><th>მოდელი</th><td>MOON 1.2 ENGINE AI</td></tr>
       <tr><th>გაზრდა</th><td>2× და 4×</td></tr>
       <tr><th>შეყვანა</th><td>ფოტო, ვიდეოს ერთი კადრი ან მთელი ვიდეო (MP4)</td></tr>
       <tr><th>დამუშავება</th><td>WebGPU (სწრაფი) ან CPU (ნელი, რეზერვი)</td></tr>
@@ -38354,10 +38345,7 @@ if(!$('qlView'))return;
 var HF='https://huggingface.co/';
 /* ---------- ნეირონული მოდელები (ყველა 4×, ONNX fp32) ---------- */
 var MODELS={
-  general:{name:'Real-ESRGAN General x4',size:'≈5 MB',min:1e6,urls:[HF+'baker76/upscale-models/resolve/main/RealESR_General_x4.onnx']},
-  ultra:{name:'UltraSharp V2',size:'≈52 MB',min:45e6,urls:[HF+'Kim2091/UltraSharpV2/resolve/main/4x-UltraSharpV2_fp32_op17.onnx',HF+'yuvraj108c/ComfyUI-Upscaler-Onnx/resolve/main/4x-UltraSharpV2.onnx']},
-  lite:{name:'UltraSharp V2 Lite',size:'≈30 MB',min:25e6,urls:[HF+'Kim2091/UltraSharpV2/resolve/main/4x-UltraSharpV2_Lite_fp32_op17.onnx',HF+'yuvraj108c/ComfyUI-Upscaler-Onnx/resolve/main/4x-UltraSharpV2_Lite.onnx']},
-  clear:{name:'ClearReality V1',size:'≈1.9 MB',min:1.2e6,urls:[HF+'yuvraj108c/ComfyUI-Upscaler-Onnx/resolve/main/4x-ClearRealityV1.onnx']}
+  general:{name:'MOON 1.2 ENGINE AI',size:'≈5 MB',min:1e6,urls:[HF+'baker76/upscale-models/resolve/main/RealESR_General_x4.onnx']}
 };
 var CACHE='moon4k-1.2-model-v1';
 var ORT_URL='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.js';
@@ -38369,7 +38357,6 @@ var VID_MAX_DIM=4096,VID_MAX_PX=4096*2304,AUD_MAX=400e6;
 var S={kind:null,url:null,W:0,H:0,src:null,scale:2,fmt:'png',model:'general',mode:'frame',fps:'orig',fpsOrig:0,hasAud:null,dur:0,file:null,
   mbuf:null,mkey:null,sess:null,provider:null,hasGpu:false,gpuName:'',busy:false,cancel:false,modelP:null,dlUrl:null,
   vUrl:null,tUrl:null,win:0,warm:'',ffFile:null};
-try{var sm=localStorage.getItem('moon4k.model');if(sm&&MODELS[sm])S.model=sm}catch(e){}
 var CAN_VIDEO=typeof VideoEncoder!=='undefined'&&typeof VideoFrame!=='undefined';
 var vid=$('qlVideo'),prev=$('qlPrev');
 
@@ -38451,13 +38438,6 @@ function ensureModel(onP){
     }finally{S.modelP=null}
   })();
   return S.modelP;
-}
-function selectModel(k){
-  if(!MODELS[k]||k===S.model||S.busy)return;
-  S.model=k;S.mbuf=null;S.mkey=null;releaseSession();
-  try{localStorage.setItem('moon4k.model',k)}catch(e){}
-  syncSeg('qlModel',k);modelState(notCachedTxt(),'');
-  checkModelCache().then(function(){if(S.W&&!S.mbuf)ensureModel()});
 }
 function loadAny(urls,test){
   return new Promise(function(res,rej){
@@ -38589,7 +38569,7 @@ async function getSession(forceWasm){
   var eps=(S.hasGpu&&!forceWasm)?['webgpu','wasm']:['wasm'];
   var sess=await spawnSession(eps);
   S.sess=sess;S.provider=sess.provider;
-  if(sess.provider!=='webgpu'&&sess.werr&&!forceWasm){S.gpuWhy='WebGPU-მ ამ მოდელზე ვერ გაიხსნა: '+sess.werr.slice(0,500);toast('ეს მოდელი WebGPU-ზე ვერ გაიხსნა და CPU-ზე გადავიდა — ძალიან ნელი იქნება. სცადე UltraSharp Lite ან ClearReality.')}
+  if(sess.provider!=='webgpu'&&sess.werr&&!forceWasm){S.gpuWhy='WebGPU-მ ამ მოდელზე ვერ გაიხსნა: '+sess.werr.slice(0,500);toast('ეს მოდელი WebGPU-ზე ვერ გაიხსნა და CPU-ზე გადავიდა — ძალიან ნელი იქნება.')}
   renderEngine();return sess;
 }
 function winNow(){return S.win||(S.provider==='webgpu'?160:96)}
@@ -38612,7 +38592,7 @@ async function warmup(sess){
         var nx=[128,96,64].filter(function(c){return S.gpuTry.indexOf(c)<0})[0];
         if(nx){S.win=nx;st('WebGPU: ვცდი უფრო პატარა ფრაგმენტს ('+nx+'px)…');killWorker();sess=await getSession();continue}
         S.gpuWhy='WebGPU-ზე გაშვება ვერ მოხერხდა: '+String(S.gpuErr).slice(0,500);
-        toast('WebGPU-ზე ეს მოდელი ვერ გაეშვა — გადავდივარ CPU-ზე (ნელია). სცადე Lite ან ClearReality.');
+        toast('WebGPU-ზე ეს მოდელი ვერ გაეშვა — გადავდივარ CPU-ზე (ნელია).');
         killWorker();S.win=0;sess=await getSession(true);continue}
       throw e;
     }
@@ -38871,16 +38851,13 @@ function bindSeg(id,key,num){
   $(id).addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||S.busy)return;
     var v=b.getAttribute('data-v');
-    if(id==='qlModel'){selectModel(v);return}
     S[key]=num?+v:v;
     syncSeg(id,v);
     if(key==='mode')refreshVidUi();
     updateEst();
   });
 }
-bindSeg('qlScale','scale',true);bindSeg('qlFmt','fmt');bindSeg('qlMode','mode');bindSeg('qlFps','fps');bindSeg('qlModel','model');
-syncSeg('qlModel',S.model);
-if(!CAN_VIDEO){var mr=$('qlModeRow');if(mr)mr.remove()}
+bindSeg('qlScale','scale',true);bindSeg('qlFmt','fmt');bindSeg('qlMode','mode');bindSeg('qlFps','fps');if(!CAN_VIDEO){var mr=$('qlModeRow');if(mr)mr.remove()}
 
 /* ---------- compare slider ---------- */
 function setCmp(v){v=Math.max(0,Math.min(100,v));$('ql12Rng').value=v;$('ql12Orig').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('ql12Ln').style.left=v+'%'}
