@@ -19782,6 +19782,7 @@ TikTok პროფილი: ${getTiktokValue('mp')}
     }
 
     async function ttdlAnalyze(){
+      if (analyzeBtn.disabled) return;
       const url = (urlInput.value || '').trim();
       if (!url){ ttdlLog(ttdlDict('needLink')); return; }
       ttdlUserScrolled = false;
@@ -19951,7 +19952,7 @@ TikTok პროფილი: ${getTiktokValue('mp')}
           // SPEED RULE: quality details must be in within ~5 s of the post data arriving
           // (the 35 s hard limit still covers a slow tikwm answer). Every probe step
           // is raced against what is left of that budget; unknown values show as "?".
-          const probeT0 = Date.now(), PROBE_BUDGET = 1800;
+          const probeT0 = Date.now(), PROBE_BUDGET = 4500;
           const left = () => Math.max(0, PROBE_BUDGET - (Date.now() - probeT0));
           const within = (p, ms, fb) => new Promise(res => { let d = false; const f = v => { if (!d) { d = true; res(v); } }; setTimeout(() => f(fb), Math.max(0, ms)); Promise.resolve(p).then(f, () => f(fb)); });
           Promise.all(urls.map(async (u) => {
