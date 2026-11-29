@@ -38360,7 +38360,7 @@ var MODELS={
   clear:{name:'ClearReality V1',size:'≈1.9 MB',min:1.2e6,urls:[HF+'yuvraj108c/ComfyUI-Upscaler-Onnx/resolve/main/4x-ClearRealityV1.onnx']}
 };
 var CACHE='moon4k-1.2-model-v1';
-var ORT_URL='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js';
+var ORT_URL='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.js';
 var MP4_URLS=['https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js','https://unpkg.com/mp4-muxer@5.1.3/build/mp4-muxer.js'];
 var WEBM_URLS=['https://cdn.jsdelivr.net/npm/webm-muxer@5.0.2/build/webm-muxer.js','https://unpkg.com/webm-muxer@5.0.2/build/webm-muxer.js'];
 var MAX_IN_PX=40e6,MAX_OUT_PX=100e6,MAX_OUT_DIM=16384,WARN_PX=1920*1080;
@@ -38415,7 +38415,8 @@ async function checkModelCache(){
         if(b.byteLength>=M.min){S.mbuf=b;S.mkey=key;S.sess=null;modelState(M.name+' · მზადაა','ok');return}}}}}catch(e){}
   if(key===S.model&&!S.mbuf)modelState(notCachedTxt(),'');
 }
-function releaseSession(){try{if(S.sess&&S.sess.release)S.sess.release()}catch(e){}S.sess=null;S.provider=null;S.win=0;S.warm='';renderEngine()}
+function killWorker(){try{if(S.w)S.w.terminate()}catch(e){}S.w=null;S.sess=null;S.provider=null}
+function releaseSession(){killWorker();S.provider=null;S.win=0;S.warm='';renderEngine()}
 async function downloadModel(M,onP){
   var lastErr;
   for(var u=0;u<M.urls.length;u++){
@@ -38468,17 +38469,68 @@ function loadAny(urls,test){
     })();
   });
 }
-function loadOrt(){return loadAny([ORT_URL],function(){return !!window.ort}).catch(function(){throw new Error('ძრავა ვერ ჩაიტვირთა — შეამოწმე ინტერნეტი')})}
+/* ONNX Runtime მუშაობს ცალკე Web Worker-ში — გვერდი აღარ იყინება და გაუქმებაც მაშინვე მუშაობს */
+function workerMain(){
+  var ort=null,sess=null;
+  self.onmessage=async function(e){
+    var m=e.data;
+    try{
+      if(m.t==='init'){
+        if(!ort){importScripts(m.ort);ort=self.ort}
+        ort.env.wasm.wasmPaths=m.base;
+        ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,self.navigator.hardwareConcurrency||2):1;
+        sess=null;var last=null,prov=null;
+        for(var i=0;i<m.eps.length;i++){
+          try{sess=await ort.InferenceSession.create(new Uint8Array(m.buf),{executionProviders:[m.eps[i]],graphOptimizationLevel:m.eps[i]==='wasm'?'basic':'all'});prov=m.eps[i];break}
+          catch(er){last=er}
+        }
+        if(!sess)throw last||new Error('მოდელის გახსნა ვერ მოხერხდა');
+        self.postMessage({id:m.id,ok:1,prov:prov,inN:sess.inputNames,outN:sess.outputNames});
+      }else if(m.t==='run'){
+        var f={};f[m.name]=new ort.Tensor('float32',m.data,m.dims);
+        var r=await sess.run(f),o=r[m.out],d=o.data;
+        if(!(d instanceof Float32Array))throw new Error('მოდელის გამოსავალის ტიპი მხარდაუჭერელია.');
+        var cp=new Float32Array(d);
+        self.postMessage({id:m.id,ok:1,dims:o.dims,data:cp},[cp.buffer]);
+        try{if(o.dispose)o.dispose()}catch(_){}
+      }
+    }catch(er){self.postMessage({id:m.id,ok:0,err:String(er&&er.message||er)})}
+  };
+}
+function spawnSession(eps){
+  return new Promise(function(res,rej){
+    var w;
+    try{w=new Worker(URL.createObjectURL(new Blob(['('+workerMain.toString()+')()'],{type:'text/javascript'})))}
+    catch(e){return rej(new Error('Web Worker ვერ შეიქმნა: '+(e&&e.message||e)))}
+    killWorker();S.w=w;
+    var id=0,pend={};
+    function failAll(msg){Object.keys(pend).forEach(function(k){var p=pend[k];delete pend[k];p.rej(new Error(msg))})}
+    w.onmessage=function(e){var m=e.data,p=pend[m.id];if(!p)return;delete pend[m.id];if(m.ok)p.res(m);else p.rej(new Error(m.err))};
+    w.onerror=function(e){failAll('ძრავის შეცდომა: '+(e&&e.message||'worker შეწყდა'))};
+    function call(msg,tr){return new Promise(function(rs,rj){msg.id=++id;pend[id]=[];pend[id]={res:rs,rej:rj};w.postMessage(msg,tr||[])})}
+    call({t:'init',ort:ORT_URL,base:ORT_URL.replace(/[^\/]*$/,''),eps:eps,buf:S.mbuf}).then(function(m){
+      var inN=m.inN,outN=m.outN;
+      res({provider:m.prov,inputNames:inN,outputNames:outN,
+        run:function(feeds){var t=feeds[inN[0]];
+          return call({t:'run',name:inN[0],out:outN[0],data:t.data,dims:t.dims},[t.data.buffer]).then(function(r){var o={};o[outN[0]]={dims:r.dims,data:r.data};return o})},
+        release:function(){try{w.terminate()}catch(e){}}});
+    },rej);
+  });
+}
+function guard(p,label){
+  return new Promise(function(res,rej){
+    var t0=Date.now(),iv=setInterval(function(){
+      if(S.cancel){clearInterval(iv);releaseSession();rej(new Error('__cancel'));return}
+      st(label+' · '+Math.round((Date.now()-t0)/1000)+' წმ');
+    },500);
+    p.then(function(v){clearInterval(iv);res(v)},function(e){clearInterval(iv);rej(e)});
+  });
+}
 async function getSession(forceWasm){
   if(S.sess&&!forceWasm)return S.sess;
-  await loadOrt();
-  try{ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;ort.env.wasm.proxy=false}catch(e){}
-  var tries=(S.hasGpu&&!forceWasm)?[['webgpu'],['wasm']]:[['wasm']],last;
-  for(var i=0;i<tries.length;i++){
-    try{S.sess=await ort.InferenceSession.create(S.mbuf,{executionProviders:tries[i],graphOptimizationLevel:tries[i][0]==='wasm'?'basic':'all'});S.provider=tries[i][0];renderEngine();return S.sess}
-    catch(e){last=e}
-  }
-  throw last||new Error('მოდელის გახსნა ვერ მოხერხდა');
+  var eps=(S.hasGpu&&!forceWasm)?['webgpu','wasm']:['wasm'];
+  var sess=await spawnSession(eps);
+  S.sess=sess;S.provider=sess.provider;renderEngine();return sess;
 }
 function winNow(){return S.win||(S.provider==='webgpu'?160:96)}
 /* ერთხელ ვამოწმებთ: ფორმის შეზღუდვა / WebGPU-ს მხარდაჭერა; საჭიროებისას ავტომატურად გადავდივართ CPU-ზე */
@@ -38488,12 +38540,12 @@ async function warmup(sess){
     if(S.warm===key)return sess;
     var w=winNow();if(S.provider!=='webgpu'&&!S.win)w=16;
     try{
-      var f={};f[sess.inputNames[0]]=new ort.Tensor('float32',new Float32Array(3*w*w),[1,3,w,w]);
+      var f={};f[sess.inputNames[0]]={data:new Float32Array(3*w*w),dims:[1,3,w,w]};
       await sess.run(f);S.warm=key;return sess;
     }catch(e){
       var msg=String(e&&e.message||e),mm=/Got:\s*\d+\s*Expected:\s*(\d+)/.exec(msg);
       if(mm){S.win=+mm[1];continue}
-      if(S.provider==='webgpu'){S.sess=null;S.provider=null;sess=await getSession(true);continue}
+      if(S.provider==='webgpu'){killWorker();sess=await getSession(true);continue}
       throw e;
     }
   }
@@ -38507,7 +38559,7 @@ function makeUp(sess,W,H,s){
   var nx=Math.ceil(W/T),ny=Math.ceil(H/T),Pw=nx*T+2*PAD,Ph=ny*T+2*PAD,wh=win*win;
   var P=document.createElement('canvas');P.width=Pw;P.height=Ph;
   var px=P.getContext('2d',{willReadFrequently:true});px.imageSmoothingEnabled=false;
-  var tmp=document.createElement('canvas'),tctx=tmp.getContext('2d'),id=null,a=new Float32Array(3*wh);
+  var tmp=document.createElement('canvas'),tctx=tmp.getContext('2d'),id=null;
   var inName=sess.inputNames[0],outName=sess.outputNames[0];
   return{nt:nx*ny,
     frame:async function(src,octx,cb){
@@ -38520,9 +38572,9 @@ function makeUp(sess,W,H,s){
       var k=0;
       for(var ty=0;ty<ny;ty++)for(var tx=0;tx<nx;tx++){
         if(S.cancel)throw new Error('__cancel');
-        var d=px.getImageData(tx*T,ty*T,win,win).data;
+        var a=new Float32Array(3*wh),d=px.getImageData(tx*T,ty*T,win,win).data;
         for(var q=0;q<wh;q++){a[q]=d[q*4]/255;a[wh+q]=d[q*4+1]/255;a[2*wh+q]=d[q*4+2]/255}
-        var feeds={};feeds[inName]=new ort.Tensor('float32',a,[1,3,win,win]);
+        var feeds={};feeds[inName]={data:a,dims:[1,3,win,win]};
         var r=await sess.run(feeds),o=r[outName],oh=o.dims[2],ow=o.dims[3],dd=o.data,n=ow*oh;
         if(!(dd instanceof Float32Array))throw new Error('მოდელის გამოსავალის ტიპი მხარდაუჭერელია.');
         if(!id||id.width!==ow||id.height!==oh){id=tctx.createImageData(ow,oh);tmp.width=ow;tmp.height=oh}
@@ -38797,7 +38849,7 @@ async function runImage(){
     var ok=await ensureModel(function(p){progress(0,'მოდელის ჩამოტვირთვა','ჩამოტვირთვა: '+p+'%')});
     if(!ok)throw new Error('მოდელი ვერ ჩაიტვირთა. შეამოწმე ინტერნეტი და სცადე თავიდან.');
     progress(0,'ვხსნი ძრავას…','მოდელის ჩატვირთვა მეხსიერებაში'+(S.hasGpu?'':' (CPU-ზე დიდ მოდელს რამდენიმე წუთი შეიძლება დასჭირდეს — გვერდი დროებით გაჩერდება)'));
-    await sleep(80);var sess=await getSession();progress(0,'ვამოწმებ მოდელს…','პირველი გაშვება');await sleep(80);sess=await warmup(sess);
+    await sleep(80);var sess=await guard(getSession(),'მოდელის გახსნა');progress(0,'ვამოწმებ მოდელს…','');sess=await guard(warmup(sess),'პირველი გაშვება (WebGPU-ზე დიდ მოდელს რამდენიმე წუთი შეიძლება დასჭირდეს)');
     var out=$('ql12Out');out.width=W*s;out.height=H*s;
     var ox=out.getContext('2d');ox.imageSmoothingQuality='high';
     var up=makeUp(sess,W,H,s);
@@ -38903,7 +38955,7 @@ async function runVideo(){
     if(OW%2||OH%2)throw new Error('გამოსავლის ზომა ლუწი უნდა იყოს.');
     if(OW>VID_MAX_DIM||OH>VID_MAX_DIM||OW*OH>VID_MAX_PX)throw new Error('შედეგი ('+OW+'×'+OH+') ზედმეტად დიდია ვიდეოსთვის. აირჩიე 2×.');
     progress(0,'ვხსნი ძრავას…','მოდელის ჩატვირთვა მეხსიერებაში'+(S.hasGpu?'':' (CPU-ზე დიდ მოდელს რამდენიმე წუთი შეიძლება დასჭირდეს — გვერდი დროებით გაჩერდება)'));
-    await sleep(80);var sess=await getSession();progress(0,'ვამოწმებ მოდელს…','პირველი გაშვება');await sleep(80);sess=await warmup(sess);
+    await sleep(80);var sess=await guard(getSession(),'მოდელის გახსნა');progress(0,'ვამოწმებ მოდელს…','');sess=await guard(warmup(sess),'პირველი გაშვება (WebGPU-ზე დიდ მოდელს რამდენიმე წუთი შეიძლება დასჭირდეს)');
     progress(0,'ვამზადებ კოდირებას…','');
     sink=await makeSink(OW,OH,fps);
     var src=document.createElement('canvas');src.width=W;src.height=H;var sx=src.getContext('2d',{willReadFrequently:true});
