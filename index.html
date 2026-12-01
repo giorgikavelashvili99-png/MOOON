@@ -37758,13 +37758,38 @@ html body .pc-slide .pc-card .pc-toggle-btn.pc-toggle-btn.pc-toggle-btn:not(#_za
     background-color:var(--n2) !important;
     border:2px solid var(--nl) !important;
     box-shadow:
-      0 0 6px var(--nl),
-      0 0 14px var(--ng),
-      0 0 28px var(--ng),
-      0 0 50px rgba(var(--nr),0.95),
-      inset 0 0 14px rgba(var(--nr),0.6) !important;
+      0 0 5px var(--nl),
+      0 0 11px var(--ng),
+      0 0 20px var(--ng),
+      0 0 34px rgba(var(--nr),0.7),
+      inset 0 0 11px rgba(var(--nr),0.45) !important;
     color:#fff !important;
     text-shadow:none !important;
+    transition:box-shadow .3s ease, filter .3s ease, transform .2s ease !important;
+  }
+
+  /* card frame: smooth change when the order button is hovered */
+  html body :is(.pc-card--indiv,.pc-card--any,.pc-card--weekly,.pc-card--monthly,.pc-card--edit){
+    transition:box-shadow .3s ease !important;
+  }
+
+  /* hover on the order button: the card frame lights up a bit AND the button brightens slightly (mouse only) */
+  @media (hover:hover) and (pointer:fine){
+    html body :is(.pc-card--indiv,.pc-card--any,.pc-card--weekly,.pc-card--monthly,.pc-card--edit):has(.pc-toggle-btn:hover){
+      box-shadow:
+        0 0 5px var(--nl),
+        0 0 12px var(--ng),
+        0 0 24px rgba(var(--nr),0.6) !important;
+    }
+    html body :is(.pc-card--indiv,.pc-card--any,.pc-card--weekly,.pc-card--monthly,.pc-card--edit) .pc-toggle-btn:hover{
+      filter:brightness(1.08) !important;
+      box-shadow:
+        0 0 6px var(--nl),
+        0 0 13px var(--ng),
+        0 0 24px var(--ng),
+        0 0 40px rgba(var(--nr),0.8),
+        inset 0 0 13px rgba(var(--nr),0.55) !important;
+    }
   }
   html body :is(.pc-card--indiv,.pc-card--any,.pc-card--weekly,.pc-card--monthly,.pc-card--edit) .pc-toggle-btn span{color:#fff !important}
   html body :is(.pc-card--indiv,.pc-card--any,.pc-card--weekly,.pc-card--monthly,.pc-card--edit) .pc-toggle-btn::before,
