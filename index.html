@@ -24370,6 +24370,152 @@ html body #optView .opt-go .opt-go-cost:empty{display:none}
 
 @media (max-width:640px){.or-step{font-size:10.5px;gap:4px;padding:6px 4px}.or-step i{width:18px;height:18px;flex-basis:18px;font-size:10px}.or-step span{text-overflow:clip}}
 </style>
+<script id="moon-device-guard">
+
+/* MOON device guard — კლიენტი: deviceId + ორი header ავტომატურად (/ticket, /status, /spin) + warning/ბანის ტექსტი */
+
+(function () {
+
+  var K = 'moon_dev_id';
+
+  var GATE = 'https://ancient-frost-1a11.giorgikavelashvili99.workers.dev';
+
+  var PATHS = { '/ticket': 1, '/status': 1, '/spin': 1, '/spin/status': 1 };
+
+
+
+  function readId() {
+
+    var id = null;
+
+    try { id = localStorage.getItem(K); } catch (e) {}
+
+    if (!id) { var m = document.cookie.match(/(?:^|; )moon_dev=([^;]+)/); if (m) id = m[1]; }
+
+    if (!id) { try { id = sessionStorage.getItem(K); } catch (e) {} }
+
+    if (!id || !/^[A-Za-z0-9-]{16,64}$/.test(id)) id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2) + '0000000000');
+
+    try { localStorage.setItem(K, id); } catch (e) {}
+
+    try { sessionStorage.setItem(K, id); } catch (e) {}
+
+    try { document.cookie = 'moon_dev=' + id + ';max-age=63072000;path=/;SameSite=Lax'; } catch (e) {}
+
+    return id;
+
+  }
+
+
+
+  function fpRaw() {
+
+    var r = '';
+
+    try {
+
+      var g = document.createElement('canvas').getContext('webgl');
+
+      var e = g.getExtension('WEBGL_debug_renderer_info');
+
+      r = g.getParameter(e.UNMASKED_RENDERER_WEBGL);
+
+    } catch (e) {}
+
+    var s = [
+
+      navigator.userAgent.replace(/[\d.]+/g, ''), screen.width + 'x' + screen.height, screen.colorDepth,
+
+      navigator.hardwareConcurrency, navigator.language,
+
+      (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), r
+
+    ].join('|');
+
+    return s.replace(/[^\x20-\x7E]/g, '').slice(0, 300);   // HTTP header-ში მხოლოდ ASCII
+
+  }
+
+
+
+  var dev;
+
+  try { dev = { id: readId(), fp: fpRaw() }; } catch (e) { dev = { id: '', fp: '' }; }
+
+  window.__moonDevice = dev;
+
+
+
+  /* ყველა მოთხოვნას gate-ის /ticket, /status, /spin-ზე ავტომატურად ემატება header-ები —
+
+     ამიტომ api() ფუნქციებში (optimizer / accounts / spin) არაფრის შეცვლა აღარ არის საჭირო */
+
+  var _f = window.fetch;
+
+  if (_f && dev.id) {
+
+    window.fetch = function (u, o) {
+
+      try {
+
+        var s = typeof u === 'string' ? u : (u && u.url) || '';
+
+        if (s.indexOf(GATE) === 0 && PATHS[s.slice(GATE.length).split('?')[0]]) {
+
+          o = Object.assign({}, o || {});
+
+          var h = new Headers(o.headers || {});
+
+          h.set('X-Moon-Device', dev.id);
+
+          if (dev.fp) h.set('X-Moon-Fp', dev.fp);
+
+          o.headers = h;
+
+        }
+
+      } catch (e) {}
+
+      return _f.call(this, u, o);
+
+    };
+
+  }
+
+
+
+  window.__moonDeviceMsg = function (err) {
+
+    if (err === 'device_warn') {
+
+      alert('⚠️ გაფრთხილება!\n\nამ მოწყობილობაზე უკვე გამოიყენება სხვა ანგარიში.\n' +
+
+            'ერთი მოწყობილობიდან მხოლოდ ერთი ანგარიშია ნებადართული.\n' +
+
+            'თუ კიდევ ერთხელ გამოიყენებ სხვა ანგარიშს — დაგეგზავნება 100 წლიანი ბანი ავტომატურად.');
+
+      return true;
+
+    }
+
+    if (err === 'banned') {
+
+      alert('🚫 შენი წვდომა სამუდამოდ შეზღუდულია (ერთზე მეტი ანგარიშის გამოყენების გამო).\n' +
+
+            'თუ ფიქრობ, რომ შეცდომაა — მოგვწერე Discord-ზე.');
+
+      return true;
+
+    }
+
+    return false;
+
+  };
+
+})();
+
+</script>
+
 <script id="moon-optimizer-js">
 (function(){
 'use strict';
@@ -25251,6 +25397,7 @@ function run(){
     var a=$('optDl'); a.removeAttribute('target'); a.href=S.dlUrl; a.download=nextOutName(S.file); a.style.display=''; updateGo(); setTimeout(function(){ scrollToProg('nearest'); },120); setTimeout(backNoticeOnce,900);
   }).catch(function(e){
     reportError(e);
+    if(e&&e.data&&window.__moonDeviceMsg&&window.__moonDeviceMsg(e.data.error,e.data)){ S.busy=false; setPill('err',tr('err')); msg(e.data.error==='banned'?'🚫 წვდომა შეზღუდულია':'⚠️ ერთი მოწყობილობა — ერთი ანგარიში',true); refreshStatus(); return; }
     if(tk){ return finishFail(tk.ticket,e.message||String(e)); }
     if(e.data&&e.data.error==='credits'){ S.upsFor=null; setTimeout(upsellOnce,400); }
     S.busy=false; setPill('err',tr('err')); msg((e.data&&e.data.error==='quota'?tr('noQuota')+fmtLeft((e.data.resetAt||0)-Date.now()):(e.data&&e.data.error==='credits'?tr('noCr').replace('{c}',e.data.need).replace('{r}',e.data.remaining):e.message)),true); refreshStatus();
@@ -31337,6 +31484,7 @@ var MoonSpin={
     var x2=$('.sp-x');if(x2)x2.disabled=false;
     if(failed&&failed.data&&failed.data.error==='not_free'){var x3=$('.sp-x');if(x3)x3.disabled=false;close();return}
     if(failed&&failed.data&&failed.data.error==='cooldown'){st.locked=true;st.nextAt=failed.data.nextAt||(Date.now()+864e5);lowLocked();after();return}
+    if(failed&&failed.data&&window.__moonDeviceMsg&&window.__moonDeviceMsg(failed.data.error,failed.data)){close();return}
     lowErr();after();
    }
    function finishWin(){
