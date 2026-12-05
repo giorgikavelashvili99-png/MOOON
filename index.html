@@ -38876,5 +38876,71 @@ html body #qlView .qa-phone-in{height:100%!important}
 html body #qlView .qa-hm{height:100%!important}
 html body #qlView .qa-hm-nav{margin-top:auto!important}
 </style>
+<!-- ===== Plan 3 SALE: 14.99 -> 6.99, 49 საათი. ვადის გასვლისას ფასი თვითონ ბრუნდება ===== -->
+<style id="p3-sale-css">
+.p3s-fire{flex:0 0 18px;width:18px;height:23px;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,214,80,.9))}
+.p3s-fire path{transform-box:fill-box;transform-origin:50% 100%;animation:p3sFire .9s ease-in-out infinite alternate}
+.p3s-fire .f2{animation-duration:.65s}.p3s-fire .f3{animation-duration:.5s}
+@keyframes p3sFire{from{transform:scale(1,.94) skewX(2.500deg)}to{transform:scale(.96,1.07) skewX(-2.500deg)}}
+@media (prefers-reduced-motion:reduce){.p3s-fire path{animation:none}}
+html body #optPlans .opt-plan.p3s{border-color:transparent!important;box-shadow:0 0 0 1.5px #ffd54a,0 0 34px -6px rgba(255,190,36,.75),0 26px 60px -26px #f2bb06!important;animation-name:none}
+html body #optPlans .opt-plan.p3s .p3s-top{position:relative;z-index:3;display:flex;flex-direction:column;gap:8px;margin-bottom:-10px}
+html body #optPlans .opt-plan .op-pn .p3s-badge{flex-direction:row!important;flex-wrap:nowrap!important;white-space:nowrap;height:24px;box-sizing:border-box;position:relative;overflow:hidden;display:inline-flex!important;align-items:center;gap:5px;margin-left:auto;padding:2px 10px 2px 7px;border-radius:99px;background:linear-gradient(90deg,#ff2d55,#ff6a2b);color:#fff;font-size:13px;font-weight:800;line-height:1.5;box-shadow:0 6px 18px -8px #ff3b4e}
+html body #optPlans .p3s-badge .p3s-fire{display:block;flex:0 0 14px;width:14px;height:18px}
+.p3s-badge::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);animation:p3sShine 2.8s ease-in-out infinite}
+html body #optPlans .opt-plan.p3s .p3s-old{position:relative;z-index:3;align-self:flex-start;margin-bottom:-16px;font-size:17px;font-weight:800;line-height:1.2;text-decoration:none;color:#b9ad8d}
+.p3s-old::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:#ff3b5c;transform:rotate(-10deg)}
+html body #optPlans .opt-plan.p3s .pr{position:relative;z-index:3;filter:drop-shadow(0 0 16px rgba(255,196,40,.55))!important}
+.p3s-timer{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;margin-top:-8px;padding:6px 11px;border-radius:12px;border:1px solid rgba(255,213,74,.38);background:rgba(0,0,0,.42)}
+.p3s-lbl{font-size:11px;font-weight:700;line-height:1.5;color:#ffe9a3}
+.p3s-clock{font-size:15px;font-weight:800;line-height:1.4;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p3s-clock b{font-weight:800}
+@keyframes p3sShine{0%{left:-50%}55%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.p3s-badge::after{display:none}}
+</style>
+<script id="p3-sale-js">
+(function(){
+ /* აქციის დასრულების დრო (დაწყებიდან 49 საათი). ახალი აქციისთვის შეცვალე მხოლოდ ეს თარიღი */
+ var END=Date.parse('2026-12-08T01:44:00+04:00');
+ var OLD='14.99', NEW='6.99', OFF=Math.round((1-NEW/OLD)*100);
+ var TX={ka:['ფასდაკლება','ზოგავ','აქცია მთავრდება','საათი','წუთი','წამი'],
+         en:['Special offer','You save','Offer ends in','hours','min','sec'],
+         ru:['Спецпредложение','Выгода','До конца акции','часов','мин','сек']};
+ function lang(){ try{ return TX[currentLang]?currentLang:'en'; }catch(e){ return 'ka'; } }
+ function pad(n){ return (n<10?'0':'')+n; }
+ function el(cls,html){ var d=document.createElement('div'); d.className=cls; d.innerHTML=html; return d; }
+ function card(){
+  var c=document.querySelectorAll('#optPlans .opt-plan');
+  for(var i=0;i<c.length;i++){ var h=c[i].querySelector('h4'); if(h&&/^\s*plan\s*3\s*$/i.test(h.textContent)) return c[i]; }
+  return null;
+ }
+ function clean(c){
+  if(!c.classList.contains('p3s')) return;
+  c.querySelectorAll('.p3s-top,.p3s-timer').forEach(function(n){ n.remove(); });
+  var pr=c.querySelector('.pr'); if(pr&&pr.firstChild) pr.firstChild.nodeValue=OLD+' ₾';
+  c.classList.remove('p3s');
+ }
+ function tick(){
+  var c=card(); if(!c) return;
+  var left=END-Date.now(), pr=c.querySelector('.pr'); if(!pr) return;
+  if(left<=0){ clean(c); return; }
+  var l=lang(), t=TX[l];
+  if(c.classList.contains('p3s')&&c.getAttribute('data-p3l')!==l) clean(c);
+  if(!c.classList.contains('p3s')){
+   c.classList.add('p3s'); c.setAttribute('data-p3l',l);
+   /* ძველი ფასი .pr-ის გარეთაა, რომ "შეძენა" შეკვეთაში 6.99 ჩაწეროს */
+   var head=c.querySelector('.op-pn'); if(head){ var bd=document.createElement('span'); bd.className='p3s-badge p3s-top'; bd.innerHTML='<svg class="p3s-fire" viewBox="0 0 24 30" aria-hidden="true"><path class="f1" fill="#ffb21e" d="M13 1C14 7 21 10 21.5 18C22 24.5 17.5 29 12 29C6.500 29 2.500 25 2.500 19.500C2.500 15.500 4.500 13 6.500 11C6.500 14 7.800 15.500 9.300 16C8.500 10 10 5 13 1Z"/><path class="f2" fill="#ffe45c" d="M12.500 12C13.500 16 17.500 18 17.500 22.500C17.500 26 15 28.500 12 28.500C9 28.500 6.800 26.200 6.800 23C6.800 20.500 8 19 9.300 18C9.500 20 10.200 21 11.200 21.300C10.600 17.500 11 14.500 12.500 12Z"/><path class="f3" fill="#fffbe8" d="M12 21C13 23 14.800 24 14.800 25.800C14.800 27.500 13.600 28.500 12 28.500C10.400 28.500 9.300 27.400 9.300 25.800C9.300 24.200 11 23 12 21Z"/></svg>-'+OFF+'%'; head.appendChild(bd); }
+   pr.parentNode.insertBefore(el('p3s-old p3s-top',OLD+' ₾'),pr);
+   pr.firstChild.nodeValue=NEW+' ₾';
+   pr.parentNode.insertBefore(el('p3s-timer','<span class="p3s-lbl">'+t[2]+'</span><span class="p3s-clock"><b></b>:<b></b>:<b></b></span>'),pr.nextSibling);
+  }
+  var s=Math.ceil(left/1000), b=c.querySelectorAll('.p3s-clock b');
+  b[0].textContent=pad(Math.floor(s/3600)); b[1].textContent=pad(Math.floor(s%3600/60)); b[2].textContent=pad(s%60);
+ }
+ var box=document.getElementById('optPlans');
+ if(box) new MutationObserver(tick).observe(box,{childList:true});
+ setInterval(tick,500); tick();
+})();
+</script>
 </body>
 </html>
