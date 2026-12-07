@@ -317,6 +317,79 @@ main{position:relative}
 .ph-empty{color:var(--faint)}
 .ph-empty svg{opacity:.55}
 .pv-note{margin-top:22px}
+
+/* ===== MOON UI v6 : flat surfaces (no pixel banding), mobile structure, toggles, check mark, preview pause ===== */
+/* dark gradients, blur and glow bands into visible pixels -> flat solid surfaces */
+body::before,body::after,.pv-col::before,.panel::before{display:none!important}
+.panel{background:#0c0c10!important;border:1px solid #24242c!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card,.card:first-of-type{background:#111115!important;border-color:#24242c!important;box-shadow:none!important}
+.card.on{background:#14141a!important;border-color:#3a3a46!important}
+.card.done{border-color:rgba(61,220,151,.35)!important}
+.card.on::before{background:#e9e9f0!important;box-shadow:none!important}
+.card:not(:last-of-type)::after{background:#2c2c36!important}
+.rail li::before{background:#1c1c23!important}
+.rail li.on::before{background:#f3f3f6!important;box-shadow:none!important}
+.rail li.done::before{background:var(--ok)!important;box-shadow:none!important}
+.drop{background:#0d0d11!important}
+.drop:hover,.drop.over{background:#14141a!important}
+.drop svg,.file svg{background:#1a1a20!important}
+.file,.user{background:#0b0b0e!important;border-color:#24242c!important}
+.in,textarea.in,select.in{background:#08080a!important;box-shadow:none!important;border-color:#2e2e38!important}
+.in:focus{box-shadow:none!important;border-color:#e6e6ee!important}
+.btn.pri,.btn.tt,.btn.pri:hover,.btn.tt:hover{box-shadow:none!important}
+.btn.pri,.btn.tt{background:#f1f1f5!important}
+.btn.pri:hover,.btn.tt:hover{background:#fff!important}
+.pbar{background:#1c1c23}.pbar i{background:#f3f3f6!important;box-shadow:none!important}
+.phone{background:#050507!important;box-shadow:0 0 0 7px #121217,0 0 0 8px var(--line2)!important}
+
+/* step numbers + check mark: drawn as a shape, perfectly centred */
+.num{background:#1a1a20!important}
+.card.on .num{background:#f3f3f6!important;border-color:#f3f3f6!important;box-shadow:none!important}
+.card.done .num{background:var(--ok)!important;border-color:var(--ok)!important;box-shadow:none!important;font-size:0!important;display:grid;place-items:center}
+.card.done .num::after{content:""!important;display:block;width:17px;height:17px;font-size:0;background:#00170d;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l4.6 4.6L19 7.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l4.6 4.6L19 7.2'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* caption box can no longer be dragged to a huge size */
+textarea.in{resize:none!important;height:120px!important;min-height:120px!important;max-height:120px!important;overflow-y:auto}
+
+/* switches: green when on, grey when off */
+.sw input{width:46px;height:28px;background:#3a3a44!important}
+.sw input::after{background:#fff!important}
+.sw input:checked{background:var(--ok)!important}
+.sw input:checked::after{background:#fff!important;transform:translateX(18px)}
+.sw input:disabled{opacity:.4;cursor:not-allowed}
+.sw input:focus{outline:0}
+.sw input:focus-visible{outline:2px solid #e6e6ee;outline-offset:2px;border-radius:99px}
+
+/* long messages wrap instead of running out of the card */
+.msg{overflow-wrap:anywhere;word-break:break-word}
+.msg,.cnt,.note,.pmeta{min-width:0}
+
+/* connected-account row */
+.user-t{min-width:0}
+#btnOut{min-width:120px!important;height:44px;min-height:44px;padding:0 18px;flex:0 0 auto}
+
+/* preview: tap to pause / play */
+.ph-play{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:4;pointer-events:none}
+.ph-play svg{width:26px;height:26px;fill:#fff;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+body.has-file .phone{cursor:pointer}
+.phone:focus-visible{outline:2px solid #e6e6ee;outline-offset:10px;border-radius:38px}
+
+/* mobile structure */
+@media(max-width:560px){
+  .wrap{padding-left:12px;padding-right:12px}
+  .panel{padding:14px 12px}
+  .card,.card:first-of-type{padding:16px 14px;margin-bottom:12px}
+  .card:not(:last-of-type)::after{left:calc(14px + 15px);bottom:-12px;height:12px}
+  .step{grid-template-columns:32px 1fr!important;column-gap:12px!important}
+  .num{flex:0 0 32px!important;width:32px!important;height:32px!important}
+  .step p.sub{margin-bottom:12px}
+  .rail{margin-bottom:16px}
+  .phone{width:min(180px,100%)}
+  .pv-col{padding:0 0 6px}
+  .pv-note{margin-top:14px}
+  .user{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:12px;row-gap:12px;align-items:center}
+  #btnOut{grid-column:1/-1;width:100%!important;min-width:0!important}
+}
 </style>
 </head>
 <body>
@@ -401,9 +474,10 @@ main{position:relative}
     </main>
 
     <aside class="pv-col" aria-label="Preview">
-      <div class="phone" id="phone">
+      <div class="phone" id="phone" role="button" tabindex="0" aria-label="Play / pause">
         <div class="ph-empty" id="phEmpty"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg><span data-t="pvEmpty">Your video preview appears here</span></div></div>
         <video id="vid" playsinline muted loop controlsList="nodownload" hidden></video>
+        <div class="ph-play" id="phPlay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
         <div class="ph-shade" id="phShade" hidden></div>
         <div class="ph-cap" id="phCap" hidden><b id="phUser">@you</b><span id="phText"></span></div>
         <div class="ph-rail" id="phRail" hidden><i></i><i></i><i></i></div>
@@ -449,7 +523,7 @@ eType:'Please choose an MP4, MOV or WebM video.',eBig:'This file is larger than 
 eInit:'TikTok did not accept the upload. Please try again.',eFail:'TikTok could not process this video.',
 connecting:'Connecting to TikTok…',preparing:'Preparing upload…',uploading:'Uploading',processing:'TikTok is processing your video…',
 okUpload:'Done. Your video is in your TikTok inbox. Open the TikTok app and tap the notification to finish and post.',okPublish:'Done. Your video was posted to TikTok.',
-size:'MB',mins:'min'},
+size:'MB',mins:'min',eUnaud:'MOONFULL4K is still waiting for TikTok’s approval for public posting. For now, posting only works for TikTok accounts set to private'},
 ka:{r1:'დაკავშირება',r2:'ვიდეო',r3:'დეტალები',r4:'გაგზავნა',home:'მთავარი',eyebrow:'MOON STUDIO',title:'<span>გააგზავნე TikTok-⁠ზე</span>',lead:'დააკავშირე TikTok ანგარიში, აირჩიე მზა ვიდეო და გააგზავნე TikTok-⁠ზე MOONFULL4K-დან გაუსვლელად',
 s1t:'TikTok-ის დაკავშირება',s1s:'შედი TikTok-ით. ვიღებთ მხოლოდ საჯარო პროფილს და არასოდეს პაროლს',login:'გაგრძელება TikTok-ით',connected:'დაკავშირებულია',logout:'გათიშვა',
 s2t:'აირჩიე ვიდეო',s2s:'MP4, MOV ან WebM. ვერტიკალური 9:16 საუკეთესოა',drop:'დააჭირე ასარჩევად ან ჩააგდე ვიდეო აქ',dropS:'4 GB-მდე',
@@ -463,7 +537,7 @@ eType:'აირჩიე MP4, MOV ან WebM ვიდეო.',eBig:'ფაი
 eInit:'TikTok-მა ატვირთვა არ მიიღო. სცადე თავიდან.',eFail:'TikTok-მა ამ ვიდეოს დამუშავება ვერ შეძლო.',
 connecting:'ვუკავშირდებით TikTok-ს…',preparing:'ატვირთვის მომზადება…',uploading:'იტვირთება',processing:'TikTok ამუშავებს ვიდეოს…',
 okUpload:'მზადაა. ვიდეო შენს TikTok inbox-შია. გახსენი TikTok აპი, დააჭირე შეტყობინებას, დაასრულე და გამოაქვეყნე.',okPublish:'მზადაა. ვიდეო TikTok-⁠ზე გამოქვეყნდა.',
-size:'MB',mins:'წთ'}
+size:'MB',mins:'წთ',eUnaud:'MOONFULL4K ჯერ ელოდება TikTok-ის დამტკიცებას საჯარო პოსტისთვის. ჯერჯერობით გაგზავნა მხოლოდ პირად (private) TikTok ანგარიშებზე მუშაობს'}
 };
 
 var $=function(id){return document.getElementById(id)};
@@ -493,12 +567,12 @@ function render(){
   var on=!!S.sess;
   $('loginBox').hidden=on;$('userBox').hidden=!on;
   $('c1').className='card '+(on?'done':'on');
-  $('n1').textContent=on?'✓':'1';
+  $('n1').textContent=on?'':'1';
   if(on){$('uName').textContent=S.sess.name||'TikTok';$('uAv').style.backgroundImage=S.sess.avatar?'url("'+S.sess.avatar.replace(/"/g,'')+'")':'';$('phUser').textContent='@'+(S.sess.name||'you')}
   $('c2').className='card '+(on?(S.file?'done':'on'):'lock');
-  $('n2').textContent=S.file?'✓':'2';
+  $('n2').textContent=S.file?'':'2';
   $('c3').className='card '+(on&&S.file?'on':'lock');
-  $('c4').className='card '+(on&&S.file?'on':'lock');
+  $('c4').className='card '+(S.sent?'done':(on&&S.file?'on':'lock'));$('n4').textContent=S.sent?'':'4';
   $('btnSend').disabled=!(on&&S.file)||S.busy;
   document.body.classList.toggle('has-file',!!S.file);
   var cur=!on?1:(!S.file?2:(S.sent?5:3));
@@ -562,6 +636,12 @@ drop.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.p
 drop.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)setFile(f)});
 fin.addEventListener('change',function(){if(fin.files[0])setFile(fin.files[0])});
 $('fClear').addEventListener('click',function(){clearFile();render()});
+var phone=$('phone'),phPlay=$('phPlay');
+function syncPlay(){phPlay.hidden=!S.file||!vid.paused}
+function togglePlay(){if(!S.file)return;if(vid.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){syncPlay()})}else vid.pause()}
+phone.addEventListener('click',togglePlay);
+phone.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();togglePlay()}});
+['play','pause','loadeddata'].forEach(function(ev){vid.addEventListener(ev,syncPlay)});
 function setFile(f){
   msg('mFile');msg('mSend');
   var okT=/^video\/(mp4|quicktime|webm)$/.test(f.type)||/\.(mp4|mov|webm)$/i.test(f.name);
@@ -571,10 +651,10 @@ function setFile(f){
   if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(f);
   vid.onloadedmetadata=function(){if(isFinite(vid.duration)){var m=Math.floor(vid.duration/60),s=Math.round(vid.duration%60);$('fMeta').textContent=fmt(f.size)+' · '+m+':'+('0'+s).slice(-2)+(vid.videoWidth?' · '+vid.videoWidth+'×'+vid.videoHeight:'')}};
   vid.src=objUrl;vid.hidden=false;$('phEmpty').hidden=true;$('phShade').hidden=false;$('phCap').hidden=false;$('phRail').hidden=false;
-  var p=vid.play();if(p&&p.catch)p.catch(function(){});
-  render();
+  var p=vid.play();if(p&&p.catch)p.catch(function(){syncPlay()});
+  syncPlay();render();
 }
-function clearFile(){S.file=null;S.sent=false;fin.value='';if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}vid.removeAttribute('src');vid.load();vid.hidden=true;
+function clearFile(){S.file=null;S.sent=false;fin.value='';if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}vid.removeAttribute('src');vid.load();vid.hidden=true;phPlay.hidden=true;
   $('phEmpty').hidden=false;$('phShade').hidden=true;$('phCap').hidden=true;$('phRail').hidden=true;$('prog').classList.remove('show');msg('mFile');msg('mSend')}
 $('cap').addEventListener('input',function(){var v=this.value;$('capN').textContent=v.length+' / 2200';$('phText').textContent=v})
 
@@ -616,10 +696,10 @@ $('btnSend').addEventListener('click',function(){
     return next().then(function(){setProg(100,t('processing'));return pollStatus(pid,40)});
   }).then(function(){
     setProg(100,'✓');msg('mSend','ok',t(CFG.mode==='publish'?'okPublish':'okUpload'));
-    S.sent=true;$('n4').textContent='✓';$('c4').className='card done';render();
+    S.sent=true;render();
   }).catch(function(e){
     $('prog').classList.remove('show');
-    msg('mSend','err',(e&&e.code&&e.message)?e.message:t('eNet'));
+    msg('mSend','err',/unaudited_client/i.test(((e&&e.code)||'')+' '+((e&&e.message)||''))?t('eUnaud'):((e&&e.code&&e.message)?e.message:t('eNet')));
   }).then(function(){S.busy=false;render()});
 });
 
