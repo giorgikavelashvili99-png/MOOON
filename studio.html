@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TikTok Studio — MOONFULL4K</title>
+<meta name="description" content="Connect your TikTok account and send your finished video to TikTok straight from MOONFULL4K.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://moonfull4k.xyz/studio.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Cpath d='M21 5c.4 3 2.2 4.8 5 5v3.6c-1.8 0-3.5-.6-5-1.6v7.2a6.8 6.8 0 1 1-6.8-6.8c.4 0 .8 0 1.2.1v3.8a3.1 3.1 0 1 0 2 2.9V5z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#000;--line:#24242b;--line2:#3a3a45;
+  --tx:#f3f3f6;--dim:#b6b6c2;--faint:#7b7b8a;
+  --ac:#f3f3f6;--ac2:#c4c4d0;--ok:#3ddc97;--bad:#ff6b81;
+  --r:28px;--safe-b:env(safe-area-inset-bottom,0px);color-scheme:dark
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--tx);
+  font:16px/1.55 "Space Grotesk","Noto Sans Georgian","Sylfaen",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(70% 45% at 50% -12%,rgba(190,190,215,.14),transparent 70%),radial-gradient(40% 30% at 100% 100%,rgba(150,150,175,.07),transparent 70%)}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #e6e6ee;outline-offset:3px;border-radius:12px}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:16px clamp(14px,4vw,28px) calc(48px + var(--safe-b))}
+
+/* header */
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:clamp(18px,4vw,34px)}
+.brand{grid-column:2;display:block;text-decoration:none;justify-self:center}
+.logo{display:block;height:24px;width:auto}
+.brand::after{content:"";display:block;height:2px;margin:9px auto 0;width:78%;background:linear-gradient(90deg,transparent,#d8d8e4,transparent);box-shadow:0 0 16px rgba(220,220,235,.55);border-radius:2px}
+.bar-r{grid-column:3;justify-self:end;display:flex;gap:8px;align-items:center}
+.bar-l{grid-column:1}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--dim);text-decoration:none;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(20,20,26,.7)}
+.back:hover{color:#fff;border-color:var(--line2)}
+.lang{display:flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(20,20,26,.7)}
+.lang button{border:0;background:none;color:var(--dim);padding:6px 11px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600}
+.lang button[aria-pressed=true]{background:#f3f3f6;color:#000}
+@media(max-width:520px){.logo{height:20px}.bar{grid-template-columns:auto 1fr auto}.back span{display:none}.back{padding:9px 11px}}
+
+/* hero */
+.hero{text-align:center;margin:0 auto clamp(20px,4vw,32px);max-width:640px}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.08;margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
+h1 span{background:linear-gradient(180deg,#fff,#a9a9b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0;color:var(--dim);font-size:clamp(15px,2.2vw,17.5px)}
+
+/* panel */
+.panel{background:linear-gradient(180deg,rgba(26,26,32,.88),rgba(9,9,12,.95));border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,3.4vw,34px);box-shadow:0 40px 120px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04)}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;margin:0 0 clamp(18px,3vw,28px);padding:0}
+.rail li{position:relative;padding-top:14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail li::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:3px;background:#1e1e25}
+.rail li.on{color:#fff}.rail li.on::before{background:linear-gradient(90deg,#fff,#b8b8c6);box-shadow:0 0 14px rgba(230,230,245,.5)}
+.rail li.done{color:var(--dim)}.rail li.done::before{background:var(--ok)}
+@media(max-width:520px){.rail li{font-size:11px;letter-spacing:.02em}}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(22px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.pv-col{order:-1}}
+
+/* steps: flat rows, not cards */
+.card{padding:clamp(16px,2.6vw,22px) 0;border-top:1px solid var(--line)}
+.card:first-of-type{border-top:0;padding-top:0}
+.card.lock{opacity:.4;pointer-events:none}
+.step{display:flex;gap:14px;align-items:flex-start}
+.num{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13.5px;border:1px solid var(--line2);color:var(--dim);background:rgba(255,255,255,.04)}
+.card.on .num{background:#f3f3f6;border-color:#f3f3f6;color:#000;box-shadow:0 0 18px rgba(230,230,245,.35)}
+.card.done .num{background:var(--ok);border-color:var(--ok);color:#00170d}
+.step-b{flex:1;min-width:0}
+.step h2{margin:2px 0 3px;font-size:19px;letter-spacing:-.01em;font-weight:650}
+.step p.sub{margin:0 0 14px;color:var(--dim);font-size:14.5px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:#fff;font-weight:650;font-size:15.5px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;text-decoration:none}
+.btn:hover{background:rgba(255,255,255,.1);border-color:#8a8a98}
+.btn:active{transform:scale(.985)}
+.btn.pri,.btn.tt{background:linear-gradient(135deg,#ffffff,#c9c9d5);border-color:transparent;color:#000;box-shadow:0 10px 36px rgba(220,220,240,.16)}
+.btn.pri:hover,.btn.tt:hover{background:linear-gradient(135deg,#fff,#e2e2ec);box-shadow:0 14px 44px rgba(220,220,240,.28)}
+.btn.tt svg{width:19px;height:19px}
+.btn[disabled]{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.full{width:100%}.btn.sm{min-height:38px;padding:0 14px;font-size:13.5px;border-radius:12px}
+@media(max-width:560px){#btnLogin{width:100%}}
+
+.user{display:flex;align-items:center;gap:12px}
+.av{width:46px;height:46px;border-radius:50%;background:#18181e center/cover no-repeat;border:1px solid var(--line2);flex:0 0 auto}
+.user-t{flex:1;min-width:0}.user-t b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-t small{color:var(--ok);font-size:12.5px;display:flex;align-items:center;gap:6px}
+.user-t small::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+
+.drop{display:grid;place-items:center;text-align:center;gap:6px;border:1.5px dashed var(--line2);border-radius:20px;padding:clamp(26px,6vw,42px) 16px;background:rgba(255,255,255,.02);cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:#d8d8e4;background:rgba(255,255,255,.06)}
+.drop svg{width:34px;height:34px;color:var(--dim);margin:0 auto 4px}
+.drop b{font-size:16px}.drop span{color:var(--faint);font-size:13.5px}
+.file{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.35)}
+.file svg{width:22px;height:22px;color:var(--dim);flex:0 0 auto}
+.file-t{flex:1;min-width:0}.file-t b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-t small{color:var(--faint);font-size:12.5px}
+.x{border:0;background:rgba(255,255,255,.07);width:34px;height:34px;border-radius:11px;cursor:pointer;color:var(--dim);font-size:18px;line-height:1}.x:hover{color:#fff}
+
+label.f{display:block;font-size:13px;color:var(--dim);margin:0 0 7px;font-weight:600}
+.in,textarea.in,select.in{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:14px;padding:13px 14px;font-size:16px;transition:border-color .2s,box-shadow .2s}
+textarea.in{min-height:112px;resize:vertical}
+.in:focus{outline:0;border-color:#d8d8e4;box-shadow:0 0 0 3px rgba(230,230,245,.14)}
+.cnt{display:flex;justify-content:space-between;gap:12px;color:var(--faint);font-size:12.5px;margin-top:6px}.cnt span:last-child{white-space:nowrap}
+.field+.field{margin-top:16px}
+.tg{display:flex;flex-direction:column;margin-top:4px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}.sw:first-child{border-top:0}
+.sw input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:#2a2a33;position:relative;cursor:pointer;flex:0 0 auto;transition:.2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked{background:#f3f3f6}.sw input:checked::after{background:#000}.sw input:checked::after{transform:translateX(18px)}
+.note{font-size:12.5px;color:var(--faint);margin:14px 0 0}.note a{color:var(--dim)}
+.pub-only{display:none}.mode-publish .pub-only{display:block}
+
+.prog{margin-top:18px;display:none}.prog.show{display:block}
+.pbar{height:8px;border-radius:99px;background:#1e1e25;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9d9daa,#fff);box-shadow:0 0 14px rgba(230,230,245,.5);transition:width .25s}
+.pmeta{display:flex;justify-content:space-between;gap:10px;margin-top:9px;font-size:13.5px;color:var(--dim)}
+.msg{margin-top:14px;padding:14px 16px;border-radius:16px;border:1px solid var(--line2);font-size:14.5px;display:none}.msg.show{display:block}
+.msg.ok{border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.08);color:#c9f7e2}
+.msg.err{border-color:rgba(255,93,122,.5);background:rgba(255,93,122,.09);color:#ffc9d3}
+.msg.info{border-color:rgba(200,200,220,.35);background:rgba(255,255,255,.05);color:#e6e6ee}
+
+/* phone */
+.pv-col{position:sticky;top:18px}
+@media(max-width:860px){.pv-col{position:static}body:not(.has-file) .pv-col{display:none}}
+.phone{position:relative;margin:0 auto;width:100%;max-width:270px;aspect-ratio:9/16;border-radius:36px;background:#050507;border:1px solid var(--line2);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 0 7px #121217,0 0 0 8px var(--line2),0 0 60px rgba(200,200,225,.08)}
+@media(max-width:860px){.phone{max-width:210px;border-radius:30px}}
+.phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.ph-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--faint);font-size:13.5px;padding:24px}
+.ph-empty svg{width:38px;height:38px;margin:0 auto 10px;display:block;color:var(--dim);opacity:.8}
+.ph-shade{position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none}
+.ph-cap{position:absolute;left:14px;right:54px;bottom:16px;font-size:13px;line-height:1.4;color:#fff;max-height:5.6em;overflow:hidden;text-shadow:0 1px 6px #000}
+.ph-cap b{display:block;font-size:14px;margin-bottom:3px}
+.ph-rail{position:absolute;right:10px;bottom:18px;display:flex;flex-direction:column;gap:16px}
+.ph-rail i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(6px)}
+.pv-note{text-align:center;color:var(--faint);font-size:12.5px;margin:18px 0 0}
+
+footer{margin-top:clamp(28px,5vw,48px);padding-top:18px;border-top:1px solid var(--line);color:var(--faint);font-size:13.5px;display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 16px}footer a{color:var(--dim);text-decoration:none}footer a:hover{color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="bar"><div class="bar-l"><a class="back" href="https://moonfull4k.xyz/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span data-t="home">Home</span></a></div><a class="brand" href="https://moonfull4k.xyz/" aria-label="MOONFULL4K"><svg class="logo" viewBox="40.4 0 162 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MOONFULL4K" focusable="false"><defs><linearGradient id="m4t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c3cde6"/></linearGradient><linearGradient id="m4k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f1f7"/><stop offset="1" stop-color="#9a9aa8"/></linearGradient></defs><path d="M41.39 23.8V8.2H44.22L50.21 17.24H48.87L54.83 8.2H57.67V23.8H53.77V14.71L54.39 14.89L50.8 20.28H48.25L44.69 14.89L45.3 14.71V23.8Z M68.78 24.09Q66.98 24.09 65.46 23.47Q63.94 22.85 62.81 21.75Q61.67 20.65 61.03 19.17Q60.4 17.68 60.4 15.97Q60.4 14.25 61.02 12.79Q61.65 11.32 62.77 10.22Q63.9 9.12 65.41 8.52Q66.93 7.91 68.74 7.91Q70.54 7.91 72.06 8.52Q73.58 9.12 74.7 10.22Q75.82 11.32 76.45 12.8Q77.07 14.27 77.07 15.99Q77.07 17.71 76.45 19.18Q75.82 20.65 74.7 21.76Q73.58 22.88 72.07 23.48Q70.56 24.09 68.78 24.09ZM68.74 20.57Q70.06 20.57 71.02 19.99Q71.99 19.42 72.52 18.39Q73.05 17.35 73.05 15.97Q73.05 14.95 72.75 14.12Q72.45 13.28 71.88 12.68Q71.31 12.07 70.52 11.74Q69.73 11.41 68.74 11.41Q67.42 11.41 66.45 11.97Q65.48 12.53 64.95 13.57Q64.42 14.6 64.42 15.97Q64.42 17.02 64.72 17.87Q65.02 18.72 65.59 19.32Q66.16 19.93 66.95 20.25Q67.75 20.57 68.74 20.57Z M87.39 24.09Q85.59 24.09 84.07 23.47Q82.55 22.85 81.42 21.75Q80.29 20.65 79.65 19.17Q79.01 17.68 79.01 15.97Q79.01 14.25 79.64 12.79Q80.27 11.32 81.39 10.22Q82.51 9.12 84.03 8.52Q85.55 7.91 87.35 7.91Q89.15 7.91 90.67 8.52Q92.19 9.12 93.31 10.22Q94.43 11.32 95.06 12.8Q95.69 14.27 95.69 15.99Q95.69 17.71 95.06 19.18Q94.43 20.65 93.31 21.76Q92.19 22.88 90.68 23.48Q89.18 24.09 87.39 24.09ZM87.35 20.57Q88.67 20.57 89.64 19.99Q90.61 19.42 91.13 18.39Q91.66 17.35 91.66 15.97Q91.66 14.95 91.37 14.12Q91.07 13.28 90.5 12.68Q89.92 12.07 89.13 11.74Q88.34 11.41 87.35 11.41Q86.03 11.41 85.06 11.97Q84.09 12.53 83.57 13.57Q83.04 14.6 83.04 15.97Q83.04 17.02 83.33 17.87Q83.63 18.72 84.2 19.32Q84.78 19.93 85.57 20.25Q86.36 20.57 87.35 20.57Z M98.42 23.8V8.2H101.17L102.36 11.39V23.8ZM109.18 23.8 100.07 12.23 101.17 8.2 110.3 19.77ZM109.18 23.8 108.16 20.52V8.2H112.1V23.8Z M115.62 23.8V8.2H119.56V23.8ZM118.75 17.97V14.65H126.47V17.97ZM118.75 11.52V8.2H126.82V11.52Z M136.04 24.04Q134.06 24.04 132.55 23.22Q131.05 22.39 130.21 20.92Q129.38 19.44 129.38 17.57V8.2H133.29V17.86Q133.29 18.7 133.66 19.3Q134.02 19.91 134.65 20.22Q135.27 20.54 136.04 20.54Q136.83 20.54 137.43 20.22Q138.02 19.91 138.37 19.31Q138.73 18.72 138.73 17.88V8.2H142.69V17.6Q142.69 19.47 141.85 20.93Q141.01 22.39 139.53 23.22Q138.04 24.04 136.04 24.04Z M145.94 23.8V8.2H149.88V23.8ZM149.07 23.8V20.41H156.59V23.8Z M159.17 23.8V8.2H163.11V23.8ZM162.29 23.8V20.41H169.82V23.8Z" fill="url(#m4t)"/><path d="M171.85 18.45 176.73 8.2H180.96L175.94 18.45ZM171.85 20.61V18.45L172.99 17.33H184.52V20.61ZM179.18 23.8V14.4H183.03V23.8Z M196.54 23.8 190.64 15.66 196.29 8.2H201.09L194.64 16.3V14.91L201.33 23.8ZM187.08 23.8V8.2H191.01V23.8Z" fill="url(#m4k)"/></svg></a><div class="bar-r"><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="ka" aria-pressed="false">ქარ</button></div></div></header>
+<section class="hero"><div class="eyebrow" data-t="eyebrow">TikTok Studio</div><h1 data-th="title"><span>Send it to TikTok.</span></h1><p class="lead" data-t="lead">Connect your TikTok account, choose your finished video and send it to TikTok without leaving MOONFULL4K.</p></section>
+<div class="panel"><ol class="rail" id="rail"><li data-s="1" data-t="r1">Connect</li><li data-s="2" data-t="r2">Video</li><li data-s="3" data-t="r3">Details</li><li data-s="4" data-t="r4">Send</li></ol>
+<div class="grid">
+    <main>
+      <!-- 1 connect -->
+      <section class="card on" id="c1">
+        <div class="step"><div class="num" id="n1">1</div><div class="step-b">
+          <h2 data-t="s1t">Connect TikTok</h2>
+          <p class="sub" data-t="s1s">Log in with TikTok. We receive your public profile only, never your password.</p>
+          <div id="loginBox"><button class="btn tt" id="btnLogin" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.3 2.4 1.7 3.9 4 4.1v3.1c-1.5.1-2.8-.4-4-1.2v6.2a6 6 0 1 1-6-6c.3 0 .6 0 .9.1v3.2a2.9 2.9 0 1 0 2 2.7V3h3.1z"/></svg>
+            <span data-t="login">Continue with TikTok</span></button></div>
+          <div class="user" id="userBox" hidden>
+            <div class="av" id="uAv"></div>
+            <div class="user-t"><b id="uName">—</b><small data-t="connected">Connected</small></div>
+            <button class="btn sm" id="btnOut" type="button" data-t="logout">Disconnect</button>
+          </div>
+          <div class="msg" id="mLogin" role="status"></div>
+        </div></div>
+      </section>
+
+      <!-- 2 video -->
+      <section class="card lock" id="c2">
+        <div class="step"><div class="num" id="n2">2</div><div class="step-b">
+          <h2 data-t="s2t">Choose your video</h2>
+          <p class="sub" data-t="s2s">MP4, MOV or WebM, vertical 9:16 works best.</p>
+          <input type="file" id="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden>
+          <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose video">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <b data-t="drop">Tap to choose or drop a video here</b><span data-t="dropS">Up to 4 GB</span>
+          </div>
+          <div class="file" id="fileBox" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+            <div class="file-t"><b id="fName">—</b><small id="fMeta">—</small></div>
+            <button class="x" id="fClear" type="button" aria-label="Remove">×</button>
+          </div>
+          <div class="msg" id="mFile" role="alert"></div>
+        </div></div>
+      </section>
+
+      <!-- 3 details -->
+      <section class="card lock" id="c3">
+        <div class="step"><div class="num" id="n3">3</div><div class="step-b">
+          <h2 data-t="s3t">Add details</h2>
+          <p class="sub" data-t="s3s">Write your caption and hashtags.</p>
+          <div class="field"><label class="f" for="cap" data-t="cap">Caption</label>
+            <textarea class="in" id="cap" maxlength="2200" data-ph="capPh" placeholder="Describe your video… #moonfull4k"></textarea>
+            <div class="cnt"><span data-t="capH">Hashtags and mentions are supported</span><span id="capN">0 / 2200</span></div></div>
+          <div class="pub-only">
+            <div class="field"><label class="f" for="priv" data-t="priv">Who can watch</label>
+              <select class="in" id="priv"></select></div>
+            <div class="field"><label class="f" data-t="inter">Allow viewers to</label>
+              <div class="tg">
+                <label class="sw"><span data-t="comment">Comment</span><input type="checkbox" id="tgC" checked></label>
+                <label class="sw"><span>Duet</span><input type="checkbox" id="tgD" checked></label>
+                <label class="sw"><span>Stitch</span><input type="checkbox" id="tgS" checked></label>
+              </div></div>
+            <p class="note"><span data-t="music">By sending, you agree to TikTok’s</span> <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>.</p>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- 4 send -->
+      <section class="card lock" id="c4">
+        <div class="step"><div class="num" id="n4">4</div><div class="step-b">
+          <h2 data-t="s4t">Send</h2>
+          <p class="sub" id="s4s" data-t="s4s">Your video goes to your TikTok account.</p>
+          <button class="btn pri full" id="btnSend" type="button" disabled data-t="send">Send to TikTok</button>
+          <div class="prog" id="prog" aria-live="polite">
+            <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbarWrap"><i id="pFill"></i></div>
+            <div class="pmeta"><span id="pTxt">—</span><span id="pPct">0%</span></div>
+          </div>
+          <div class="msg" id="mSend" role="status"></div>
+          <p class="note"><span data-t="agree">By continuing you agree to our</span> <a href="https://moonfull4k.xyz/terms.html" data-t="terms">Terms of Service</a> <span data-t="and">and</span> <a href="https://moonfull4k.xyz/privacy.html" data-t="privacy">Privacy Policy</a>.</p>
+        </div></div>
+      </section>
+    </main>
+
+    <aside class="pv-col" aria-label="Preview">
+      <div class="phone" id="phone">
+        <div class="ph-empty" id="phEmpty"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg><span data-t="pvEmpty">Your video preview appears here</span></div></div>
+        <video id="vid" playsinline muted loop controlsList="nodownload" hidden></video>
+        <div class="ph-shade" id="phShade" hidden></div>
+        <div class="ph-cap" id="phCap" hidden><b id="phUser">@you</b><span id="phText"></span></div>
+        <div class="ph-rail" id="phRail" hidden><i></i><i></i><i></i></div>
+      </div>
+      <p class="pv-note" data-t="pvNote">Preview only. The final look is decided by TikTok.</p>
+    </aside>
+  </div>
+  </div>
+
+  <footer>
+    <span>© 2026 MOONFULL4K</span>
+    <nav><a href="https://moonfull4k.xyz/terms.html" data-t="terms">Terms of Service</a><a href="https://moonfull4k.xyz/privacy.html" data-t="privacy">Privacy Policy</a><a href="https://moonfull4k.xyz/refund.html" data-t="refund">Refund Policy</a></nav>
+  </footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ===== CONFIG =====
+   mode: 'upload'  -> video goes to the creator's TikTok inbox/drafts (scope video.upload)
+         'publish' -> direct post with privacy and interaction options (scope video.publish)  */
+var CFG={
+  mode:'upload',
+  clientKey:'sbaw3jppjdzum017uq',
+  redirect:'https://moonfull4k.xyz/studio.html',
+  worker:'https://moon-tt-studio.giorgikavelashvili99.workers.dev',
+  chunk:10*1024*1024,
+  maxBytes:4*1024*1024*1024
+};
+var SCOPE='user.info.basic,'+(CFG.mode==='publish'?'video.publish':'video.upload');
+
+var T={
+en:{r1:'Connect',r2:'Video',r3:'Details',r4:'Send',home:'Home',eyebrow:'TikTok Studio',title:'<span>Send it to TikTok.</span>',lead:'Connect your TikTok account, choose your finished video and send it to TikTok without leaving MOONFULL4K.',
+s1t:'Connect TikTok',s1s:'Log in with TikTok. We receive your public profile only, never your password.',login:'Continue with TikTok',connected:'Connected',logout:'Disconnect',
+s2t:'Choose your video',s2s:'MP4, MOV or WebM, vertical 9:16 works best.',drop:'Tap to choose or drop a video here',dropS:'Up to 4 GB',
+s3t:'Add details',s3s:'Write your caption and hashtags.',cap:'Caption',capPh:'Describe your video… #moonfull4k',capH:'Hashtags and mentions are supported',
+priv:'Who can watch',inter:'Allow viewers to',comment:'Comment',music:'By sending, you agree to TikTok’s',
+s4t:'Send',s4s_upload:'Your video is sent to your TikTok inbox. Open the TikTok app to finish and post it.',s4s_publish:'Your video is posted to your TikTok account.',send:'Send to TikTok',
+agree:'By continuing you agree to our',and:'and',terms:'Terms of Service',privacy:'Privacy Policy',refund:'Refund Policy',
+pvEmpty:'Your video preview appears here',pvNote:'Preview only. The final look is decided by TikTok.',
+eAuth:'TikTok login was cancelled or failed. Please try again.',eState:'Login session expired. Please start again.',eTok:'Could not complete the TikTok login. Please try again.',
+eType:'Please choose an MP4, MOV or WebM video.',eBig:'This file is larger than 4 GB.',eNet:'Network error. Check your connection and try again.',eSess:'Your TikTok session expired. Please connect again.',
+eInit:'TikTok did not accept the upload. Please try again.',eFail:'TikTok could not process this video.',
+connecting:'Connecting to TikTok…',preparing:'Preparing upload…',uploading:'Uploading',processing:'TikTok is processing your video…',
+okUpload:'Done. Your video is in your TikTok inbox. Open the TikTok app and tap the notification to finish and post.',okPublish:'Done. Your video was posted to TikTok.',
+size:'MB',mins:'min'},
+ka:{r1:'დაკავშირება',r2:'ვიდეო',r3:'დეტალები',r4:'გაგზავნა',home:'მთავარი',eyebrow:'TikTok Studio',title:'<span>გააგზავნე TikTok-ზე.</span>',lead:'დააკავშირე TikTok ანგარიში, აირჩიე მზა ვიდეო და გააგზავნე TikTok-ზე MOONFULL4K-დან გაუსვლელად.',
+s1t:'TikTok-ის დაკავშირება',s1s:'შედი TikTok-ით. ვიღებთ მხოლოდ საჯარო პროფილს და არასოდეს პაროლს.',login:'გაგრძელება TikTok-ით',connected:'დაკავშირებულია',logout:'გათიშვა',
+s2t:'აირჩიე ვიდეო',s2s:'MP4, MOV ან WebM. ვერტიკალური 9:16 საუკეთესოა.',drop:'დააჭირე ასარჩევად ან ჩააგდე ვიდეო აქ',dropS:'4 GB-მდე',
+s3t:'დეტალები',s3s:'დაწერე აღწერა და ჰეშთეგები.',cap:'აღწერა',capPh:'აღწერე შენი ვიდეო… #moonfull4k',capH:'ჰეშთეგები და ხსენებები მხარდაჭერილია',
+priv:'ვის შეუძლია ნახვა',inter:'მაყურებელს შეეძლოს',comment:'კომენტარი',music:'გაგზავნით ეთანხმები TikTok-ის',
+s4t:'გაგზავნა',s4s_upload:'ვიდეო გაიგზავნება შენს TikTok inbox-ში. გახსენი TikTok აპი, დაასრულე და გამოაქვეყნე.',s4s_publish:'ვიდეო გამოქვეყნდება შენს TikTok ანგარიშზე.',send:'TikTok-ზე გაგზავნა',
+agree:'გაგრძელებით ეთანხმები ჩვენს',and:'და',terms:'მომსახურების პირობებს',privacy:'კონფიდენციალურობის პოლიტიკას',refund:'თანხის დაბრუნების პოლიტიკა',
+pvEmpty:'აქ გამოჩნდება ვიდეოს პრევიუ',pvNote:'მხოლოდ პრევიუა. საბოლოო იერს TikTok განსაზღვრავს.',
+eAuth:'TikTok-ით შესვლა გაუქმდა ან ვერ მოხერხდა. სცადე თავიდან.',eState:'შესვლის სესია ამოიწურა. დაიწყე თავიდან.',eTok:'TikTok-ით შესვლა ვერ დასრულდა. სცადე თავიდან.',
+eType:'აირჩიე MP4, MOV ან WebM ვიდეო.',eBig:'ფაილი 4 GB-ზე დიდია.',eNet:'ქსელის შეცდომა. შეამოწმე კავშირი და სცადე თავიდან.',eSess:'TikTok სესია ამოიწურა. დაუკავშირდი თავიდან.',
+eInit:'TikTok-მა ატვირთვა არ მიიღო. სცადე თავიდან.',eFail:'TikTok-მა ამ ვიდეოს დამუშავება ვერ შეძლო.',
+connecting:'ვუკავშირდებით TikTok-ს…',preparing:'ატვირთვის მომზადება…',uploading:'იტვირთება',processing:'TikTok ამუშავებს ვიდეოს…',
+okUpload:'მზადაა. ვიდეო შენს TikTok inbox-შია. გახსენი TikTok აპი, დააჭირე შეტყობინებას, დაასრულე და გამოაქვეყნე.',okPublish:'მზადაა. ვიდეო TikTok-ზე გამოქვეყნდა.',
+size:'MB',mins:'წთ'}
+};
+
+var $=function(id){return document.getElementById(id)};
+var lang='en';
+try{var sl=localStorage.getItem('moon_lang');lang=(sl==='ka'||sl==='en')?sl:((navigator.language||'').toLowerCase().indexOf('ka')===0?'ka':'en')}catch(e){}
+function t(k){return (T[lang]&&T[lang][k]!==undefined)?T[lang][k]:T.en[k]}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');var v=t(k);if(v!==undefined)el.textContent=v});
+  document.querySelectorAll('[data-th]').forEach(function(el){el.innerHTML=t(el.getAttribute('data-th'))});
+  document.querySelectorAll('[data-ph]').forEach(function(el){el.placeholder=t(el.getAttribute('data-ph'))});
+  $('s4s').textContent=t(CFG.mode==='publish'?'s4s_publish':'s4s_upload');
+  document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-l')===lang?'true':'false')});
+  try{localStorage.setItem('moon_lang',lang)}catch(e){}
+}
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){lang=b.getAttribute('data-l');applyLang()})});
+document.body.classList.add('mode-'+CFG.mode);
+
+/* ===== state ===== */
+var S={sess:null,file:null,busy:false,creator:null,sent:false};
+function load(){try{var j=JSON.parse(sessionStorage.getItem('tts_sess')||'null');if(j&&j.token&&j.exp>Date.now())S.sess=j;else sessionStorage.removeItem('tts_sess')}catch(e){}}
+function save(){try{sessionStorage.setItem('tts_sess',JSON.stringify(S.sess))}catch(e){}}
+function msg(id,type,text){var m=$(id);if(!text){m.className='msg';m.textContent='';return}m.className='msg show '+type;m.textContent=text}
+function fmt(b){return b>=1073741824?(b/1073741824).toFixed(2)+' GB':(b/1048576).toFixed(b>=10485760?0:1)+' MB'}
+
+function render(){
+  var on=!!S.sess;
+  $('loginBox').hidden=on;$('userBox').hidden=!on;
+  $('c1').className='card '+(on?'done':'on');
+  $('n1').textContent=on?'✓':'1';
+  if(on){$('uName').textContent=S.sess.name||'TikTok';$('uAv').style.backgroundImage=S.sess.avatar?'url("'+S.sess.avatar.replace(/"/g,'')+'")':'';$('phUser').textContent='@'+(S.sess.name||'you')}
+  $('c2').className='card '+(on?(S.file?'done':'on'):'lock');
+  $('n2').textContent=S.file?'✓':'2';
+  $('c3').className='card '+(on&&S.file?'on':'lock');
+  $('c4').className='card '+(on&&S.file?'on':'lock');
+  $('btnSend').disabled=!(on&&S.file)||S.busy;
+  document.body.classList.toggle('has-file',!!S.file);
+  var cur=!on?1:(!S.file?2:(S.sent?5:3));
+  document.querySelectorAll('#rail li').forEach(function(li){var n=+li.getAttribute('data-s');li.className=n<cur?'done':(n===cur?'on':'')});
+  $('drop').hidden=!!S.file;$('fileBox').hidden=!S.file;
+}
+
+/* ===== TikTok login ===== */
+function rnd(){var a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);return Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+$('btnLogin').addEventListener('click',function(){
+  var st=rnd();try{sessionStorage.setItem('tts_state',st)}catch(e){}
+  var p=new URLSearchParams({client_key:CFG.clientKey,scope:SCOPE,response_type:'code',redirect_uri:CFG.redirect,state:st});
+  msg('mLogin','info',t('connecting'));
+  location.href='https://www.tiktok.com/v2/auth/authorize/?'+p.toString();
+});
+$('btnOut').addEventListener('click',function(){S.sess=null;try{sessionStorage.removeItem('tts_sess')}catch(e){}clearFile();render()});
+
+function api(path,opt){
+  opt=opt||{};var h=opt.headers||{};if(S.sess)h['Authorization']='Bearer '+S.sess.token;
+  if(opt.json){h['Content-Type']='application/json';opt.body=JSON.stringify(opt.json)}
+  return fetch(CFG.worker+path,{method:opt.method||'POST',headers:h,body:opt.body}).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(j){
+      if(r.status===401){S.sess=null;try{sessionStorage.removeItem('tts_sess')}catch(e){}render();throw new Error(t('eSess'))}
+      if(!r.ok||j.error){var e=new Error((j&&j.message)||t('eInit'));e.code=j&&j.error;throw e}
+      return j});
+  });
+}
+function handleReturn(){
+  var q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state'),er=q.get('error');
+  if(!code&&!er)return;
+  var want=null;try{want=sessionStorage.getItem('tts_state');sessionStorage.removeItem('tts_state')}catch(e){}
+  try{history.replaceState({},document.title,location.pathname)}catch(e){}
+  if(er||!code){msg('mLogin','err',t('eAuth'));return}
+  if(!want||want!==st){msg('mLogin','err',t('eState'));return}
+  msg('mLogin','info',t('connecting'));
+  api('/token',{json:{code:code,redirect_uri:CFG.redirect}}).then(function(j){
+    S.sess={token:j.access_token,exp:Date.now()+Math.max(60,(j.expires_in||3600)-60)*1000,name:j.display_name||'',avatar:j.avatar_url||''};
+    save();msg('mLogin');render();loadCreator();
+  }).catch(function(e){msg('mLogin','err',e&&e.message&&e.code?e.message:t('eTok'))});
+}
+function loadCreator(){
+  if(CFG.mode!=='publish'||!S.sess)return;
+  api('/creator').then(function(j){
+    S.creator=j;var sel=$('priv');sel.innerHTML='';
+    (j.privacy_level_options||['SELF_ONLY']).forEach(function(o){var op=document.createElement('option');op.value=o;
+      op.textContent={PUBLIC_TO_EVERYONE:'Everyone',MUTUAL_FOLLOW_FRIENDS:'Friends',FOLLOWER_OF_CREATOR:'Followers',SELF_ONLY:'Only me'}[o]||o;sel.appendChild(op)});
+    $('tgC').checked=!j.comment_disabled;$('tgC').disabled=!!j.comment_disabled;
+    $('tgD').checked=!j.duet_disabled;$('tgD').disabled=!!j.duet_disabled;
+    $('tgS').checked=!j.stitch_disabled;$('tgS').disabled=!!j.stitch_disabled;
+  }).catch(function(){});
+}
+
+/* ===== file ===== */
+var drop=$('drop'),fin=$('file'),vid=$('vid'),objUrl=null;
+function pick(){fin.click()}
+drop.addEventListener('click',pick);
+drop.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
+['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)setFile(f)});
+fin.addEventListener('change',function(){if(fin.files[0])setFile(fin.files[0])});
+$('fClear').addEventListener('click',function(){clearFile();render()});
+function setFile(f){
+  msg('mFile');msg('mSend');
+  var okT=/^video\/(mp4|quicktime|webm)$/.test(f.type)||/\.(mp4|mov|webm)$/i.test(f.name);
+  if(!okT){msg('mFile','err',t('eType'));return}
+  if(f.size>CFG.maxBytes){msg('mFile','err',t('eBig'));return}
+  S.file=f;$('fName').textContent=f.name;$('fMeta').textContent=fmt(f.size);
+  if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(f);
+  vid.onloadedmetadata=function(){if(isFinite(vid.duration)){var m=Math.floor(vid.duration/60),s=Math.round(vid.duration%60);$('fMeta').textContent=fmt(f.size)+' · '+m+':'+('0'+s).slice(-2)+(vid.videoWidth?' · '+vid.videoWidth+'×'+vid.videoHeight:'')}};
+  vid.src=objUrl;vid.hidden=false;$('phEmpty').hidden=true;$('phShade').hidden=false;$('phCap').hidden=false;$('phRail').hidden=false;
+  var p=vid.play();if(p&&p.catch)p.catch(function(){});
+  render();
+}
+function clearFile(){S.file=null;S.sent=false;fin.value='';if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}vid.removeAttribute('src');vid.load();vid.hidden=true;
+  $('phEmpty').hidden=false;$('phShade').hidden=true;$('phCap').hidden=true;$('phRail').hidden=true;$('prog').classList.remove('show');msg('mFile');msg('mSend')}
+$('cap').addEventListener('input',function(){var v=this.value;$('capN').textContent=v.length+' / 2200';$('phText').textContent=v})
+
+/* ===== upload ===== */
+function setProg(p,txt){var v=Math.max(0,Math.min(100,Math.round(p)));$('pFill').style.width=v+'%';$('pPct').textContent=v+'%';$('pbarWrap').setAttribute('aria-valuenow',v);if(txt)$('pTxt').textContent=txt}
+function putChunk(url,blob,start,end,total,mime,onP){
+  return new Promise(function(res,rej){
+    var x=new XMLHttpRequest();x.open('PUT',CFG.worker+'/chunk?u='+encodeURIComponent(url));
+    x.setRequestHeader('Authorization','Bearer '+S.sess.token);
+    x.setRequestHeader('X-Content-Range','bytes '+start+'-'+end+'/'+total);x.setRequestHeader('X-Mime',mime);
+    x.upload.onprogress=function(e){if(e.lengthComputable)onP(e.loaded)};
+    x.onload=function(){(x.status>=200&&x.status<300)?res():rej(new Error('chunk '+x.status))};
+    x.onerror=function(){rej(new Error('net'))};x.send(blob)});
+}
+function retry(fn,n){return fn().catch(function(e){if(n<=0)throw e;return new Promise(function(r){setTimeout(r,900)}).then(function(){return retry(fn,n-1)})})}
+function pollStatus(id,tries){
+  return api('/status',{json:{publish_id:id}}).then(function(j){
+    var s=j.status;
+    if(s==='PUBLISH_COMPLETE'||s==='SEND_TO_USER_INBOX')return s;
+    if(s==='FAILED'){var e=new Error(t('eFail')+(j.fail_reason?' ('+j.fail_reason+')':''));e.code='fail';throw e}
+    if(tries<=0)return 'TIMEOUT';
+    return new Promise(function(r){setTimeout(r,3000)}).then(function(){return pollStatus(id,tries-1)});
+  });
+}
+$('btnSend').addEventListener('click',function(){
+  if(S.busy||!S.file||!S.sess)return;
+  var f=S.file,size=f.size,mime=f.type||'video/mp4',CH=CFG.chunk;
+  var count=size<=CH?1:Math.floor(size/CH),csize=count===1?size:CH;
+  S.busy=true;render();msg('mSend');$('prog').classList.add('show');setProg(0,t('preparing'));
+  var body={size:size,chunk_size:csize,total_chunk_count:count,title:$('cap').value.trim()};
+  if(CFG.mode==='publish'){body.privacy_level=$('priv').value||'SELF_ONLY';body.disable_comment=!$('tgC').checked;body.disable_duet=!$('tgD').checked;body.disable_stitch=!$('tgS').checked}
+  api('/init',{json:body}).then(function(j){
+    var up=j.upload_url,pid=j.publish_id,i=0,done=0;
+    function next(){
+      if(i>=count)return Promise.resolve();
+      var a=i*csize,b=(i===count-1)?size:a+csize,idx=i;
+      return retry(function(){return putChunk(up,f.slice(a,b),a,b-1,size,mime,function(l){setProg((a+l)/size*100,t('uploading')+' '+fmt(a+l)+' / '+fmt(size))})},2).then(function(){i++;return next()});
+    }
+    return next().then(function(){setProg(100,t('processing'));return pollStatus(pid,40)});
+  }).then(function(){
+    setProg(100,'✓');msg('mSend','ok',t(CFG.mode==='publish'?'okPublish':'okUpload'));
+    S.sent=true;$('n4').textContent='✓';$('c4').className='card done';render();
+  }).catch(function(e){
+    $('prog').classList.remove('show');
+    msg('mSend','err',(e&&e.code&&e.message)?e.message:t('eNet'));
+  }).then(function(){S.busy=false;render()});
+});
+
+applyLang();load();render();handleReturn();if(S.sess)loadCreator();
+})();
+</script>
+</body>
+</html>
