@@ -24564,6 +24564,14 @@ function user(){ try{ return (typeof currentDiscordUser!=='undefined')?currentDi
 var nav = document.querySelector('.mn-links');
 var view = document.getElementById('optView');
 if(!view) return;
+/* TikTok profile link (required for optimization, remembered per account) */
+T.ka.ttLbl='TikTok პროფილის ლინკი'; T.en.ttLbl='TikTok profile link'; T.ru.ttLbl='Ссылка на профиль TikTok';
+T.ka.ttPh='tiktok.com/@username'; T.en.ttPh='tiktok.com/@username'; T.ru.ttPh='tiktok.com/@username';
+T.ka.ttHelp='ოპტიმიზაციისთვის აუცილებელია. ერთხელ ჩაწერე — დაგიმახსოვრებს.'; T.en.ttHelp='Required for optimization. Enter it once — it will be remembered.'; T.ru.ttHelp='Обязательно для оптимизации. Введи один раз — запомним.';
+T.ka.ttNeed='ჩაწერე TikTok პროფილის ლინკი, რომ ოპტიმიზაცია გააქტიურდეს.'; T.en.ttNeed='Enter your TikTok profile link to enable optimization.'; T.ru.ttNeed='Введи ссылку на профиль TikTok, чтобы включить оптимизацию.';
+T.ka.ttBad='ლინკი არასწორია. მაგალითი: tiktok.com/@username'; T.en.ttBad='Invalid link. Example: tiktok.com/@username'; T.ru.ttBad='Неверная ссылка. Пример: tiktok.com/@username';
+T.ka.ttSaved='დამახსოვრებულია — შემდეგ ჯერზე თავისით გამოჩნდება'; T.en.ttSaved='Saved — it will be filled in next time'; T.ru.ttSaved='Сохранено — в следующий раз подставится само';
+
 view.innerHTML =
  '<div class="opt-hero" id="optHero"><h2 id="optTitle" data-k="title"></h2><div class="opt-hero-plan" id="optHeroPlan"></div></div>'+
  '<div class="opt">'+
@@ -24577,6 +24585,11 @@ view.innerHTML =
   '<div class="op-col">'+
       '<div class="opt-cr" id="optQuota"></div>'+
        '<div class="opt-eng" id="optEng" role="group"><button type="button" class="on" data-eng="61"><span class="eng-top"><b>MOON 6.1</b><span class="eng-for">FOR HDR VIDEOS</span></span><span class="eng-ic" aria-hidden="true"><span class="ic-pc"></span></span></button><button type="button" data-eng="51"><span class="eng-top"><b>MOON 5.1</b><span class="eng-for">FOR SDR VIDEOS</span></span><span class="eng-ic" aria-hidden="true"><span class="ic-and"></span><span class="ic-ios"></span></span></button><button type="button" data-eng="71"><span class="eng-top"><b>MOON 7.1</b><span class="eng-ic" aria-hidden="true"><span class="ic-ios"></span><span class="ic-and"></span></span></span><span class="eng-sub"><span class="eng-for">WORKS FOR TIKTOK APP</span></span></button></div>'+
+   '<div class="opt-tt" id="optTt"><label for="optTtIn"><span data-k="ttLbl"></span><i aria-hidden="true">*</i></label>'+
+   '<div class="opt-tt-f"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>'+
+   '<input id="optTtIn" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="120">'+
+   '<span class="opt-tt-ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>'+
+   '<small id="optTtHint"></small></div>'+
    '<button type="button" class="opt-go" id="optGo" disabled><span data-k="go"></span><em class="opt-go-cost" id="optGoCost"></em></button>'+
    '<div class="opt-card opt-prog" id="optProg" style="display:none"><div class="opt-pct"><b id="optPct">0</b><span>%</span></div><div class="opt-track"><i id="optBar"></i></div><div class="opt-msg" id="optMsg"></div><div class="opt-dlrow" id="optDlRow"><a class="opt-dl" id="optDl" style="display:none" target="_blank" rel="noopener"><span data-k="dl"></span></a><button type="button" class="opt-tut" id="optTut"><span data-k="tut"></span></button></div></div>'+
   '</div>'+
@@ -24609,6 +24622,23 @@ function ident(){ var u=user(); if(!u) return null; return {uid:String(u.id),use
 /* ============ QUOTA / PRESETS / PLANS ============ */
 function eff(){ var pl=PLANS[(S.status&&S.status.plan)||'free']; var st=S.status; return {h:(st&&st.maxH)||pl.h, fps:Math.max((st&&st.maxFps)||0, pl.fps)}; }   /* never below the plan table: free = 60 fps, 120 fps only on Plan 2 / Plan 3 */
 function allowed(p){ var pl=eff(); return p.h<=pl.h && p.fps<=pl.fps; }
+
+/* ============ TikTok profile (required + remembered) ============ */
+function ttNorm(v){ v=String(v||'').trim(); if(!v) return '';
+  var m=v.match(/^@([A-Za-z0-9._]{2,24})$/) || v.match(/^(?:https?:\/\/)?(?:www\.|m\.)?tiktok\.com\/@([A-Za-z0-9._]{2,24})(?:[\/?#].*)?$/i);
+  return m ? 'https://www.tiktok.com/@'+m[1] : ''; }
+function ttKey(){ var u=user(); return 'moon_tt_'+(u&&u.id?String(u.id):'guest'); }
+function ttGet(){ try{ return localStorage.getItem(ttKey())||''; }catch(e){ return ''; } }
+function ttSet(v){ try{ localStorage.setItem(ttKey(),v); }catch(e){} }
+function ttOk(){ var i=$('optTtIn'); return !!(i&&ttNorm(i.value)); }
+function ttSync(){
+  var i=$('optTtIn'), w=$('optTt'), h=$('optTtHint'); if(!i||!w) return;
+  if(!window.__moonTtTouched && !i.value){ var s=ttGet(); if(s) i.value=s; }
+  i.placeholder=tr('ttPh');
+  var raw=i.value.trim(), n=ttNorm(raw), need=!n&&!raw&&!!S.file;
+  w.classList.toggle('ok',!!n); w.classList.toggle('bad',!!raw&&!n); w.classList.toggle('need',need);
+  if(h) h.textContent = n ? (ttGet()===n ? tr('ttSaved') : tr('ttHelp')) : (raw ? tr('ttBad') : (need ? tr('ttNeed') : tr('ttHelp')));
+}
 function setHTML(el,h){ if(el._h!==h){ el._h=h; el.innerHTML=h; } }
 function renderPresets(){ updateGo(); }
 /* ხარისხს (გარჩევადობა + fps) თვითონ ვიდეო განსაზღვრავს; ფასი კრედიტებში ამ ხარისხზეა დამოკიდებული */
@@ -24801,7 +24831,7 @@ function updateGo(){
        :tr(lk).replace('{n}',pl.fps).replace('{f}',S.fps>0?(lk==='m7Fps'?String(Math.round(S.fps*100)/100):Math.round(S.fps)):'?'),true);
     S.m7msg=/^m7/.test(lk);
   }
-  var ok=S.file&&S.meta&&S.fps!==undefined&&!lk&&S.preset&&!S.busy&&st&&!st.blocked; $('optGo').disabled=!ok;
+  ttSync(); var ok=S.file&&S.meta&&S.fps!==undefined&&!lk&&S.preset&&!S.busy&&st&&!st.blocked&&ttOk(); $('optGo').disabled=!ok;
   crMark();
 }
 function setFileReady(f){
@@ -25325,6 +25355,8 @@ function callPatcher(payload){
 
 function run(){
   var id=ident(); if(!id||!S.file||!S.preset||!S.meta||S.fps===undefined||overLimit()) return;
+  if(!ttOk()){ ttSync(); try{ $('optTtIn').focus(); }catch(e){} return; }
+  ttSet(ttNorm($('optTtIn').value));
   var preset=PRESETS.filter(function(p){return p.id===S.preset;})[0];
   var tk=null;
   /* ადმინის აქტივობა: ერთი ოპერაცია = ერთი jobId. "started" ახლავე, "done"/"error" ბოლოს (ზუსტად ერთხელ).
@@ -25332,7 +25364,7 @@ function run(){
      მეთოდი = რომელი ღილაკი იყო არჩეული (MOON 5.1 / MOON 6.1 / MOON 7.1); არჩევანი ოპერაციის დროს იბლოკება. */
   var srcFile=S.file, t0=Date.now(), stage='ticket', finalSent=false, method=(S.engine==='71'?'7.1':(S.engine==='51'?'5.1':'6.1'));
   var jobId='j'+t0.toString(36)+Math.random().toString(36).slice(2,8);
-  var base={jobId:jobId,method:method,preset:S.preset,credits:S.cost,res:S.resTxt||'',fps:S.fps>0?Math.round(S.fps):undefined,plan:(S.status&&S.status.plan)||'free',inBytes:srcFile.size};
+  var base={jobId:jobId,tiktok:ttNorm($('optTtIn').value),method:method,preset:S.preset,credits:S.cost,res:S.resTxt||'',fps:S.fps>0?Math.round(S.fps):undefined,plan:(S.status&&S.status.plan)||'free',inBytes:srcFile.size};
   var sendQ=Promise.resolve();   /* "done"/"error" იგზავნება მხოლოდ მას მერე, რაც "started" სერვერმა მიიღო (Render-ის გაღვიძებისას რიგი ირეოდა) */
   function report(status,extra){
     try{
@@ -25408,6 +25440,12 @@ $('optFile').addEventListener('change',function(e){ setFile(e.target.files[0]); 
 ['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove('drag'); }); });
 drop.addEventListener('drop',function(e){ var f=e.dataTransfer&&e.dataTransfer.files[0]; if(f) setFile(f); });
 $('optGo').addEventListener('click',run);
+(function(){ var i=$('optTtIn'); if(!i) return;
+  i.addEventListener('input',function(){ window.__moonTtTouched=true; var n=ttNorm(i.value); if(n) ttSet(n); updateGo(); });
+  i.addEventListener('blur',function(){ var n=ttNorm(i.value); if(n){ i.value=n; ttSet(n); } updateGo(); });
+  i.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); i.blur(); } });
+  setTimeout(ttSync,0); setTimeout(ttSync,1500);
+})();
 /* ---- iOS: a plain <a download> on a blob is unreliable (in-app browsers do nothing, some Safari versions just open the video) -> use the share sheet ("Save Video") ---- */
 function isIOS(){ return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }
 function inApp(){ return /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Telegram|Line\/|GSA\//i.test(navigator.userAgent); }
@@ -39110,6 +39148,32 @@ html body #hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar .hz
 @media (max-width:359px){
 html body #hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar .hz-wm .m4-logo{height:30px!important}
 }
+}
+</style>
+<style id="moon-tt-profile">
+@layer moon-final{
+@media (min-width:1024px){
+html body #hzBar#hzBar#hzBar .hz-acct#hzAcctBtn{padding:0 10px 0 16px!important;gap:0!important;width:auto!important;min-width:0!important}
+html body #hzBar#hzBar#hzBar .hz-acct#hzAcctBtn .hz-acct-in{gap:0!important;margin:0!important;padding:0!important;width:auto!important;flex:0 0 auto!important}
+html body #hzBar#hzBar#hzBar .hz-acct#hzAcctBtn .hz-cr-sep{margin:0 10px 0 12px!important}
+html body #hzBar#hzBar#hzBar .hz-acct#hzAcctBtn .hz-acct-chev{position:static!important;margin:0 0 0 4px!important;width:14px!important;height:14px!important;flex:none!important}
+}
+html body #optView .opt-tt{display:flex;flex-direction:column;gap:8px;margin:14px 0 12px}
+html body #optView .opt-tt>label{display:flex;align-items:center;gap:6px;font:600 13px/1.2 MoonKa,MoonLat,Inter,system-ui,sans-serif;color:#a1a1aa;letter-spacing:0}
+html body #optView .opt-tt>label i{font-style:normal;color:#ff6b7a}
+html body #optView .opt-tt-f{display:flex;align-items:center;gap:10px;height:50px;padding:0 14px;border-radius:16px;background:#0b0b0e;border:1px solid rgba(255,255,255,.09);transition:border-color .2s,box-shadow .2s,background .2s}
+html body #optView .opt-tt-f:focus-within{border-color:rgba(255,255,255,.3);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+html body #optView .opt-tt-f>svg{width:19px;height:19px;flex:none;color:#e4e4e7}
+html body #optView .opt-tt-f input{flex:1;min-width:0;height:100%;padding:0;margin:0;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#f4f4f5;font:500 15px/1 MoonKa,MoonLat,Inter,system-ui,sans-serif;letter-spacing:0}
+html body #optView .opt-tt-f input::placeholder{color:#6b6b75}
+html body #optView .opt-tt-ck{display:none;width:22px;height:22px;flex:none;border-radius:50%;background:#1fb43a;place-items:center}
+html body #optView .opt-tt-ck svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+html body #optView .opt-tt.ok .opt-tt-ck{display:grid}
+html body #optView .opt-tt.ok .opt-tt-f{border-color:rgba(47,209,106,.45)}
+html body #optView .opt-tt.bad .opt-tt-f,html body #optView .opt-tt.need .opt-tt-f{border-color:rgba(255,92,108,.55);background:rgba(255,92,108,.05)}
+html body #optView .opt-tt small{font:500 12.5px/1.4 MoonKa,MoonLat,Inter,system-ui,sans-serif;color:#8a8a93;letter-spacing:0}
+html body #optView .opt-tt.ok small{color:#5fdc8d}
+html body #optView .opt-tt.bad small,html body #optView .opt-tt.need small{color:#ff8a96}
 }
 </style>
 </body>
