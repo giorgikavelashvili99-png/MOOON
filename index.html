@@ -15403,7 +15403,12 @@ TikTok პროფილი: ${getTiktokValue('mp')}
     let el = document.getElementById('dpMfCode');
     if (!el){
       el = document.createElement('small'); el.id = 'dpMfCode';
-      el.style.cssText = 'display:block;font-size:11px;opacity:.65;letter-spacing:.5px;user-select:all';
+      el.title = 'ID-ის კოპირება';
+      el.addEventListener('click', function(e){
+        e.stopPropagation();
+        if (!el.textContent || !navigator.clipboard) return;
+        navigator.clipboard.writeText(el.textContent).then(function(){ el.classList.add('ok'); setTimeout(function(){ el.classList.remove('ok'); }, 1200); }).catch(function(){});
+      });
       nameEl.insertAdjacentElement('afterend', el);
     }
     if (el.dataset.uid === String(user.id) && el.textContent) return;
@@ -39338,6 +39343,42 @@ html body #hzBar,html body #hzBar *,html body #hzMenu,html body #hzMenu *{text-s
 html body .mn-wordmark .brand-logo-img,html body .hz-wm *,html body .brand-logo-img{filter:none!important}
 html body #hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar#hzBar .hz-wm .m4-logo{filter:none!important}
 }
+</style>
+<style id="mf-crystal-menu">
+html body #discordPopover:not(#_a):not(#_b):not(#_c){
+  width:min(264px,calc(100vw - 24px))!important;padding:18px 14px 14px!important;overflow:hidden;
+  border:1px solid transparent!important;border-radius:26px 8px 26px 8px!important;
+  background:
+    linear-gradient(118deg,rgba(255,255,255,.14) 0 22%,transparent 22.3% 68%,rgba(190,225,255,.07) 68.3% 100%) padding-box,
+    linear-gradient(165deg,rgba(34,48,70,.88),rgba(9,14,24,.94)) padding-box,
+    linear-gradient(140deg,#fff,rgba(150,190,230,.18) 28%,rgba(150,190,230,.12) 68%,#cfeaff) border-box!important;
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:inset 0 1px 18px rgba(200,230,255,.12),0 18px 44px rgba(0,0,0,.55)!important;
+}
+html body #discordPopover::after{content:"";position:absolute;top:-20%;bottom:-20%;width:34%;left:-60%;pointer-events:none;
+  transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent)}
+html body #discordPopover.open::after{animation:mfGlint 1s ease .15s}
+@keyframes mfGlint{to{left:140%}}
+html body #discordPopover .dp-pill-top{flex-direction:column;text-align:center;gap:10px;margin-bottom:14px}
+html body #discordPopover .dp-pill-avatar{width:68px;height:68px;border:0;border-radius:0;padding:3px;
+  background:linear-gradient(145deg,#fff,#6f8fb4 45%,#e3f3ff);
+  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+html body #discordPopover .dp-pill-info{width:100%;display:flex;flex-direction:column;align-items:center;gap:7px}
+html body #discordPopover .dp-name{font-size:17px;margin:0;color:#fff}
+html body #discordPopover #dpMfCode{display:block;width:100%;box-sizing:border-box;padding:9px 10px;cursor:pointer;
+  font-size:12.5px;font-weight:600;letter-spacing:2px;font-variant-numeric:tabular-nums;color:#e8f6ff;
+  background:linear-gradient(100deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(180,220,255,.13));
+  clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,11px 100%,0 50%)}
+html body #discordPopover #dpMfCode:empty{display:none}
+html body #discordPopover #dpMfCode.ok::after{content:" ✓"}
+html body #discordPopover .dp-member-badge{background:none;border:0;padding:0;color:#9fb6d0;font-size:10.5px}
+html body #discordPopover .dp-pill-actions{justify-content:center;gap:8px}
+html body #discordPopover .dp-pill-actions .dp-icon-btn{flex:1;height:42px;border-radius:14px 5px 14px 5px!important;
+  color:#e8f6ff!important;border:1px solid rgba(210,235,255,.24)!important;
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03))!important}
+html body #discordPopover .dp-pill-actions .dp-icon-btn:active{transform:scale(.95)}
+html body #discordPopover .dp-pill-actions .dp-icon-logout{color:#ffb4bc!important}
+@media (prefers-reduced-motion:reduce){html body #discordPopover::after{animation:none!important}}
 </style>
 </body>
 </html>
