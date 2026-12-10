@@ -24565,6 +24565,16 @@ var nav = document.querySelector('.mn-links');
 var view = document.getElementById('optView');
 if(!view) return;
 /* TikTok profile link (required for optimization, remembered per account) */
+
+T.ka.owTitle='გაფრთხილება — წაიკითხე ოპტიმიზაციამდე'; T.en.owTitle='Warning — read before optimizing'; T.ru.owTitle='Предупреждение — прочитай перед оптимизацией';
+T.ka.owR1='TikTok-ზე ატვირთვისას description-ში აუცილებლად უნდა ეწეროს:'; T.en.owR1='When posting on TikTok, your description must contain:'; T.ru.owR1='При публикации в TikTok в описании обязательно должно быть:';
+T.ka.owR1n='ჩამოტვირთვისას ეს ტექსტი ავტომატურად იკოპირება — უბრალოდ ჩასვი.'; T.en.owR1n='It is copied automatically on download — just paste it.'; T.ru.owR1n='При скачивании текст копируется автоматически — просто вставь.';
+T.ka.owR2='აუცილებლად უნდა იყო გამოწერილი ჩვენს TikTok პროფილზე:'; T.en.owR2='You must be following our TikTok profile:'; T.ru.owR2='Ты обязан быть подписан на наш TikTok:';
+T.ka.owScale='description-ის გარეშე ატვირთვის უფლება გაქვს მხოლოდ 2-ჯერ. დარღვევისას ადმინი გაგაფრთხილებს:'; T.en.owScale='You may post without the description only 2 times. For each violation the admin adds a warning:'; T.ru.owScale='Без описания можно выложить только 2 раза. За каждое нарушение админ выдаёт предупреждение:';
+T.ka.owBan='3 გაფრთხილება = ანგარიშის ბანი'; T.en.owBan='3 warnings = account ban'; T.ru.owBan='3 предупреждения = бан аккаунта';
+T.ka.owOk='გავიგე, გავაგრძელო'; T.en.owOk='Understood, continue'; T.ru.owOk='Понял, продолжить';
+T.ka.owNo='გაუქმება'; T.en.owNo='Cancel'; T.ru.owNo='Отмена';
+T.ka.owYour='შენი გაფრთხილებები: '; T.en.owYour='Your warnings: '; T.ru.owYour='Твои предупреждения: ';
 T.ka.ttFollow='ჩვენი TikTok პროფილი გამოწერილი უნდა გქონდეს აუცილებლად:'; T.en.ttFollow='You must be following our TikTok profile:'; T.ru.ttFollow='Обязательно подпишись на наш TikTok:';
 T.ka.ttLbl='TikTok პროფილის ლინკი'; T.en.ttLbl='TikTok profile link'; T.ru.ttLbl='Ссылка на профиль TikTok';
 T.ka.ttPh='tiktok.com/@username'; T.en.ttPh='tiktok.com/@username'; T.ru.ttPh='tiktok.com/@username';
@@ -24640,6 +24650,33 @@ function ttSync(){
   var raw=i.value.trim(), n=ttNorm(raw), need=!n&&!raw&&!!S.file;
   w.classList.toggle('ok',!!n); w.classList.toggle('bad',!!raw&&!n); w.classList.toggle('need',need);
   if(h) h.textContent = n ? (ttGet()===n ? tr('ttSaved') : tr('ttHelp')) : (raw ? tr('ttBad') : (need ? tr('ttNeed') : tr('ttHelp')));
+}
+
+/* ============ Warning notice: 2x per day, for one week ============ */
+var WARN_FROM=new Date(2026,11,10,0,0,0).getTime(), WARN_TO=new Date(2026,11,16,23,59,59).getTime(), WARN_PER_DAY=2;   /* ← შეცვალე თარიღები აქ */
+function warnKey(){ var u=user(),d=new Date(); return 'moon_warnbox_'+(u&&u.id?u.id:'guest')+'_'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function warnSeen(){ try{ return +localStorage.getItem(warnKey())||0; }catch(e){ return 0; } }
+function warnBump(){ try{ localStorage.setItem(warnKey(),String(warnSeen()+1)); }catch(e){} }
+function warnDue(){ var n=Date.now(); return n>=WARN_FROM&&n<=WARN_TO&&warnSeen()<WARN_PER_DAY; }
+function warnGetAll(){ return (typeof mdbRead==='function'?Promise.resolve(mdbRead('warns')):Promise.resolve(null)).then(function(d){ return (d&&typeof d==='object'&&!Array.isArray(d))?d:{}; }).catch(function(){ return {}; }); }
+function warnGate(cb){ if(!warnDue()){ cb(); return; } showWarnBox(cb); }
+function showWarnBox(cb){
+  var old=document.getElementById('optWarnBox'); if(old) old.remove();
+  var ov=document.createElement('div'); ov.id='optWarnBox'; ov.className='ow-ov';
+  ov.innerHTML='<div class="ow-card" role="dialog" aria-modal="true">'+
+   '<div class="ow-hd"><span class="ow-ic">⚠️</span><b>'+esc(tr('owTitle'))+'</b></div>'+
+   '<div class="ow-it"><i>1</i><div><p>'+esc(tr('owR1'))+'</p><code>'+esc(UPLOAD_TAG)+'</code><small>'+esc(tr('owR1n'))+'</small></div></div>'+
+   '<div class="ow-it"><i>2</i><div><p>'+esc(tr('owR2'))+'</p><a href="https://www.tiktok.com/@moonaee26" target="_blank" rel="noopener noreferrer">@moonaee26</a></div></div>'+
+   '<div class="ow-sc"><p>'+esc(tr('owScale'))+'</p><div class="ow-lad"><span class="w1">⚠️ 1</span><span class="w2">⚠️ 2</span><span class="w3">⚠️ 3 · BAN</span></div><small>'+esc(tr('owBan'))+'</small></div>'+
+   '<div class="ow-me" id="owMe" hidden></div>'+
+   '<div class="ow-bt"><button type="button" class="ow-no">'+esc(tr('owNo'))+'</button><button type="button" class="ow-ok">'+esc(tr('owOk'))+'</button></div></div>';
+  function close(){ document.removeEventListener('keydown',kd); ov.remove(); }
+  function kd(e){ if(e.key==='Escape') close(); }
+  document.addEventListener('keydown',kd);
+  ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.ow-no')) close(); });
+  ov.querySelector('.ow-ok').addEventListener('click',function(){ warnBump(); close(); cb(); });
+  document.body.appendChild(ov);
+  var u=user(); if(u) warnGetAll().then(function(all){ var n=all[String(u.id)]&&+all[String(u.id)].n||0, el=document.getElementById('owMe'); if(el&&n>0){ el.hidden=false; el.textContent='⚠️ '+tr('owYour')+n+'/3'; } });
 }
 function setHTML(el,h){ if(el._h!==h){ el._h=h; el.innerHTML=h; } }
 function renderPresets(){ updateGo(); }
@@ -25441,7 +25478,7 @@ $('optFile').addEventListener('change',function(e){ setFile(e.target.files[0]); 
 ['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add('drag'); }); });
 ['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove('drag'); }); });
 drop.addEventListener('drop',function(e){ var f=e.dataTransfer&&e.dataTransfer.files[0]; if(f) setFile(f); });
-$('optGo').addEventListener('click',run);
+$('optGo').addEventListener('click',function(){ warnGate(run); });
 (function(){ var i=$('optTtIn'); if(!i) return;
   i.addEventListener('input',function(){ window.__moonTtTouched=true; var n=ttNorm(i.value); if(n) ttSet(n); updateGo(); });
   i.addEventListener('blur',function(){ var n=ttNorm(i.value); if(n){ i.value=n; ttSet(n); } updateGo(); });
@@ -25571,15 +25608,31 @@ window.renderAdminOptimizer=function(){
   };
   if(key) loadAdm();
 };
-var admDir=[],admMap={};
+var admDir=[],admMap={},admWarns={};
 function admApi(path,body){ var key=($('optAdmKey')||{}).value||''; return api(path,{method:body?'POST':'GET',headers:{'X-Admin-Key':key},body:body?JSON.stringify(body):undefined}); }
 function loadAdm(){
   var list=$('optAdmList'); list.innerHTML='<div class="c-empty">…</div>';
-  Promise.all([mdbRead('discordDirectory'),admApi('/admin/list')]).then(function(r){
+  Promise.all([mdbRead('discordDirectory'),admApi('/admin/list'),warnGetAll()]).then(function(r){ admWarns=r[2]||{};
     admDir=(r[0]&&Array.isArray(r[0].list))?r[0].list:[]; admMap={}; (r[1].users||[]).forEach(function(u){ admMap[u.uid]=u; });
     (r[1].users||[]).forEach(function(u){ if(!admDir.some(function(d){return String(d.id)===u.uid;})) admDir.push({id:u.uid,username:u.name||u.uid}); });
     drawAdm();
   }).catch(function(e){ list.innerHTML='<div class="c-empty">'+esc(e.message)+'</div>'; });
+}
+
+function warnInner(uid){ var n=(admWarns[String(uid)]&&+admWarns[String(uid)].n)||0; return '<b class="f-wn" style="color:'+(n>=3?'#f87171':(n>0?'#fbbf24':'#9aa0b4'))+'">⚠️ '+n+'/3</b><button class="a-go f-wadd" title="warning-ის დამატება (3 = ბანი)">+⚠️</button><button class="a-go f-wsub" title="warning-ის მოხსნა">−</button>'; }
+function warnCtl(uid){ return '<span class="f-wg" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">'+warnInner(uid)+'</span>'; }
+function setWarn(uid,row,delta){
+  if(typeof mdbWrite!=='function'){ alert('mdbWrite ვერ მოიძებნა'); return; }
+  var b=row.querySelector('.f-wn'); if(b) b.textContent='…';
+  warnGetAll().then(function(all){
+    var cur=(all[uid]&&+all[uid].n)||0, n=Math.max(0,Math.min(3,cur+delta));
+    all[uid]={n:n,ts:Date.now(),name:row.getAttribute('data-name')||''};
+    return mdbWrite('warns',all).then(function(ok){
+      if(!ok) throw new Error('warning ვერ შეინახა');
+      admWarns=all; row.querySelector('.f-wg').innerHTML=warnInner(uid);
+      if(n>=3&&delta>0){ row.querySelector('.f-bl').checked=true; row.querySelector('.f-save').click(); }   /* 3 warning = ავტომატური ბანი (blocked) */
+    });
+  }).catch(function(er){ var w=row.querySelector('.f-wg'); if(w) w.innerHTML=warnInner(uid); alert(er.message); });
 }
 function crTxt(r){ if(!r||r.crRemaining===undefined) return '—'; if(r.unlimited) return '∞'; return r.crRemaining+' / '+r.crLimit; }
 function crColor(r){ if(!r||r.crRemaining===undefined||r.unlimited) return '#9aa0b4'; var p=r.crLimit?r.crRemaining/r.crLimit:0; return p<=0?'#f87171':(p<.25?'#fbbf24':'#6ee7a0'); }
@@ -25593,12 +25646,13 @@ function drawAdm(){
      '<span class="f-cr" style="font-weight:700;font-size:13px;white-space:nowrap;color:'+crColor(r)+'">დარჩა: '+esc(crTxt(r))+'</span>'+
      '<select class="f-plan"><option value="free">უფასო (35 კრ./კვ.)</option><option value="p1">Plan 1 · 100 კრ.</option><option value="p2">Plan 2 · 250 კრ.</option><option value="p3">Plan 3 · ∞</option></select>'+
      '<input class="f-days" type="number" min="1" value="'+days+'" title="დღეები"><input class="f-lim" type="number" min="0" value="'+(r.weeklyLimit!=null?r.weeklyLimit:'')+'" placeholder="კრედ." title="კვირის კრედიტების ლიმიტი (ცარიელი = გეგმის სტანდარტი)">'+
-     '<label style="font-size:12px"><input class="f-bl" type="checkbox"'+(r.blocked?' checked':'')+'> ბლოკი</label><button class="a-go f-save">შენახვა</button><button class="a-go f-reset" title="კრედიტების შევსება მაქსიმუმამდე (ამ კვირის გამოყენება ნულდება)">↺ შევსება</button><span class="f-mbg"><input class="f-mb" type="number" step="1" placeholder="+კრ." title="კრედიტების დამატება ამ კვირისთვის (მინუსით აკლდება)"><button class="a-go f-mbadd" title="კრედიტების დამატება ამ კვირისთვის">+კრ.</button></span></div>';
+     warnCtl(u.id)+'<label style="font-size:12px"><input class="f-bl" type="checkbox"'+(r.blocked?' checked':'')+'> ბლოკი</label><button class="a-go f-save">შენახვა</button><button class="a-go f-reset" title="კრედიტების შევსება მაქსიმუმამდე (ამ კვირის გამოყენება ნულდება)">↺ შევსება</button><span class="f-mbg"><input class="f-mb" type="number" step="1" placeholder="+კრ." title="კრედიტების დამატება ამ კვირისთვის (მინუსით აკლდება)"><button class="a-go f-mbadd" title="კრედიტების დამატება ამ კვირისთვის">+კრ.</button></span></div>';
   }).join('')||'<div class="c-empty">—</div>';
   list.querySelectorAll('.opt-adm-row').forEach(function(row){ var r=admMap[row.getAttribute('data-id')]; if(r) row.querySelector('.f-plan').value=r.plan||'free'; });
 }
 document.addEventListener('click',function(e){
   var row=e.target.closest('.opt-adm-row[data-id]'); if(!row) return; var uid=row.getAttribute('data-id');
+  if(e.target.closest('.f-wadd,.f-wsub')){ setWarn(uid,row,e.target.closest('.f-wadd')?1:-1); return; }
   if(e.target.closest('.f-save')){
     var plan=row.querySelector('.f-plan').value, days=+row.querySelector('.f-days').value||30, lim=row.querySelector('.f-lim').value;
     var btn=e.target.closest('.f-save'); btn.disabled=true;
@@ -39190,6 +39244,34 @@ html body #optView .opt-tt.bad small,html body #optView .opt-tt.need small{color
 html body #adminOverlay .act-tx small.act-tt{display:block;margin-top:2px;color:#a1a1aa}
 html body #adminOverlay .act-tx small.act-tt a{color:#4da3ff!important;text-decoration:underline;text-underline-offset:2px;font-weight:600;word-break:break-all}
 }
+</style>
+<style id="moon-warnbox">
+html body .ow-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,4,8,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:owf .2s ease}
+@keyframes owf{from{opacity:0}to{opacity:1}}
+html body .ow-card{width:100%;max-width:460px;max-height:calc(100vh - 36px);overflow:auto;box-sizing:border-box;padding:22px 20px 18px;border-radius:22px;background:#0b0b0e;border:1px solid rgba(245,165,36,.5);box-shadow:0 0 0 1px rgba(245,165,36,.12),0 24px 60px -20px rgba(0,0,0,.8);font-family:MoonKa,MoonLat,Inter,system-ui,sans-serif;color:#f4f4f5;letter-spacing:0}
+html body .ow-hd{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+html body .ow-hd b{font-size:17px;font-weight:700;line-height:1.3;color:#fbbf24}
+html body .ow-ic{font-size:24px;line-height:1}
+html body .ow-it{display:flex;gap:12px;padding:12px;margin-bottom:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+html body .ow-it>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 MoonKa,Inter,system-ui,sans-serif;font-style:normal;background:rgba(245,165,36,.18);color:#fbbf24}
+html body .ow-it p,html body .ow-sc p{margin:0 0 6px;font-size:14px;line-height:1.5;color:#e4e4e7}
+html body .ow-it code{display:block;padding:9px 11px;border-radius:10px;background:#000;border:1px dashed rgba(255,255,255,.22);color:#fff;font:600 13.5px/1.3 "JetBrains Mono",ui-monospace,monospace;word-break:break-word}
+html body .ow-it small,html body .ow-sc small{display:block;margin-top:6px;font-size:12.5px;line-height:1.4;color:#8a8a93}
+html body .ow-it a{color:#4da3ff;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:2px}
+html body .ow-sc{padding:12px;margin-bottom:10px;border-radius:14px;background:rgba(255,92,108,.06);border:1px solid rgba(255,92,108,.25)}
+html body .ow-lad{display:flex;gap:8px;flex-wrap:wrap}
+html body .ow-lad span{flex:1 1 0;min-width:70px;text-align:center;padding:9px 6px;border-radius:10px;font:700 13px/1 MoonKa,Inter,system-ui,sans-serif}
+html body .ow-lad .w1{background:rgba(251,191,36,.14);color:#fbbf24;border:1px solid rgba(251,191,36,.4)}
+html body .ow-lad .w2{background:rgba(249,115,22,.14);color:#fb923c;border:1px solid rgba(249,115,22,.45)}
+html body .ow-lad .w3{background:rgba(239,68,68,.16);color:#f87171;border:1px solid rgba(239,68,68,.55)}
+html body .ow-sc small{color:#ff8a96;font-weight:600}
+html body .ow-me{margin-bottom:10px;padding:9px 12px;border-radius:12px;background:rgba(251,191,36,.1);color:#fbbf24;font-size:13.5px;font-weight:600}
+html body .ow-me[hidden]{display:none}
+html body .ow-bt{display:flex;gap:10px;margin-top:6px}
+html body .ow-bt button{height:48px;border-radius:14px;font:700 15px/1 MoonKa,Inter,system-ui,sans-serif;cursor:pointer;border:1px solid rgba(255,255,255,.12);-webkit-tap-highlight-color:transparent}
+html body .ow-no{flex:0 0 auto;padding:0 18px;background:#14141a;color:#a1a1aa}
+html body .ow-ok{flex:1;background:#f5a524;border-color:#f5a524!important;color:#1a1204}
+html body .ow-ok:hover{filter:brightness(1.08)}
 </style>
 </body>
 </html>
