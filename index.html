@@ -25646,13 +25646,29 @@ function drawAdm(){
      '<span class="f-cr" style="font-weight:700;font-size:13px;white-space:nowrap;color:'+crColor(r)+'">დარჩა: '+esc(crTxt(r))+'</span>'+
      '<select class="f-plan"><option value="free">უფასო (35 კრ./კვ.)</option><option value="p1">Plan 1 · 100 კრ.</option><option value="p2">Plan 2 · 250 კრ.</option><option value="p3">Plan 3 · ∞</option></select>'+
      '<input class="f-days" type="number" min="1" value="'+days+'" title="დღეები"><input class="f-lim" type="number" min="0" value="'+(r.weeklyLimit!=null?r.weeklyLimit:'')+'" placeholder="კრედ." title="კვირის კრედიტების ლიმიტი (ცარიელი = გეგმის სტანდარტი)">'+
-     warnCtl(u.id)+'<label style="font-size:12px"><input class="f-bl" type="checkbox"'+(r.blocked?' checked':'')+'> ბლოკი</label><button class="a-go f-save">შენახვა</button><button class="a-go f-reset" title="კრედიტების შევსება მაქსიმუმამდე (ამ კვირის გამოყენება ნულდება)">↺ შევსება</button><span class="f-mbg"><input class="f-mb" type="number" step="1" placeholder="+კრ." title="კრედიტების დამატება ამ კვირისთვის (მინუსით აკლდება)"><button class="a-go f-mbadd" title="კრედიტების დამატება ამ კვირისთვის">+კრ.</button></span></div>';
+     warnCtl(u.id)+'<label style="font-size:12px"><input class="f-bl" type="checkbox"'+(r.blocked?' checked':'')+'> ბლოკი</label><button class="a-go f-unban" title="ბანის სრულად მოხსნა (ანგარიში + მოწყობილობა)">🔓 Unban</button><button class="a-go f-save">შენახვა</button><button class="a-go f-reset" title="კრედიტების შევსება მაქსიმუმამდე (ამ კვირის გამოყენება ნულდება)">↺ შევსება</button><span class="f-mbg"><input class="f-mb" type="number" step="1" placeholder="+კრ." title="კრედიტების დამატება ამ კვირისთვის (მინუსით აკლდება)"><button class="a-go f-mbadd" title="კრედიტების დამატება ამ კვირისთვის">+კრ.</button></span></div>';
   }).join('')||'<div class="c-empty">—</div>';
   list.querySelectorAll('.opt-adm-row').forEach(function(row){ var r=admMap[row.getAttribute('data-id')]; if(r) row.querySelector('.f-plan').value=r.plan||'free'; });
 }
 document.addEventListener('click',function(e){
   var row=e.target.closest('.opt-adm-row[data-id]'); if(!row) return; var uid=row.getAttribute('data-id');
   if(e.target.closest('.f-wadd,.f-wsub')){ setWarn(uid,row,e.target.closest('.f-wadd')?1:-1); return; }
+  if(e.target.closest('.f-unban')){
+    var ub=e.target.closest('.f-unban');
+    if(!confirm('მოვხსნა ბანი? '+(row.getAttribute('data-name')||uid))) return;
+    ub.disabled=true; ub.textContent='…';
+    admApi('/admin/unban',{uid:uid}).then(function(){
+      row.querySelector('.f-bl').checked=false; if(admMap[uid]) admMap[uid].blocked=false;
+      ub.textContent='✓ მოიხსნა';
+      /* warning-ების განულება */
+      return warnGetAll().then(function(all){
+        all[uid]={n:0,ts:Date.now(),name:row.getAttribute('data-name')||''};
+        return mdbWrite('warns',all).then(function(ok){ if(!ok) throw new Error('ბანი მოიხსნა, მაგრამ warning ვერ განულდა'); admWarns=all; row.querySelector('.f-wg').innerHTML=warnInner(uid); });
+      });
+    }).catch(function(er){ ub.textContent='🔓 Unban'; alert('Unban: '+er.message); })
+      .then(function(){ setTimeout(function(){ ub.textContent='🔓 Unban'; ub.disabled=false; },1500); });
+    return;
+  }
   if(e.target.closest('.f-save')){
     var plan=row.querySelector('.f-plan').value, days=+row.querySelector('.f-days').value||30, lim=row.querySelector('.f-lim').value;
     var btn=e.target.closest('.f-save'); btn.disabled=true;
