@@ -25373,7 +25373,7 @@ function run(){
       var u=user(); if(!u||!window.__moonActivity) return;
       var p=Object.assign({status:status},base,extra||{});
       if(status!=='started'&&p.durMs===undefined) p.durMs=Date.now()-t0;
-      var go=function(){ try{ return window.__moonActivity('optimizing',u,srcFile.name+(base.tiktok?' · '+base.tiktok:''),p); }catch(e){} };
+      var go=function(){ try{ return window.__moonActivity('optimizing',u,srcFile.name+(base.tiktok?' · '+base.tiktok.replace(/^.*\/(@[^\/?#]+).*$/,'$1'):''),p); }catch(e){} };
       if(status==='started') sendQ=Promise.resolve(go()).catch(function(){});
       else sendQ=Promise.race([sendQ,new Promise(function(r){ setTimeout(r,20000); })]).then(go).catch(function(){});
     }catch(e){}
@@ -30091,9 +30091,10 @@ function dayLabel(ds){var t=T(),td=dayStart(Date.now());if(ds===td)return t.toda
 function text(a){var t=T();var n=a.username||t.unk;var f=t[a.type+'_'];return f?f(n):n+' — '+a.type}
 function av(a,dot){var u=String(a.avatarUrl||'');var inner=u.indexOf('https://cdn.discordapp.com/')===0?'<img alt="" loading="lazy" decoding="async" src="'+esc(u)+'">':esc(((a.username||'?').trim().charAt(0)||'?').toUpperCase());return '<span class="act-av">'+inner+'<i class="act-t-'+esc(a.type)+'">'+(dot?'':ICON[a.type]||'')+'</i></span>'}
 function norm(e){if(!e||!e.type)return null;return {id:String(e.id||(e.ts+'-'+e.discordId+'-'+e.type)),type:String(e.type),username:String(e.username||''),discordId:String(e.discordId||''),detail:String(e.detail||''),tiktok:String(e.tiktok||''),avatarUrl:String(e.avatarUrl||''),ts:+e.ts||Date.now()}}
-function ttOf(a){var m=String(a.tiktok||a.detail||'').match(/https:\/\/www\.tiktok\.com\/@[A-Za-z0-9._]{2,24}/);return m?m[0]:''}
-function dtl(a){return String(a.detail||'').replace(/\s*·?\s*https:\/\/www\.tiktok\.com\/@[A-Za-z0-9._]{2,24}/,'').trim()}
-function ttRow(a){var u=ttOf(a);return u?'<small class="act-tt">TikTok: <a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(u.replace('https://www.',''))+'</a></small>':''}
+function ttH(a){var m=String(a.tiktok||'').match(/tiktok\.com\/(@[A-Za-z0-9._]{2,24})/)||String(a.detail||'').match(/tiktok\.com\/(@[A-Za-z0-9._]{2,24})/)||String(a.detail||'').match(/·\s*(@[A-Za-z0-9._]{2,24})\s*$/);return m?m[1]:''}
+function ttOf(a){var h=ttH(a);return h?'https://www.tiktok.com/'+h:''}
+function dtl(a){return String(a.detail||'').replace(/\s*·?\s*(https:\/\/www\.tiktok\.com\/)?@[A-Za-z0-9._]{2,24}\s*$/,'').trim()}
+function ttRow(a){var h=ttH(a);return h?'<small class="act-tt"><a href="https://www.tiktok.com/'+esc(h)+'" target="_blank" rel="noopener noreferrer">'+esc(h)+'</a></small>':''}
 function panel(){return $('adminPanelActivity')}
 function active(){var p=panel();return !!(p&&p.classList.contains('active'))}
 
@@ -30138,7 +30139,7 @@ function toast(a){
  if(!el){el=document.createElement('div');el.id='actToast';el.setAttribute('role','status');el.addEventListener('click',function(){el.classList.remove('on');if(typeof switchAdminTab==='function')switchAdminTab('activity')});ov.appendChild(el)}
  var c=a.type==='optimizing'?'#f5a524':a.type==='leave'?'#8c95b0':'#2fcf94';
  el.style.setProperty('--act-c',c);
- el.innerHTML=av(a)+'<div class="act-tx"><b>'+esc(text(a))+'</b>'+(dtl(a)?'<small>'+esc(dtl(a))+'</small>':'')+(ttOf(a)?'<small>TikTok: '+esc(ttOf(a).replace('https://www.',''))+'</small>':'')+'</div>';
+ el.innerHTML=av(a)+'<div class="act-tx"><b>'+esc(text(a))+'</b>'+(dtl(a)?'<small>'+esc(dtl(a))+'</small>':'')+(ttH(a)?'<small>'+esc(ttH(a))+'</small>':'')+'</div>';
  el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},4500);
 }
 function loadHistory(silent){
