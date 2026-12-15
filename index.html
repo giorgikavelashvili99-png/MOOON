@@ -25720,6 +25720,7 @@ function moonBulkUnban(ids,btn){
   ids.forEach(function(id){ p=p.then(function(){ var d=admDir.filter(function(u){return String(u.id)===String(id);})[0]; return moonUnbanOne(id,(d&&d.username)||'').then(function(){ ok.push(id); }).catch(function(er){ bad.push(id+' — '+er.message); }); }); });
   p.then(function(){ btn.disabled=false; btn.textContent=t0; alert('Unban: '+ok.length+' / '+ids.length+(bad.length?'\n\nშეცდომა:\n'+bad.join('\n'):'')); loadAdm(); });
 }
+function moonPushProt(){ try{ var ids={}; (window.MOON_PROT_IDS||[]).forEach(function(i){ids[String(i)]=1}); (window.__moonProtDyn||[]).forEach(function(x){ids[String(x&&x.id!=null?x.id:x)]=1}); (admDir||[]).forEach(function(u){ if(window.moonIsProt&&window.moonIsProt(u.id)) ids[String(u.id)]=1 }); var a=Object.keys(ids).filter(function(i){return /^\d{5,25}$/.test(i)}); if(a.length) admApi('/admin/protect',{ids:a}).catch(function(){}); }catch(e){} }
 function moonProtWrite(mutate){
   return mdbRead('protectedUsers').then(function(d){
     var map={}, cur=(d&&Array.isArray(d.list))?d.list:[];
@@ -25729,7 +25730,7 @@ function moonProtWrite(mutate){
     return mdbWrite('protectedUsers',{list:list}).then(function(ok){
       if(!ok) throw new Error('დაცულთა სია ვერ შეინახა');
       window.__moonProtDyn=list;
-      window.__moonProtList=(window.MOON_PROT_IDS||[]).concat(list.map(function(x){ return String(x.id); }));
+      window.__moonProtList=(window.MOON_PROT_IDS||[]).concat(list.map(function(x){ return String(x.id); })); moonPushProt();
     });
   });
 }
@@ -25753,7 +25754,7 @@ function loadAdm(){
     admDir=(r[0]&&Array.isArray(r[0].list))?mfAssign(r[0].list):[]; admMap={}; (r[1].users||[]).forEach(function(u){ admMap[u.uid]=u; });
     (r[1].users||[]).forEach(function(u){ if(!admDir.some(function(d){return String(d.id)===u.uid;})) admDir.push({id:u.uid,username:u.name||u.uid}); });
     admBl.forEach(function(b){ if(!admDir.some(function(d){return String(d.id)===String(b.id);})) admDir.push({id:b.id,username:b.username||String(b.id)}); });
-    moonSyncProt(); drawAdm();
+    moonSyncProt(); moonPushProt(); drawAdm();
   }).catch(function(e){ list.innerHTML='<div class="c-empty">'+esc(e.message)+'</div>'; });
 }
 
