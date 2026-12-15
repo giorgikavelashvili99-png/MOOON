@@ -40673,5 +40673,33 @@ html body #optView#optView#optView#optView#optView#optView#optView#optView#optVi
 }
 }
 </style>
+<style id="m4-plan-fill">
+/* PLAN tab: filled with the plan colour all the way down to the divider line under the header */
+@layer mftop{
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt .opt-corner{height:var(--m4-ch,auto)!important;min-height:64px!important;align-self:stretch!important;border-bottom-right-radius:18px!important}
+}
+</style>
+<script id="m4-plan-fill-js">
+(function(){
+  function fit(){
+    var o=document.querySelector('#optView .opt'); if(!o) return;
+    var c=o.querySelector('.opt-corner'), h=o.querySelector('.opt-head'); if(!c||!h) return;
+    if(c.style.display==='none'||!c.offsetParent) return;
+    var ob=o.getBoundingClientRect(), hb=h.getBoundingClientRect();
+    var H=Math.round(hb.bottom-ob.top-o.clientTop);   /* card top edge -> divider line (bottom of header) */
+    if(H>20){ var v=H+'px'; if(c.style.getPropertyValue('--m4-ch')!==v) c.style.setProperty('--m4-ch',v); }
+  }
+  var raf=0; function sched(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(fit); }
+  function boot(){
+    sched();
+    window.addEventListener('resize',sched);
+    window.addEventListener('moonfontsok',sched);
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(sched);
+    try{ new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','data-plan']}); }catch(e){}
+    try{ if(window.ResizeObserver){ var ro=new ResizeObserver(sched); var t=setInterval(function(){ var o=document.querySelector('#optView .opt'); if(o){ ro.observe(o); var h=o.querySelector('.opt-head'); if(h) ro.observe(h); clearInterval(t);} },400); } }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
 </body>
 </html>
