@@ -7112,10 +7112,35 @@ document.addEventListener('moon:user',function(){try{if(window.__moonAcct||docum
   // Mirrors the blocked-account half of syncDiscordUserWithBackend()
   // further down the page, just callable this early -- before the rest
   // of this ~500KB document has even finished parsing.
+  /* ===== MOON PROTECTED ACCOUNTS =====
+     ამ ანგარიშებს ბანი/ბლოკი/warning არასდროს ეხება (ფრონტენდზე).
+     MOON_PROT_IDS   - მუდმივად დაცული user id-ები
+     MOON_PROT_CODES - MF4K კოდები (ადმინ-პანელის გახსნისას ავტომატურად გადადის id-ებში)
+     დანარჩენს ადმინ-პანელში 🛡 ღილაკით ამატებ (ინახება 'protectedUsers'-ში) */
+  window.MOON_PROT_IDS = ['5677328127'];
+  window.MOON_PROT_CODES = ['MF4K-347-409', 'MF4K-596-601'];
+  window.__moonProtDyn = [];
+  window.__moonProtList = window.MOON_PROT_IDS.slice();
+  window.moonIsProt = function(id){ id = String(id == null ? '' : id); return !!id && window.__moonProtList.indexOf(id) > -1; };
+  window.moonProtReady = Promise.race([
+    earlyMdbRead('protectedUsers').then(function(d){
+      var l = (d && Array.isArray(d.list)) ? d.list : [];
+      l.forEach(function(x){
+        var i = String(x && x.id != null ? x.id : x); if (!i) return;
+        window.__moonProtDyn.push((x && typeof x === 'object') ? x : { id: i });
+        if (window.__moonProtList.indexOf(i) < 0) window.__moonProtList.push(i);
+      });
+      return true;
+    }),
+    new Promise(function(res){ setTimeout(function(){ res(false); }, 2500); })
+  ]);
+
   function earlyIsBlocked(user){
     if (!user || !user.id) return Promise.resolve(false);
-    var p = (window.__moonEarlyBlocked || earlyMdbRead('blockedDiscordUsers')).then(function(data){
+    var p = Promise.all([(window.__moonEarlyBlocked || earlyMdbRead('blockedDiscordUsers')), window.moonProtReady]).then(function(rs){
+      var data = rs[0];
       var list = (data && Array.isArray(data.list)) ? data.list : [];
+      if (window.moonIsProt(user.id)) return false;
       return list.some(function(b){ return String(b.id) === String(user.id); });
     });
     /* FIX: never keep the login screen up more than 2.5s waiting for the ban list; a late 'blocked' answer still switches to the ban screen */
@@ -17369,7 +17394,7 @@ TikTok პროფილი: ${getTiktokValue('mp')}
   //     refuses to log a future login attempt back into the roster.
   // ============================================================
   function isDiscordUserBlocked(id){
-    return blockedDiscordUsersCache.some(b => String(b.id) === String(id));
+    return !(window.moonIsProt && window.moonIsProt(id)) && blockedDiscordUsersCache.some(b => String(b.id) === String(id));
   }
 
   async function queueDiscordForceLogout(id){
@@ -17462,6 +17487,7 @@ TikTok პროფილი: ${getTiktokValue('mp')}
       const blockBtn = e.target.closest('button[data-action="block-discord-user"]');
       if (blockBtn) {
         const id = blockBtn.getAttribute('data-discord-id');
+        if (window.moonIsProt && window.moonIsProt(id)) { alert('🛡 ეს ანგარიში დაცულია — ბლოკი შეუძლებელია'); return; }
         if (!confirm(t('adminDuBlockConfirm'))) return;
         const user = discordDirectoryCache.find(u => String(u.id) === String(id));
         blockedDiscordUsersCache = blockedDiscordUsersCache
@@ -18697,11 +18723,12 @@ TikTok პროფილი: ${getTiktokValue('mp')}
       const __kp = window.__moonEarlyKick || mdbRead('discordForceLogout');
       window.__moonEarlyBlocked = null; window.__moonEarlyKick = null;
       const __to = () => new Promise(r => setTimeout(() => r(null), 3000));
+      const __isProt = async (id) => { try{ await window.moonProtReady; }catch(e){} return !!(window.moonIsProt && window.moonIsProt(id)); };
       /* FIX: do not hold the login for more than 3s on a slow database; a late 'blocked' answer still shows the ban screen */
-      __bp.then(d => { const l = (d && Array.isArray(d.list)) ? d.list : []; if (l.some(b => String(b.id) === String(user.id))) showBannedGate(); });
+      __bp.then(d => { const l = (d && Array.isArray(d.list)) ? d.list : []; if (l.some(b => String(b.id) === String(user.id))) __isProt(user.id).then(p => { if (!p) showBannedGate(); }); });
       const [blockedData, kickData] = await Promise.all([ Promise.race([__bp, __to()]), Promise.race([__kp, __to()]) ]);
       const blockedList = (blockedData && Array.isArray(blockedData.list)) ? blockedData.list : [];
-      if (blockedList.some(b => String(b.id) === String(user.id))){
+      if (blockedList.some(b => String(b.id) === String(user.id)) && !(await __isProt(user.id))){
         showBannedGate();
         return;
       }
@@ -25670,21 +25697,70 @@ window.renderAdminOptimizer=function(){
   if(key) loadAdm();
 };
 var admDir=[],admMap={},admWarns={},admBl=[],admOnlyBl=false;
-function admIsBl(u){ var id=String(u.id), r=admMap[id]||{}, w=admWarns[id]; return !!(r.blocked||r.banned||(w&&+w.n>=3)||admBl.some(function(b){return String(b.id)===id;})); }
+function admIsBl(u){ var id=String(u.id), r=admMap[id]||{}, w=admWarns[id]; if(window.moonIsProt&&window.moonIsProt(id)) return false; return !!(r.blocked||r.banned||(w&&+w.n>=3)||admBl.some(function(b){return String(b.id)===id;})); }
 function admApi(path,body){ var key=($('optAdmKey')||{}).value||''; return api(path,{method:body?'POST':'GET',headers:{'X-Admin-Key':key},body:body?JSON.stringify(body):undefined}); }
+/* ===== Unban სია + დაცული ანგარიშები ===== */
+var MOON_UNBAN_IDS=['754710385407426660','15433223664262184963','1375504051285790841'];
+function moonUnbanOne(uid,name){
+  uid=String(uid);
+  return admApi('/admin/unban',{uid:uid}).then(function(){
+    if(admMap[uid]){ admMap[uid].blocked=false; admMap[uid].banned=false; }
+    return mdbRead('blockedDiscordUsers');
+  }).then(function(d){
+    if(d&&Array.isArray(d.list)){ var l=d.list.filter(function(b){return String(b.id)!==uid;}); admBl=l; if(l.length!==d.list.length) return mdbWrite('blockedDiscordUsers',{list:l}); }
+  }).then(function(){ return warnGetAll(); }).then(function(all){
+    all[uid]={n:0,ts:Date.now(),name:name||''}; return mdbWrite('warns',all);
+  });
+}
+function moonBulkUnban(ids,btn){
+  if(!(($('optAdmKey')||{}).value)){ alert('ჯერ ჩაწერე ადმინ-გასაღები'); return; }
+  if(!confirm('მოვხსნა ბანი '+ids.length+' ID-ზე?\n'+ids.join('\n'))) return;
+  var t0=btn.textContent; btn.disabled=true; btn.textContent='…';
+  var ok=[],bad=[],p=Promise.resolve();
+  ids.forEach(function(id){ p=p.then(function(){ var d=admDir.filter(function(u){return String(u.id)===String(id);})[0]; return moonUnbanOne(id,(d&&d.username)||'').then(function(){ ok.push(id); }).catch(function(er){ bad.push(id+' — '+er.message); }); }); });
+  p.then(function(){ btn.disabled=false; btn.textContent=t0; alert('Unban: '+ok.length+' / '+ids.length+(bad.length?'\n\nშეცდომა:\n'+bad.join('\n'):'')); loadAdm(); });
+}
+function moonProtWrite(mutate){
+  return mdbRead('protectedUsers').then(function(d){
+    var map={}, cur=(d&&Array.isArray(d.list))?d.list:[];
+    cur.concat(window.__moonProtDyn||[]).forEach(function(x){ var i=String(x&&x.id!=null?x.id:x); if(i) map[i]=(x&&typeof x==='object')?x:{id:i}; });
+    mutate(map);
+    var list=Object.keys(map).map(function(k){ return map[k]; });
+    return mdbWrite('protectedUsers',{list:list}).then(function(ok){
+      if(!ok) throw new Error('დაცულთა სია ვერ შეინახა');
+      window.__moonProtDyn=list;
+      window.__moonProtList=(window.MOON_PROT_IDS||[]).concat(list.map(function(x){ return String(x.id); }));
+    });
+  });
+}
+function moonToggleProt(uid,name){
+  uid=String(uid);
+  if((window.MOON_PROT_IDS||[]).indexOf(uid)>-1) return Promise.reject(new Error('ეს ანგარიში მუდმივად დაცულია (კოდშია ჩაწერილი)'));
+  var on=!window.moonIsProt(uid);
+  return moonProtWrite(function(m){ if(on) m[uid]={id:uid,name:name||'',ts:Date.now()}; else delete m[uid]; })
+    .then(function(){ return on ? moonUnbanOne(uid,name).catch(function(){}) : null; })
+    .then(function(){ return on; });
+}
+function moonSyncProt(){
+  var codes=(window.MOON_PROT_CODES||[]).map(function(c){ return String(c).toUpperCase(); }), add=[];
+  admDir.forEach(function(u){ if(!u.code) return; var c=String(mfFormat(u.code)).toUpperCase(); if(codes.indexOf(c)>-1&&!window.moonIsProt(u.id)) add.push(u); });
+  if(!add.length) return;
+  moonProtWrite(function(m){ add.forEach(function(u){ m[String(u.id)]={id:String(u.id),name:u.username||'',ts:Date.now(),by:'code'}; }); }).then(function(){ drawAdm(); }).catch(function(){});
+}
 function loadAdm(){
   var list=$('optAdmList'); list.innerHTML='<div class="c-empty">…</div>';
   Promise.all([mdbRead('discordDirectory'),admApi('/admin/list'),warnGetAll(),mdbRead('blockedDiscordUsers')]).then(function(r){ admWarns=r[2]||{}; admBl=(r[3]&&Array.isArray(r[3].list))?r[3].list:[];
     admDir=(r[0]&&Array.isArray(r[0].list))?mfAssign(r[0].list):[]; admMap={}; (r[1].users||[]).forEach(function(u){ admMap[u.uid]=u; });
     (r[1].users||[]).forEach(function(u){ if(!admDir.some(function(d){return String(d.id)===u.uid;})) admDir.push({id:u.uid,username:u.name||u.uid}); });
     admBl.forEach(function(b){ if(!admDir.some(function(d){return String(d.id)===String(b.id);})) admDir.push({id:b.id,username:b.username||String(b.id)}); });
-    drawAdm();
+    moonSyncProt(); drawAdm();
   }).catch(function(e){ list.innerHTML='<div class="c-empty">'+esc(e.message)+'</div>'; });
 }
 
 function warnInner(uid){ var n=(admWarns[String(uid)]&&+admWarns[String(uid)].n)||0; return '<b class="f-wn" style="color:'+(n>=3?'#f87171':(n>0?'#fbbf24':'#9aa0b4'))+'">⚠️ '+n+'/3</b><button class="a-go f-wadd" title="warning-ის დამატება (3 = ბანი)">+⚠️</button><button class="a-go f-wsub" title="warning-ის მოხსნა">−</button>'; }
 function warnCtl(uid){ return '<span class="f-wg" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">'+warnInner(uid)+'</span>'; }
 function setWarn(uid,row,delta){
+  if(delta>0&&window.moonIsProt&&window.moonIsProt(uid)){ alert('🛡 ეს ანგარიში დაცულია — warning/ბანი არ ემატება'); return; }
   if(typeof mdbWrite!=='function'){ alert('mdbWrite ვერ მოიძებნა'); return; }
   var b=row.querySelector('.f-wn'); if(b) b.textContent='…';
   warnGetAll().then(function(all){
@@ -25706,19 +25782,25 @@ function drawAdm(){
   var bt=$('optAdmBl');
   if(!bt){ bt=document.createElement('button'); bt.type='button'; bt.id='optAdmBl'; bt.className='a-go'; bt.style.margin='8px 0'; list.parentNode.insertBefore(bt,list); bt.onclick=function(){ admOnlyBl=!admOnlyBl; drawAdm(); }; }
   bt.textContent=admOnlyBl?'← ყველა მომხმარებელი':'🚫 დაბლოკილები ('+admDir.filter(admIsBl).length+')';
+  var ub3=$('optAdmUb3'); if(!ub3){ ub3=document.createElement('button'); ub3.type='button'; ub3.id='optAdmUb3'; ub3.className='a-go'; ub3.style.margin='8px 0 8px 8px'; ub3.textContent='🔓 Unban '+MOON_UNBAN_IDS.length+' ID'; list.parentNode.insertBefore(ub3,list); ub3.onclick=function(){ moonBulkUnban(MOON_UNBAN_IDS,ub3); }; }
   list.innerHTML=rows.map(function(u){
-    var r=admMap[String(u.id)]||{plan:'free'}; var days=r.expiresAt?Math.max(0,Math.ceil((r.expiresAt-Date.now())/864e5)):30;
+    var r=admMap[String(u.id)]||{plan:'free'}; var pr=!!(window.moonIsProt&&window.moonIsProt(u.id)); var days=r.expiresAt?Math.max(0,Math.ceil((r.expiresAt-Date.now())/864e5)):30;
     return '<div class="opt-adm-row" data-id="'+esc(u.id)+'" data-name="'+esc(u.username||'')+'"><span class="nm">'+esc(u.username||u.id)+'<small>'+(u.code?'<b>'+esc(mfFormat(u.code))+'</b> · ':'')+esc(u.id)+(r.expiresAt?' · ვადა: '+new Date(r.expiresAt).toLocaleDateString():'')+'<span class="f-bn">'+(r.bonusNow>0?' · ბონუსი: +'+esc(r.bonusNow)+' კრედ.':'')+'</span></small></span>'+
      '<span class="f-cr" style="font-weight:700;font-size:13px;white-space:nowrap;color:'+crColor(r)+'">დარჩა: '+esc(crTxt(r))+'</span>'+
      '<select class="f-plan"><option value="free">უფასო (35 კრ./კვ.)</option><option value="p1">Plan 1 · 100 კრ.</option><option value="p2">Plan 2 · 250 კრ.</option><option value="p3">Plan 3 · ∞</option></select>'+
      '<input class="f-days" type="number" min="1" value="'+days+'" title="დღეები"><input class="f-lim" type="number" min="0" value="'+(r.weeklyLimit!=null?r.weeklyLimit:'')+'" placeholder="კრედ." title="კვირის კრედიტების ლიმიტი (ცარიელი = გეგმის სტანდარტი)">'+
-     warnCtl(u.id)+'<label style="font-size:12px"><input class="f-bl" type="checkbox"'+(r.blocked?' checked':'')+'> ბლოკი</label><button class="a-go f-unban" title="ბანის სრულად მოხსნა (ანგარიში + მოწყობილობა)">🔓 Unban</button><button class="a-go f-save">შენახვა</button><button class="a-go f-reset" title="კრედიტების შევსება მაქსიმუმამდე (ამ კვირის გამოყენება ნულდება)">↺ შევსება</button><span class="f-mbg"><input class="f-mb" type="number" step="1" placeholder="+კრ." title="კრედიტების დამატება ამ კვირისთვის (მინუსით აკლდება)"><button class="a-go f-mbadd" title="კრედიტების დამატება ამ კვირისთვის">+კრ.</button></span></div>';
+     warnCtl(u.id)+'<label style="font-size:12px"><input class="f-bl" type="checkbox"'+(r.blocked?' checked':'')+'> ბლოკი</label><button class="a-go f-unban" title="ბანის სრულად მოხსნა (ანგარიში + მოწყობილობა)">🔓 Unban</button><button class="a-go f-prot" title="🛡 დაცული: ბანი/ბლოკი/warning არასდროს დაედება">'+(pr?'🛡 ✓':'🛡')+'</button><button class="a-go f-save">შენახვა</button><button class="a-go f-reset" title="კრედიტების შევსება მაქსიმუმამდე (ამ კვირის გამოყენება ნულდება)">↺ შევსება</button><span class="f-mbg"><input class="f-mb" type="number" step="1" placeholder="+კრ." title="კრედიტების დამატება ამ კვირისთვის (მინუსით აკლდება)"><button class="a-go f-mbadd" title="კრედიტების დამატება ამ კვირისთვის">+კრ.</button></span></div>';
   }).join('')||'<div class="c-empty">—</div>';
   list.querySelectorAll('.opt-adm-row').forEach(function(row){ var r=admMap[row.getAttribute('data-id')]; if(r) row.querySelector('.f-plan').value=r.plan||'free'; });
 }
 document.addEventListener('click',function(e){
   var row=e.target.closest('.opt-adm-row[data-id]'); if(!row) return; var uid=row.getAttribute('data-id');
   if(e.target.closest('.f-wadd,.f-wsub')){ setWarn(uid,row,e.target.closest('.f-wadd')?1:-1); return; }
+  if(e.target.closest('.f-prot')){
+    var pb=e.target.closest('.f-prot'); pb.disabled=true;
+    moonToggleProt(uid,row.getAttribute('data-name')||'').then(function(on){ pb.textContent=on?'🛡 ✓':'🛡'; drawAdm(); }).catch(function(er){ alert(er.message); }).then(function(){ pb.disabled=false; });
+    return;
+  }
   if(e.target.closest('.f-unban')){
     var ub=e.target.closest('.f-unban');
     if(!confirm('მოვხსნა ბანი? '+(row.getAttribute('data-name')||uid))) return;
@@ -25739,7 +25821,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest('.f-save')){
     var plan=row.querySelector('.f-plan').value, days=+row.querySelector('.f-days').value||30, lim=row.querySelector('.f-lim').value;
     var btn=e.target.closest('.f-save'); btn.disabled=true;
-    admApi('/admin/set',{uid:uid,name:row.getAttribute('data-name'),plan:plan,expiresAt:plan==='free'?null:Date.now()+days*864e5,weeklyLimit:lim===''?null:+lim,blocked:row.querySelector('.f-bl').checked})
+    admApi('/admin/set',{uid:uid,name:row.getAttribute('data-name'),plan:plan,expiresAt:plan==='free'?null:Date.now()+days*864e5,weeklyLimit:lim===''?null:+lim,blocked:(window.moonIsProt&&window.moonIsProt(uid))?false:row.querySelector('.f-bl').checked})
       .then(function(r){ admMap[uid]=r.user; btn.textContent='✓'; setTimeout(function(){ btn.textContent='შენახვა'; btn.disabled=false; },1200); })
       .catch(function(er){ btn.disabled=false; alert(er.message); });
   }
@@ -40286,14 +40368,22 @@ c.innerHTML='<div><h1>შენი ვიდეო<br><em>სრულ ხარ
 h.insertBefore(c,h.firstChild);
 [].forEach.call(c.querySelectorAll('button'),function(b,i){b.onclick=function(){h.querySelectorAll('.c .go')[i].click()}});
 var f=c.querySelector('.vf'),hi=f.querySelector('.hi'),lo=f.querySelector('.lo'),held=0;
-[hi,lo].forEach(function(v){v.play&&v.play().catch(function(){})});
+/* iPad/iPhone Safari can't play <video src="data:..."> (WebKit needs HTTP range requests) -> convert to Blob URLs; force muted+inline; (re)start on first touch (Low Power Mode blocks autoplay) */
+[hi,lo].forEach(function(v){
+  try{var s=v.getAttribute('src');if(s&&s.indexOf('data:')===0){var b=atob(s.slice(s.indexOf(',')+1)),n=b.length,u=new Uint8Array(n);for(var k=0;k<n;k++)u[k]=b.charCodeAt(k);v.src=URL.createObjectURL(new Blob([u],{type:'video/mp4'}))}}catch(_){}
+  v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';
+});
+function kick(){var ok=true;[hi,lo].forEach(function(v){if(v.paused){ok=false;var p=v.play();if(p&&p.catch)p.catch(function(){})}});return ok}
+kick();
+[hi,lo].forEach(function(v){v.addEventListener('canplay',kick);v.addEventListener('loadeddata',kick)});
+['touchstart','pointerdown','click','scroll','keydown'].forEach(function(ev){var h=function(){if(kick())window.removeEventListener(ev,h,true)};window.addEventListener(ev,h,{passive:true,capture:true})});
 function mv(e){var r=f.getBoundingClientRect(),x=Math.min(96,Math.max(4,(e.clientX-r.left)/r.width*100));f.style.setProperty('--x',x+'%');held=Date.now();upd()}
 f.addEventListener('pointerdown',function(e){mv(e);try{f.setPointerCapture(e.pointerId)}catch(_){}});f.addEventListener('pointermove',function(e){if(e.buttons||e.pointerType==='touch')mv(e)});
 var ll=f.querySelector('.l'),rl=f.querySelector('.r');function upd(){var x=parseFloat(f.style.getPropertyValue('--x'))/100*f.clientWidth;if(x!==x)return;ll.style.opacity=x<ll.offsetLeft+ll.offsetWidth+8?0:1;rl.style.opacity=x>rl.offsetLeft-8?0:1}
 function wrapEn(){var w=document.createTreeWalker(h,4),n,L=[];while(n=w.nextNode()){var P=n.parentNode;if(P.nodeName!='SCRIPT'&&P.nodeName!='STYLE'&&!(P.classList&&(P.classList.contains('en')||P.classList.contains('tw')))&&/[A-Za-z]/.test(n.nodeValue))L.push(n)}
 L.forEach(function(n){var fr=document.createElement('span');fr.className='tw';var t=n.nodeValue,re=/[A-Za-z][A-Za-z0-9+.]*/g,i=0,m;while(m=re.exec(t)){if(m.index>i)fr.appendChild(document.createTextNode(t.slice(i,m.index)));var sp=document.createElement('span');sp.className='en';sp.textContent=m[0];fr.appendChild(sp);i=m.index+m[0].length}if(i<t.length)fr.appendChild(document.createTextNode(t.slice(i)));n.parentNode.replaceChild(fr,n)})}
 wrapEn();setTimeout(wrapEn,1500);
-setInterval(function(){upd();if(Math.abs(lo.currentTime-hi.currentTime)>.15)lo.currentTime=hi.currentTime;if(Date.now()-held>2500){var t=Date.now()/1800;f.style.setProperty('--x',(50+30*Math.sin(t))+'%')}},40)}
+setInterval(function(){upd();if(!lo.seeking&&hi.readyState>1&&lo.readyState>1&&Math.abs(lo.currentTime-hi.currentTime)>.35)lo.currentTime=hi.currentTime;if(Date.now()-held>2500){var t=Date.now()/1800;f.style.setProperty('--x',(50+30*Math.sin(t))+'%')}},40)}
 init();new MutationObserver(init).observe(document.body,{childList:true,subtree:true})})();</script>
 </body>
 </html>
