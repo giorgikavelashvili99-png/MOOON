@@ -25822,9 +25822,10 @@ document.addEventListener('click',function(e){
   if(e.target.closest('.f-save')){
     var plan=row.querySelector('.f-plan').value, days=+row.querySelector('.f-days').value||30, lim=row.querySelector('.f-lim').value;
     var btn=e.target.closest('.f-save'); btn.disabled=true;
-    admApi('/admin/set',{uid:uid,name:row.getAttribute('data-name'),plan:plan,expiresAt:plan==='free'?null:Date.now()+days*864e5,weeklyLimit:lim===''?null:+lim,blocked:(window.moonIsProt&&window.moonIsProt(uid))?false:row.querySelector('.f-bl').checked})
+    var _pl={uid:uid,name:row.getAttribute('data-name'),plan:plan,expiresAt:plan==='free'?null:Date.now()+days*864e5,weeklyLimit:lim===''?null:+lim,blocked:(window.moonIsProt&&window.moonIsProt(uid))?false:row.querySelector('.f-bl').checked};
+    admApi('/admin/set',_pl)
       .then(function(r){ admMap[uid]=r.user; btn.textContent='✓'; setTimeout(function(){ btn.textContent='შენახვა'; btn.disabled=false; },1200); })
-      .catch(function(er){ btn.disabled=false; alert(er.message); });
+      .catch(function(er){ btn.disabled=false; alert(er.message+'\n\nსაგზავნი მონაცემები (DEBUG):\n'+JSON.stringify(_pl,null,1)); });
   }
   if(e.target.closest('.f-mbadd')){
     var mbi=row.querySelector('.f-mb'), add=Number(mbi.value), mbtn=e.target.closest('.f-mbadd');
@@ -40006,7 +40007,20 @@ function phoneMenu(){
 }
 var mb=document.getElementById('hzMenuBtn'); if(mb) mb.addEventListener('click',phoneMenu);
 home.addEventListener('click',function(e){var c=e.target.closest('.t,.go'); if(c) go(c.dataset.go)});
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-hz-go],[data-mn]')) set(false)},true);
+/* FIX: a click on a menu item used to call set(false) at once, which un-hides the HOME block while the order page (or anything else) was still on screen - that was the one-frame flash of Home when opening "Method". For any other page the reset now waits until that page has really replaced the content (body.mn-view-on). */
+var _rstPend=false;
+function navReset(e){
+  var g=e.target.closest&&e.target.closest('[data-hz-go],[data-mn]'); if(!g) return;
+  var n=g.getAttribute('data-hz-go')||g.getAttribute('data-mn');
+  if(n==='contact'||n==='help') return;
+  if(!n||n==='home'||n==='order'||document.body.classList.contains('mn-view-on')){ set(false); return; }
+  if(_rstPend) return; _rstPend=true;
+  var mo=new MutationObserver(function(){ if(document.body.classList.contains('mn-view-on')) fin(); });
+  function fin(){ if(!_rstPend) return; _rstPend=false; mo.disconnect(); set(false); }
+  mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+  setTimeout(fin,1500);
+}
+document.addEventListener('click',function(e){navReset(e)},true);
 pc.scrollIntoView=function(o){set(true);Element.prototype.scrollIntoView.call(pc,o)};
 new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 paint(); set(false); phoneMenu();
@@ -40021,7 +40035,7 @@ function fixActive(){
   }finally{fixing=false}
 }
 var _set=set; set=function(on){_set(on); if(on){fixActive(); setTimeout(fixActive,0); setTimeout(fixActive,120); setTimeout(fixActive,400)}};
-window.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-hz-go],[data-mn]')) set(false)},true);
+window.addEventListener('click',function(e){navReset(e)},true);
 [document.getElementById('hzLinks'),document.getElementById('hzMenu')].forEach(function(n){if(n) new MutationObserver(fixActive).observe(n,{subtree:true,attributes:true,attributeFilter:['class']})});
 new MutationObserver(function(){setTimeout(fixActive,0)}).observe(document.body,{attributes:true,attributeFilter:['class']});
 })();
