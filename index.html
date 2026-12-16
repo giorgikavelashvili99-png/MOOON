@@ -9,6 +9,7 @@
 @keyframes mxPulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.55)}60%{box-shadow:0 0 0 7px rgba(251,191,36,0)}}
 @keyframes mxShine{0%{transform:translateX(-120%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
 @keyframes mxSpin{to{transform:rotate(360deg)}}
+@keyframes mxShineBg{0%{background-position:-70% 0,0 0}55%,100%{background-position:170% 0,0 0}}
 
 @layer mxfinal{
 
@@ -245,7 +246,8 @@ html body #optView #optQuota .cr-up{
 }
 html body #optView #optQuota .cr-up:hover{transform:translateY(-2px)!important;box-shadow:inset 0 1px 0 #fff,0 20px 36px -14px rgba(246,241,227,.65)!important}
 html body #optView #optQuota .cr-up:active{transform:scale(.985)!important}
-html body #optView #optQuota .cr-up::after{all:unset!important;content:""!important;position:absolute!important;top:0!important;bottom:0!important;left:0!important;width:38%!important;pointer-events:none!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)!important;animation:mxShine 4.2s ease-in-out infinite!important}
+html body #optView #optQuota .cr-up::after{all:unset!important;content:none!important}
+html body #optView #optQuota .cr-up{background:linear-gradient(100deg,transparent 34%,rgba(255,255,255,.75) 50%,transparent 66%) no-repeat,linear-gradient(180deg,#fcf8ec,#eee6cf)!important;background-size:45% 100%,100% 100%!important;animation:mxShineBg 4.2s ease-in-out infinite!important}
 
 /* ---------- engines ---------- */
 html body #optView #optEng{all:unset!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(68px,1fr)!important;gap:10px!important;min-width:0!important;flex:1 1 auto!important}
@@ -326,7 +328,8 @@ html body #optView #optGo{
   background:linear-gradient(180deg,#fcf8ec,#eee6cf)!important;border:1px solid rgba(255,255,255,.6)!important;
   box-shadow:inset 0 1px 0 #fff,0 22px 44px -18px rgba(246,241,227,.55)!important;transition:transform .2s,box-shadow .25s,filter .2s!important;
 }
-html body #optView #optGo::after{all:unset!important;content:""!important;position:absolute!important;top:0!important;bottom:0!important;left:0!important;width:34%!important;pointer-events:none!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent)!important;animation:mxShine 3.6s ease-in-out infinite!important}
+html body #optView #optGo::after{all:unset!important;content:none!important}
+html body #optView #optGo:not(:disabled){background:linear-gradient(100deg,transparent 34%,rgba(255,255,255,.75) 50%,transparent 66%) no-repeat,linear-gradient(180deg,#fcf8ec,#eee6cf)!important;background-size:45% 100%,100% 100%!important;animation:mxShineBg 3.6s ease-in-out infinite!important}
 html body #optView #optGo::before{all:unset!important;content:none!important}
 html body #optView #optGo:not(:disabled):hover{transform:translateY(-2px)!important;box-shadow:inset 0 1px 0 #fff,0 28px 50px -18px rgba(246,241,227,.75)!important}
 html body #optView #optGo:not(:disabled):active{transform:scale(.985)!important}
@@ -481,6 +484,73 @@ html body #optView #optQuota:not([style*="none"]){border-color:rgba(var(--mx-ar)
 html body #optView #optQuota .cr-cost.bad{border-color:rgba(251,113,133,.6)!important}
 html body #optView #optProg:not([style*="none"]),html body #optView #optProg .opt-msg{border-color:rgba(var(--mx-ar),.26)!important}
 html body #optView .opt .opt-pill{border-color:rgba(var(--mx-ar),.26)!important}
+/* ---------- every block fills the card width (an old rule centred some of them at their content width) ---------- */
+html body #optView #optMain:not([style*="none"]){justify-items:stretch!important}
+html body #optView #optMain>.op-col>*,html body #optView #optMain>*:not(.op-col){justify-self:stretch!important;width:auto!important;max-width:none!important;min-width:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+/* =====================================================================
+   CRISP PASS — no gradients on surfaces (no banding / "pixels"), no blurred
+   shadows or glows, no text shadows / fake-bold strokes, flat solid colours.
+   ===================================================================== */
+html{-webkit-font-smoothing:antialiased!important;-moz-osx-font-smoothing:grayscale!important;text-rendering:optimizeLegibility!important;font-kerning:normal!important;font-synthesis:none!important}
+html body *,html body *::before,html body *::after{text-shadow:none!important;-webkit-text-stroke-width:0!important}
+html body #hzBar#hzBar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;background-color:rgba(9,10,13,.97)!important}
+html body #hzMenu{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important}
+html body #optView#optView#optView *{will-change:auto!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #optView#optView#optView :is(canvas,video,img,svg){image-rendering:auto!important}
+
+/* shell */
+html body #optView#optView#optView .opt{background:#111217!important;background-image:none!important;box-shadow:0 0 0 1px #000!important}
+html body #optView#optView#optView .opt::before{opacity:.9!important}
+html body #optView#optView#optView .opt .opt-corner:not([style*="none"]){background:rgba(var(--mx-ar),.16)!important;background-image:none!important;box-shadow:none!important}
+html body #optView#optView#optView .opt .opt-corner::before{box-shadow:0 0 0 4px rgba(var(--mx-ar),.2)!important}
+html body #optView#optView#optView .opt .opt-pill{box-shadow:none!important;background:rgba(255,255,255,.04)!important}
+html body #optView#optView#optView .opt .opt-pill i{box-shadow:0 0 0 3px rgba(52,211,153,.2)!important}
+html body #optView#optView#optView .opt .opt-pill[data-s="busy"] i{box-shadow:0 0 0 3px rgba(251,191,36,.25)!important;animation:none!important}
+html body #optView#optView#optView .opt .opt-pill[data-s="err"] i{box-shadow:0 0 0 3px rgba(251,113,133,.25)!important}
+
+/* drop zone */
+html body #optView#optView#optView .opt-drop{background:#15161c!important;background-image:none!important}
+html body #optView#optView#optView .opt-drop::before{display:none!important}
+html body #optView#optView#optView .opt-drop:hover,html body #optView#optView#optView .opt-drop:focus-within{background:#181a22!important}
+html body #optView#optView#optView .opt-drop.drag{background:#1a1d2a!important}
+html body #optView#optView#optView .opt-drop.has{background:#141f1c!important;background-image:none!important}
+html body #optView#optView#optView .opt-drop .opt-ic{background:#262832!important;background-image:none!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.16)!important}
+html body #optView#optView#optView .opt-drop:hover .opt-ic,html body #optView#optView#optView .opt-drop.drag .opt-ic{background:#2d3042!important;background-image:none!important;box-shadow:none!important;border-color:rgba(var(--mx-ar),.7)!important}
+html body #optView#optView#optView .opt-drop.has .opt-ic{background:#1f3b31!important;background-image:none!important;box-shadow:none!important;border-color:rgba(52,211,153,.6)!important}
+html body #optView#optView#optView .opt-stats .opt-stat{background:#15161c!important}
+
+/* credits */
+html body #optView#optView#optView #optQuota:not([style*="none"]){background:#15161c!important;background-image:none!important;box-shadow:none!important}
+html body #optView#optView#optView #optQuota .cr-big b{background:none!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
+html body #optView#optView#optView #optQuota .cr-cost,html body #optView#optView#optView #optQuota .cr-rows>div,html body #optView#optView#optView #optQuota .cr-tbl>summary{background:#1b1c23!important;background-image:none!important;box-shadow:none!important}
+html body #optView#optView#optView #optQuota .cr-cost.bad{background:#2a1a20!important}
+html body #optView#optView#optView #optQuota .cr-bar{background:#272932!important;box-shadow:none!important}
+html body #optView#optView#optView #optQuota .cr-bar i{background:rgb(var(--mx-ar))!important;background-image:none!important;box-shadow:none!important}
+html body #optView#optView#optView #optQuota .cr-rows>div i.on{box-shadow:none!important}
+html body #optView#optView#optView #optQuota .cr-grid span.cur{box-shadow:none!important}
+html body #optView#optView#optView #optQuota .cr-up,html body #optView#optView#optView #optGo:not(:disabled),html body #optView#optView#optView #optProg .opt-dl,html body #optView#optView#optView #optLogin .opt-discord{background:#f6f1e3!important;background-image:none!important;box-shadow:none!important;animation:none!important;border-color:#f6f1e3!important}
+html body #optView#optView#optView #optQuota .cr-up:hover,html body #optView#optView#optView #optGo:not(:disabled):hover,html body #optView#optView#optView #optProg .opt-dl:hover,html body #optView#optView#optView #optLogin .opt-discord:hover{background:#fffaf0!important;box-shadow:none!important}
+
+/* engines */
+html body #optView#optView#optView #optEng>button{background:#15161c!important;background-image:none!important;box-shadow:none!important}
+html body #optView#optView#optView #optEng>button:hover{background:#1a1b23!important}
+html body #optView#optView#optView #optEng>button.on{background:#191b27!important;background-image:none!important;box-shadow:none!important}
+html body #optView#optView#optView #optEng>button.on::before{box-shadow:0 0 0 4px rgba(var(--mx-ar),.2)!important}
+
+/* tiktok / go / progress */
+html body #optView#optView#optView #optTt .opt-tt-f{background:#15161c!important}
+html body #optView#optView#optView #optTt.ok .opt-tt-f{background:#13201b!important}
+html body #optView#optView#optView #optTt.bad .opt-tt-f{background:#241519!important}
+html body #optView#optView#optView #optTt .opt-tt-ck{box-shadow:none!important}
+html body #optView#optView#optView #optTt .opt-tt-sub{background:#15161c!important}
+html body #optView#optView#optView #optGo:disabled{background:#15161c!important;background-image:none!important}
+html body #optView#optView#optView #optProg:not([style*="none"]){background:#15161c!important;background-image:none!important}
+html body #optView#optView#optView #optProg .opt-track{background:#272932!important;box-shadow:none!important}
+html body #optView#optView#optView #optProg .opt-track i{background:rgb(var(--mx-ar))!important;background-image:none!important;box-shadow:none!important}
+html body #optView#optView#optView .opt:has(#optPill[data-s="done"]) #optProg .opt-track i{background:#34d399!important;box-shadow:none!important}
+html body #optView#optView#optView #optProg .opt-msg{background:#1b1c23!important}
+html body #optView#optView#optView #optLogin:not([style*="none"]){background:#15161c!important;background-image:none!important}
+html body #optView#optView#optView .opt-hero h2,html body #optView#optView#optView #optTitle{background:none!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff!important;color:#fff!important;filter:none!important}
 @media (prefers-reduced-motion:reduce){
   html body #optView *{animation:none!important;transition:none!important}
 }
@@ -27386,7 +27456,7 @@ html body #checkerView .pc-ttdl-row{max-width:none;margin:0 auto}
     var n=curNav||activeName(); if(n==='contact') n=lastActive||'home';
     links.forEach(function(b){ b.classList.toggle('is-active', b.getAttribute('data-hz-go')===n); });
     menu.querySelectorAll('.hzm-group [data-hz-go],.hzm-group [data-mn-go]').forEach(function(b){ b.classList.toggle('is-active', (b.getAttribute('data-hz-go')||b.getAttribute('data-mn-go'))===n); });
-    var first=lastActive===null; lastActive=n; moveInd(first);
+    var first=lastActive===null, same=(lastActive===n); lastActive=n; var __now=performance.now(); if(same&&!first&&__now-(syncActive.__t||0)<600) return; syncActive.__t=__now; moveInd(first);
   }
   var oldNav=document.querySelector('#mnBar .mn-links');
   if(oldNav) new MutationObserver(syncActive).observe(oldNav,{subtree:true,attributes:true,attributeFilter:['class']});
@@ -29985,7 +30055,7 @@ apply();document.addEventListener('click',function(e){if(e.target.closest&&e.tar
 <script id="moon-clean-cut">
 (function(){
 /* every page change is a clean cut: one-shot entrance animations inside a freshly shown page jump straight to their end state (loops and spinners keep running) */
-function settle(v){try{v.getAnimations({subtree:true}).forEach(function(a){var t=a.effect&&a.effect.getComputedTiming();if(t&&t.iterations!==Infinity&&a.playState==='running'){try{a.finish()}catch(e){}}})}catch(e){}}
+function settle(v){if(!v.classList.contains('show'))return;try{v.getAnimations({subtree:true}).forEach(function(a){var t=a.effect&&a.effect.getComputedTiming();if(t&&t.iterations!==Infinity&&a.playState==='running'){try{a.finish()}catch(e){}}})}catch(e){}}
 function run(v){requestAnimationFrame(function(){settle(v);setTimeout(function(){settle(v)},60);setTimeout(function(){settle(v)},220)})}
 var seen=new WeakMap();
 new MutationObserver(function(ms){ms.forEach(function(m){var v=m.target;if(v.classList&&v.classList.contains('mn-view')&&v.classList.contains('show')&&!seen.get(v)){seen.set(v,1);run(v)}else if(v.classList&&v.classList.contains('mn-view')&&!v.classList.contains('show')){seen.delete(v)}})}).observe(document.documentElement,{attributes:true,attributeFilter:['class'],subtree:true});
@@ -34676,7 +34746,7 @@ html body #communityView.show{contain:layout style;isolation:isolate}
 /* community page: open at the newest message */
 document.addEventListener('click',function(e){
   if(!(e.target.closest&&e.target.closest('[data-hz-go="community"],[data-mn="community"]')))return;
-  [350,900].forEach(function(t){setTimeout(function(){var l=document.getElementById('cmList');if(l)l.scrollTop=l.scrollHeight;},t);});
+  /* newest message is pinned instantly by moon-cm-pin below */
 },true);
 </script>
 <script>
@@ -40017,7 +40087,7 @@ function paint(c,w,h){
   var t=tiny.getContext('2d'); t.drawImage(vid,0,0,24,24); c.imageSmoothingEnabled=true; c.drawImage(tiny,0,0,w,h); c.fillStyle='rgba(0,0,0,.35)'; c.fillRect(0,0,w,h);
   c.drawImage(vid,(w-vw*cont)/2,(h-vh*cont)/2,vw*cont,vh*cont);
 }
-(function loop(){ if(vid.videoWidth){ var d=Math.min(devicePixelRatio||1,2),w=Math.round(frame.clientWidth*d),h=Math.round(frame.clientHeight*d); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h} paint(cx,w,h); } requestAnimationFrame(loop); })();
+(function loop(){ if(vid.videoWidth && V.classList.contains('show')){ var d=Math.min(devicePixelRatio||1,2),w=Math.round(frame.clientWidth*d),h=Math.round(frame.clientHeight*d); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h} paint(cx,w,h); } requestAnimationFrame(loop); })();
 function load(f){ if(!f||st.busy) return; if(url) URL.revokeObjectURL(url); url=URL.createObjectURL(f); vid.src=url; st.name=f.name.replace(/\.[^.]+$/,''); dl.style.display='none';
   vid.onloadedmetadata=function(){ stage.classList.add('has'); go.disabled=false; fit(); vid.play().catch(function(){}); }; }
 inp.addEventListener('change',function(){ load(inp.files[0]); inp.value=''; });
@@ -40280,7 +40350,7 @@ html body #optView#optView .opt-cr .cr-tbl summary{cursor:pointer!important}
   }
   run();
   addEventListener('resize',run);
-  new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  var __mt=0; new MutationObserver(function(){ clearTimeout(__mt); __mt=setTimeout(run,300); }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 <script id="mf-crm-js">(function(){
@@ -40312,13 +40382,13 @@ html body #optView#optView .opt-cr .cr-tbl summary{cursor:pointer!important}
   function place(){
     raf=0;
     var a=nav.querySelector('.hz-link.is-active');
-    if(!a||!a.offsetWidth||nav.offsetWidth===0){ bar.classList.remove('mf-in'); return; }
+    if(!a||!a.offsetWidth||nav.offsetWidth===0){ if(bar.classList.contains('mf-in')) bar.classList.remove('mf-in'); return; }
     var x=a.offsetLeft+14, w=Math.max(8,a.offsetWidth-28), y=a.offsetTop+a.offsetHeight+8;
     bar.style.top=y+'px';
     if(first){ bar.classList.add('mf-pre'); }
     bar.style.transform='translate3d('+x+'px,0,0) scaleX('+(w/100)+')';
     if(first){ void bar.offsetWidth; bar.classList.remove('mf-pre'); first=false; }
-    bar.classList.add('mf-in');
+    if(!bar.classList.contains('mf-in')) bar.classList.add('mf-in');
   }
   function sched(){ if(!raf) raf=requestAnimationFrame(place); }
   new MutationObserver(sched).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
@@ -40470,8 +40540,8 @@ function paint(){
    '<h2>'+t[0]+'</h2><div class="tools">'+[].concat.apply([],C).map(function(x){return '<button type="button" class="t" data-go="'+x[0]+'">'+svg(IC[x[0]])+'<b>'+x[o]+'</b><small>'+x[o+1]+'</small></button>'}).join('')+'</div>'+
    '<h2>'+X[11]+'</h2>'+X[12].map(function(x){return '<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>'}).join('')+
    '<div class="end c"><h2>'+X[1]+'<br>'+X[2]+'</h2>'+btns()+'</div>';
-  home.querySelectorAll('.ph canvas').forEach(function(c){scene(c,240,426,+c.dataset.h)});
-  var cv=home.querySelectorAll('.cmp canvas');scene(cv[0],60,75,215);scene(cv[1],720,900,215);
+  home.querySelectorAll('.ph canvas').forEach(function(c){scene(c,480,852,+c.dataset.h)});
+  var cv=home.querySelectorAll('.cmp canvas');scene(cv[0],60,75,215);scene(cv[1],1440,1800,215);
   home.querySelector('.cmp input').addEventListener('input',function(){this.parentNode.style.setProperty('--x',this.value+'%')});
   document.querySelectorAll('.m4l-home').forEach(function(e){e.textContent=t[2]});
   document.querySelectorAll('.m4l').forEach(function(e){e.textContent=t[3]});
@@ -40576,7 +40646,7 @@ function dress(){
   home.querySelectorAll('h2,.cmp,.box,.t,details,.end').forEach(function(e,i){if(e.closest('.end')&&e.tagName==='H2')return;e.classList.add('rv');io.observe(e)});
   var cmp=home.querySelector('.cmp'), input=cmp.querySelector('input'), used=false, t0=performance.now();
   ['pointerdown','input'].forEach(function(n){input.addEventListener(n,function(){used=true})});
-  (function sweep(t){if(used||!cmp.isConnected)return; if(cmp.offsetParent){var v=50+Math.sin((t-t0)/1100)*28;cmp.style.setProperty('--x',v+'%');input.value=v} requestAnimationFrame(sweep)})(t0);
+  (function sweep(t){if(used||!cmp.isConnected)return; if(document.hidden||document.body.classList.contains('mn-view-on')){setTimeout(function(){requestAnimationFrame(sweep)},350);return;} if(true){var v=50+Math.sin((t-t0)/1100)*28;cmp.style.setProperty('--x',v+'%');input.value=v} requestAnimationFrame(sweep)})(t0);
 }
 new MutationObserver(dress).observe(home,{childList:true}); dress();
 })();
@@ -40866,7 +40936,7 @@ var ll=f.querySelector('.l'),rl=f.querySelector('.r');function upd(){var x=parse
 function wrapEn(){var w=document.createTreeWalker(h,4),n,L=[];while(n=w.nextNode()){var P=n.parentNode;if(P.nodeName!='SCRIPT'&&P.nodeName!='STYLE'&&!(P.classList&&(P.classList.contains('en')||P.classList.contains('tw')))&&/[A-Za-z]/.test(n.nodeValue))L.push(n)}
 L.forEach(function(n){var fr=document.createElement('span');fr.className='tw';var t=n.nodeValue,re=/[A-Za-z][A-Za-z0-9+.]*/g,i=0,m;while(m=re.exec(t)){if(m.index>i)fr.appendChild(document.createTextNode(t.slice(i,m.index)));var sp=document.createElement('span');sp.className='en';sp.textContent=m[0];fr.appendChild(sp);i=m.index+m[0].length}if(i<t.length)fr.appendChild(document.createTextNode(t.slice(i)));n.parentNode.replaceChild(fr,n)})}
 wrapEn();setTimeout(wrapEn,1500);
-setInterval(function(){upd();if(!lo.seeking&&hi.readyState>1&&lo.readyState>1&&Math.abs(lo.currentTime-hi.currentTime)>.35)lo.currentTime=hi.currentTime;if(Date.now()-held>2500){var t=Date.now()/1800;f.style.setProperty('--x',(50+30*Math.sin(t))+'%')}},40)}
+setInterval(function(){if(document.hidden||document.body.classList.contains('mn-view-on'))return;upd();if(!lo.seeking&&hi.readyState>1&&lo.readyState>1&&Math.abs(lo.currentTime-hi.currentTime)>.35)lo.currentTime=hi.currentTime;if(Date.now()-held>2500){var t=Date.now()/1800;f.style.setProperty('--x',(50+30*Math.sin(t))+'%')}},40)}
 init();new MutationObserver(init).observe(document.body,{childList:true,subtree:true})})();</script>
 <style id="mf-fix-v6">@layer mftop{
 @keyframes mfPop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -41186,11 +41256,22 @@ html body #optView#optView#optView#optView#optView#optView#optView#optView#optVi
     window.addEventListener('resize',sched);
     window.addEventListener('moonfontsok',sched);
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(sched);
-    try{ new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','data-plan']}); }catch(e){}
+    
     try{ if(window.ResizeObserver){ var ro=new ResizeObserver(sched); var t=setInterval(function(){ var o=document.querySelector('#optView .opt'); if(o){ ro.observe(o); var h=o.querySelector('.opt-head'); if(h) ro.observe(h); clearInterval(t);} },400); } }catch(e){}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<script id="moon-cm-pin">(function(){
+var v=document.getElementById('communityView'); if(!v) return;
+var pin=0, until=0;
+function bottom(){ var l=document.getElementById('cmList'); if(l && l.scrollHeight>l.clientHeight) l.scrollTop=l.scrollHeight; }
+function loop(){ pin=0; if(performance.now()>until) return; bottom(); pin=requestAnimationFrame(loop); }
+function start(){ bottom(); until=performance.now()+1400; if(!pin) pin=requestAnimationFrame(loop); }
+/* the moment the person scrolls / touches / types, stop pinning */
+['wheel','touchstart','mousedown','keydown'].forEach(function(ev){ v.addEventListener(ev,function(){ until=0; },{passive:true,capture:true}); });
+/* runs as a microtask right after the page gets class "show", i.e. BEFORE the first frame of the page is painted */
+new MutationObserver(function(){ if(v.classList.contains('show')) start(); }).observe(v,{attributes:true,attributeFilter:['class']});
+})();</script>
 </body>
 </html>
