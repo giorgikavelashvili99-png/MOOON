@@ -491,10 +491,6 @@ html body #optView #optMain>.op-col>*,html body #optView #optMain>*:not(.op-col)
    CRISP PASS — no gradients on surfaces (no banding / "pixels"), no blurred
    shadows or glows, no text shadows / fake-bold strokes, flat solid colours.
    ===================================================================== */
-html{-webkit-font-smoothing:antialiased!important;-moz-osx-font-smoothing:grayscale!important;text-rendering:optimizeLegibility!important;font-kerning:normal!important;font-synthesis:none!important}
-html body *,html body *::before,html body *::after{text-shadow:none!important;-webkit-text-stroke-width:0!important}
-html body #hzBar#hzBar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;background-color:rgba(9,10,13,.97)!important}
-html body #hzMenu{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important}
 html body #optView#optView#optView *{will-change:auto!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body #optView#optView#optView :is(canvas,video,img,svg){image-rendering:auto!important}
 
@@ -551,11 +547,6 @@ html body #optView#optView#optView .opt:has(#optPill[data-s="done"]) #optProg .o
 html body #optView#optView#optView #optProg .opt-msg{background:#1b1c23!important}
 html body #optView#optView#optView #optLogin:not([style*="none"]){background:#15161c!important;background-image:none!important}
 html body #optView#optView#optView .opt-hero h2,html body #optView#optView#optView #optTitle{background:none!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff!important;color:#fff!important;filter:none!important}
-/* decorative blurred aurora blobs (huge blur = soft banded haze) */
-html body .qa-aurora,html body .qa-aurora.b{display:none!important}
-/* logo: solid colours instead of an SVG gradient */
-html body .m4-logo path:nth-of-type(1){fill:#ffffff!important}
-html body .m4-logo path:nth-of-type(2){fill:#f4f4f5!important}
 /* no upgrade button (unlimited plan): the price row fills the card */
 html body #optView#optView#optView #optQuota:not([style*="none"]):not(:has(.cr-up)){grid-template-areas:"top top" "big cost" "bar bar" "w r" "tbl tbl"!important}
 html body #optView#optView#optView #optQuota:not(:has(.cr-up)):has(.cr-tbl[open]){grid-template-areas:"top top" "big cost" "bar bar" "w r" "tbl tbl"!important}
@@ -40554,8 +40545,8 @@ function paint(){
    '<h2>'+t[0]+'</h2><div class="tools">'+[].concat.apply([],C).map(function(x){return '<button type="button" class="t" data-go="'+x[0]+'">'+svg(IC[x[0]])+'<b>'+x[o]+'</b><small>'+x[o+1]+'</small></button>'}).join('')+'</div>'+
    '<h2>'+X[11]+'</h2>'+X[12].map(function(x){return '<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>'}).join('')+
    '<div class="end c"><h2>'+X[1]+'<br>'+X[2]+'</h2>'+btns()+'</div>';
-  home.querySelectorAll('.ph canvas').forEach(function(c){scene(c,480,852,+c.dataset.h)});
-  var cv=home.querySelectorAll('.cmp canvas');scene(cv[0],60,75,215);scene(cv[1],1440,1800,215);
+  home.querySelectorAll('.ph canvas').forEach(function(c){scene(c,240,426,+c.dataset.h)});
+  var cv=home.querySelectorAll('.cmp canvas');scene(cv[0],60,75,215);scene(cv[1],720,900,215);
   home.querySelector('.cmp input').addEventListener('input',function(){this.parentNode.style.setProperty('--x',this.value+'%')});
   document.querySelectorAll('.m4l-home').forEach(function(e){e.textContent=t[2]});
   document.querySelectorAll('.m4l').forEach(function(e){e.textContent=t[3]});
@@ -41286,39 +41277,6 @@ function start(){ bottom(); until=performance.now()+1400; if(!pin) pin=requestAn
 ['wheel','touchstart','mousedown','keydown'].forEach(function(ev){ v.addEventListener(ev,function(){ until=0; },{passive:true,capture:true}); });
 /* runs as a microtask right after the page gets class "show", i.e. BEFORE the first frame of the page is painted */
 new MutationObserver(function(){ if(v.classList.contains('show')) start(); }).observe(v,{attributes:true,attributeFilter:['class']});
-})();</script>
-<script id="moon-flat">(function(){
-var done=new WeakSet(), tm=0;
-function parse(s){var m=s.match(/rgba?\([^)]*\)/g)||[];return m.map(function(x){var n=x.match(/[\d.]+/g).map(Number);return {r:n[0],g:n[1],b:n[2],a:n.length>3?n[3]:1}})}
-function hasHardStop(s){ /* progress-style gradients (two colour stops at the same position) must stay as they are */
-  var t=s.replace(/rgba?\([^)]*\)/g,'#'); var o=t.indexOf('('); if(o<0) return false; t=t.slice(o+1);
-  var prev=null; var parts=t.split(','); for(var k=0;k<parts.length;k++){ var p=parts[k]; if(p.indexOf('#')<0) continue; var m=p.match(/[\d.]+(?:%|px)/); var pos=m?m[0]:null; if(pos&&prev===pos) return true; prev=pos; } return false; }
-function flat(e){
-  if(done.has(e)) return; done.add(e);
-  var c=getComputedStyle(e), bi=c.backgroundImage;
-  if(!bi||bi.indexOf('gradient')<0||bi.indexOf('url(')>-1||bi.indexOf('conic')>-1||bi.indexOf('repeating')>-1||hasHardStop(bi)) return;
-  var cols=parse(bi); if(!cols.length) return;
-  var isText=(c.webkitBackgroundClip==='text'||c.backgroundClip==='text');
-  if(isText){ var m=cols[Math.floor(cols.length/2)]; if(!m||m.a<.5) m=cols.filter(function(x){return x.a>=.5})[0]; if(!m) return;
-    e.style.setProperty('background-image','none','important'); e.style.setProperty('-webkit-text-fill-color','rgb('+Math.round(m.r)+','+Math.round(m.g)+','+Math.round(m.b)+')','important'); return; }
-  var w=0,r=0,g=0,b=0,a=0; cols.forEach(function(x){r+=x.r*x.a;g+=x.g*x.a;b+=x.b*x.a;w+=x.a;a+=x.a}); if(!w) return;
-  var av={r:r/w,g:g/w,b:b/w,a:a/cols.length};
-  var bg=parse(c.backgroundColor)[0];
-  if(bg&&bg.a>0){ var A=av.a+bg.a*(1-av.a); if(A>0){ av={r:(av.r*av.a+bg.r*bg.a*(1-av.a))/A,g:(av.g*av.a+bg.g*bg.a*(1-av.a))/A,b:(av.b*av.a+bg.b*bg.a*(1-av.a))/A,a:A}; } }
-  e.style.setProperty('background-image','none','important');
-  e.style.setProperty('background-color','rgba('+Math.round(av.r)+','+Math.round(av.g)+','+Math.round(av.b)+','+av.a.toFixed(3)+')','important');
-}
-function svgFlat(e){ if(done.has(e)) return; done.add(e); var c=getComputedStyle(e);
-  ['fill','stroke'].forEach(function(k){ var m=(c[k]||'').match(/url\(["']?#([^"')]+)["']?\)/); if(!m) return; var g=document.getElementById(m[1]); if(!g) return;
-    var st=g.querySelectorAll('stop'); if(!st.length) return; var col=getComputedStyle(st[0]).stopColor; if(col) e.style.setProperty(k,col,'important'); }); }
-function scan(){ tm=0; var els=document.querySelectorAll('body *'); var i=0;
-  (function chunk(){ var t=performance.now(); for(;i<els.length;i++){ var e=els[i]; if(e.closest('svg')){ try{svgFlat(e)}catch(_){} continue; } if(e.tagName==='CANVAS'||e.tagName==='VIDEO'||e.tagName==='IMG') continue; try{flat(e)}catch(_){} if(performance.now()-t>10){ i++; return setTimeout(chunk,6); } } })();
-  try{flat(document.body)}catch(_){} }
-function sched(d){ clearTimeout(tm); tm=setTimeout(function(){ scan(); }, d||500); }
-document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-mn],[data-hz-go],[data-mn-go],.mn-link')) sched(900); },true);
-var mv=document.getElementById('mnViews'); if(mv) new MutationObserver(function(){ sched(700); }).observe(mv,{attributes:true,attributeFilter:['class'],subtree:true});
-window.addEventListener('load',function(){ sched(600); sched(2500); });
-setTimeout(function(){ sched(100); },1200);
 })();</script>
 </body>
 </html>
