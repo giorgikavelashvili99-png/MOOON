@@ -556,6 +556,148 @@ html body #optView#optView#optView #optQuota:not(:has(.cr-up)):has(.cr-tbl[open]
   html body #optView#optView#optView #optGo{position:sticky!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;z-index:30!important;contain:none!important;overflow:visible!important;box-shadow:0 0 0 9px #111217!important}
   html body #optView#optView#optView #optGo:disabled{box-shadow:0 0 0 9px #111217!important}
 }
+/* =====================================================================
+   ORDER WIZARD (5 panels: single / any / weekly / monthly / edit) — bigger + refined
+   Desktop only (>900px). Colours come from each panel's own --pc-accent.
+   ===================================================================== */
+@media (min-width:901px){
+html body .pc-modal-scrim .pc-accordion-body{--wz:var(--pc-accent,#14d011);--wz-on:var(--pc-cta-text,#04110a);--wz-line:rgba(255,255,255,.09);--wz-line2:rgba(255,255,255,.16);--wz-dim:#9aa1b8;--wz-surf:#111420;
+  width:clamp(660px,44vw,880px)!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;padding:44px 44px 44px!important;border-radius:36px!important;
+  overflow:visible!important;max-height:none!important;background:#0c0e15!important;background-image:none!important;border:1px solid color-mix(in srgb,var(--wz) 48%,transparent)!important;box-shadow:none!important;filter:none!important}
+html body .pc-modal-scrim .pc-accordion-body::before,html body .pc-modal-scrim .pc-accordion-body::after{display:none!important}
+html body .pc-modal-scrim .pc-accordion-body .pc-modal-scroll{padding:10px 12px 12px!important;margin:-10px -12px -12px!important;display:flex!important;flex-direction:column!important;gap:30px!important;overflow-y:auto!important;overflow-x:hidden!important;max-height:calc(100vh - 150px)!important;scrollbar-width:thin!important}
+html body .pc-modal-scrim .pc-accordion-body .pc-modal-scroll>*{margin:0!important}
+html body .pc-modal-scrim .pc-accordion-body .panel-section{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin:0!important}
+
+/* close button (✕ drawn with CSS so it can never render empty) */
+html body .pc-modal-scrim .pc-accordion-body .pc-modal-close{position:absolute!important;top:-22px!important;right:-22px!important;width:54px!important;height:54px!important;padding:0!important;border-radius:50%!important;
+  display:block!important;font-size:0!important;line-height:0!important;color:transparent!important;background:#171a27!important;background-image:none!important;border:1px solid var(--wz-line2)!important;box-shadow:none!important;cursor:pointer!important;z-index:6!important;transition:border-color .2s,background .2s!important}
+html body .pc-modal-scrim .pc-accordion-body .pc-modal-close::before,html body .pc-modal-scrim .pc-accordion-body .pc-modal-close::after{content:""!important;display:block!important;position:absolute!important;left:50%!important;top:50%!important;width:22px!important;height:2.5px!important;border-radius:2px!important;background:#e9ebf5!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .pc-modal-close::before{transform:translate(-50%,-50%) rotate(45deg)!important}
+html body .pc-modal-scrim .pc-accordion-body .pc-modal-close::after{transform:translate(-50%,-50%) rotate(-45deg)!important}
+html body .pc-modal-scrim .pc-accordion-body .pc-modal-close:hover{background:#1e2233!important;border-color:var(--wz)!important}
+
+/* stepper */
+html body .pc-modal-scrim .pc-accordion-body .wizard-steps{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:flex!important;align-items:flex-start!important;gap:0!important;width:100%!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step{height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important;flex:0 0 auto!important;min-width:96px!important;margin:0!important;padding:0!important;position:relative!important;background:none!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step-dot{width:52px!important;height:52px!important;box-sizing:border-box!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#141725!important;background-image:none!important;
+  border:2px solid #2b3048!important;color:#7f869e!important;font-size:20px!important;font-weight:800!important;line-height:1!important;box-shadow:none!important;transition:background .25s,border-color .25s,color .25s!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step.is-active .wizard-step-dot{background:var(--wz)!important;border-color:var(--wz)!important;color:var(--wz-on)!important;box-shadow:0 0 0 7px color-mix(in srgb,var(--wz) 20%,transparent)!important;animation:none!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step.is-done .wizard-step-dot{background:var(--wz)!important;border-color:var(--wz)!important;color:transparent!important;font-size:0!important;animation:none!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step.is-done .wizard-step-dot::before{content:"✓"!important;display:block!important;font-size:26px!important;font-weight:800!important;line-height:1!important;color:var(--wz-on)!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step-label{display:block!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;opacity:1!important;transform:none!important;margin:0!important;padding:0!important;
+  font-size:15px!important;font-weight:700!important;letter-spacing:.04em!important;white-space:nowrap!important;text-align:center!important;color:#737a92!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step.is-active .wizard-step-label{color:#fff!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step.is-done .wizard-step-label{color:var(--wz)!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step-line{flex:1 1 auto!important;min-width:24px!important;height:3px!important;margin:25px 6px 0!important;border-radius:2px!important;background:#252a41!important;background-image:none!important;position:relative!important;overflow:hidden!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step-line::before,html body .pc-modal-scrim .pc-accordion-body .wizard-step-line::after{display:none!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step-line.is-done{background:var(--wz)!important}
+
+/* step 1 — upload */
+html body .pc-modal-scrim .pc-accordion-body .scanner-primary,html body .pc-modal-scrim .pc-accordion-body .scanner-stage{background:none!important;background-image:none!important;border:0!important;padding:0!important;box-shadow:none!important;margin:0!important}
+html body .pc-modal-scrim .pc-accordion-body .drop-zone:not(.dz-scanning-hidden){display:flex!important}
+html body .pc-modal-scrim .pc-accordion-body .drop-zone.dz-scanning-hidden{display:none!important}
+html body .pc-modal-scrim .pc-accordion-body .drop-zone{min-height:320px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:18px!important;padding:38px 30px!important;border-radius:30px!important;
+  border:2px dashed color-mix(in srgb,var(--wz) 55%,transparent)!important;background:var(--wz-surf)!important;background-image:none!important;box-shadow:none!important;cursor:pointer!important;transition:border-color .2s,background .2s!important;text-align:center!important}
+html body .pc-modal-scrim .pc-accordion-body .drop-zone:hover{border-style:solid!important;border-color:var(--wz)!important;background:#141829!important}
+html body .pc-modal-scrim .pc-accordion-body .drop-zone::before{display:none!important}
+html body .pc-modal-scrim .pc-accordion-body .drop-zone::after,html body .pc-modal-scrim .pc-accordion-body .dz-title::after{font-size:16px!important;padding:11px 26px 9px!important;border-radius:999px!important;background:#181c2e!important;background-image:none!important;border:1px solid var(--wz-line2)!important;color:#b9bfd3!important;box-shadow:none!important;letter-spacing:.03em!important}
+html body .pc-modal-scrim .pc-accordion-body .dz-icon{width:100px!important;height:100px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:var(--wz)!important;background-image:none!important;box-shadow:0 0 0 10px color-mix(in srgb,var(--wz) 16%,transparent)!important;margin:0 0 6px!important;animation:none!important}
+html body .pc-modal-scrim .pc-accordion-body .dz-icon svg{width:46px!important;height:46px!important;display:block!important;fill:none!important;stroke:var(--wz-on)!important;stroke-width:3!important;stroke-linecap:round!important}
+html body .pc-modal-scrim .pc-accordion-body .dz-icon svg path,html body .pc-modal-scrim .pc-accordion-body .dz-plus{stroke:var(--wz-on)!important}
+html body .pc-modal-scrim .pc-accordion-body .dz-sub,html body .pc-modal-scrim .pc-accordion-body .dz-hint{font-size:17px!important;color:var(--wz-dim)!important;font-weight:600!important;text-align:center!important}
+html body .pc-modal-scrim .pc-accordion-body .dz-title{font-size:25px!important;font-weight:800!important;line-height:1.4!important;color:#fff!important;max-width:560px!important;text-align:center!important;margin:0!important}
+{W} .scan-progress:not(.show){display:none!important}
+html body .pc-modal-scrim .pc-accordion-body .scan-progress.show{display:flex!important}
+html body .pc-modal-scrim .pc-accordion-body .scan-progress{align-items:center!important;justify-content:center!important;gap:14px!important;font-size:18px!important;font-weight:700!important;color:#e9ebf5!important;padding:22px!important}
+html body .pc-modal-scrim .pc-accordion-body .scan-progress-cancel{height:44px!important;padding:0 22px!important;border-radius:14px!important;font-size:15px!important;font-weight:700!important;background:transparent!important;border:1px solid var(--wz-line2)!important;color:#d6d9e6!important}
+
+/* step 1 — scan result */
+html body .pc-modal-scrim .pc-accordion-body .scan-result,html body .pc-modal-scrim .pc-accordion-body .simple-scan-result{border-radius:30px!important;background:var(--wz-surf)!important;background-image:none!important;border:1px solid var(--wz-line)!important;padding:30px!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .simple-scan-ok{display:flex!important;align-items:center!important;gap:16px!important;flex-wrap:wrap!important;font-size:23px!important;font-weight:800!important;color:#fff!important}
+html body .pc-modal-scrim .pc-accordion-body .simple-scan-ok-check{width:46px!important;height:46px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#34d399!important;color:#04140c!important;font-size:25px!important;font-weight:800!important}
+html body .pc-modal-scrim .pc-accordion-body .simple-scan-ok-name{font-size:16px!important;color:var(--wz-dim)!important;font-weight:600!important;flex-basis:100%!important;word-break:break-all!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-row{display:flex!important;align-items:center!important;gap:14px!important;padding:15px 0!important;border-bottom:1px solid var(--wz-line)!important;font-size:17px!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-row:last-child{border-bottom:0!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-label{flex:1!important;color:var(--wz-dim)!important;font-weight:600!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-row b{color:#fff!important;font-size:18px!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-price-hero{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;margin-top:18px!important;padding:22px 26px!important;border-radius:22px!important;background:color-mix(in srgb,var(--wz) 13%,#0c0e15)!important;background-image:none!important;border:1px solid color-mix(in srgb,var(--wz) 50%,transparent)!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-price-tag{font-size:17px!important;font-weight:700!important;color:#d9dcea!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-price-value b{font-size:42px!important;font-weight:800!important;color:var(--wz)!important;line-height:1!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-transfer-q,html body .pc-modal-scrim .pc-accordion-body .mooon-prompt-q{font-size:18px!important;font-weight:700!important;line-height:1.5!important;color:#e9ebf5!important;margin:6px 0 16px!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-transfer-actions,html body .pc-modal-scrim .pc-accordion-body .mooon-prompt-actions{gap:14px!important}
+html body .pc-modal-scrim .pc-accordion-body .st-btn,html body .pc-modal-scrim .pc-accordion-body .mooon-prompt-yes,html body .pc-modal-scrim .pc-accordion-body .mooon-prompt-no{flex:1!important;height:58px!important;border-radius:18px!important;font-size:18px!important;font-weight:800!important;box-shadow:none!important;background-image:none!important;cursor:pointer!important}
+html body .pc-modal-scrim .pc-accordion-body .st-yes,html body .pc-modal-scrim .pc-accordion-body .mooon-prompt-yes{background:var(--wz)!important;color:var(--wz-on)!important;border:0!important}
+html body .pc-modal-scrim .pc-accordion-body .st-no,html body .pc-modal-scrim .pc-accordion-body .mooon-prompt-no{background:transparent!important;color:#d6d9e6!important;border:1px solid var(--wz-line2)!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-reject,html body .pc-modal-scrim .pc-accordion-body .simple-scan-reject{padding:26px!important;border-radius:26px!important;background:#1d1116!important;background-image:none!important;border:1px solid rgba(251,113,133,.45)!important;box-shadow:none!important;font-size:16px!important;line-height:1.6!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-reject-title{font-size:19px!important;font-weight:800!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-reject-retry{height:54px!important;padding:0 26px!important;border-radius:16px!important;font-size:17px!important;font-weight:800!important;background:#fb7185!important;background-image:none!important;color:#1d0a10!important;border:0!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .sr-reset-btn{width:44px!important;height:44px!important;border-radius:50%!important;background:#1b1f31!important;border:1px solid var(--wz-line2)!important;box-shadow:none!important}
+
+/* fields / labels */
+html body .pc-modal-scrim .pc-accordion-body .field{margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .field-top{margin:0 0 16px!important}
+html body .pc-modal-scrim .pc-accordion-body .field-top label,html body .pc-modal-scrim .pc-accordion-body .field-top .label{font-size:20px!important;font-weight:800!important;color:#fff!important;letter-spacing:.01em!important}
+
+/* step 2 — quality / plan boxes */
+html body .pc-modal-scrim .pc-accordion-body .quality-grid:not(.wizard-step-hidden),html body .pc-modal-scrim .pc-accordion-body .wp-grid:not(.wizard-step-hidden),html body .pc-modal-scrim .pc-accordion-body .mp-grid:not(.wizard-step-hidden){display:grid!important}
+html body .pc-modal-scrim .pc-accordion-body .quality-grid,html body .pc-modal-scrim .pc-accordion-body .wp-grid,html body .pc-modal-scrim .pc-accordion-body .mp-grid{width:100%!important;max-width:none!important;box-sizing:border-box!important;justify-content:stretch!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px!important;margin:0!important}
+html body .pc-modal-scrim .pc-accordion-body .quality-btn,html body .pc-modal-scrim .pc-accordion-body .wp-box,html body .pc-modal-scrim .pc-accordion-body .mp-box{aspect-ratio:auto!important;height:auto!important;width:auto!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;position:relative!important;min-height:190px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:14px!important;padding:44px 20px 24px!important;border-radius:28px!important;
+  background:var(--wz-surf)!important;background-image:none!important;border:2px solid #252a43!important;color:#fff!important;box-shadow:none!important;cursor:pointer!important;transition:border-color .2s,background .2s!important;transform:none!important;filter:none!important}
+html body .pc-modal-scrim .pc-accordion-body .quality-btn:hover,html body .pc-modal-scrim .pc-accordion-body .wp-box:hover,html body .pc-modal-scrim .pc-accordion-body .mp-box:hover{border-color:color-mix(in srgb,var(--wz) 65%,transparent)!important;background:#141829!important}
+html body .pc-modal-scrim .pc-accordion-body .quality-btn.active,html body .pc-modal-scrim .pc-accordion-body .wp-box.active,html body .pc-modal-scrim .pc-accordion-body .mp-box.active,html body .pc-modal-scrim .pc-accordion-body .wp-box.selected,html body .pc-modal-scrim .pc-accordion-body .mp-box.selected,html body .pc-modal-scrim .pc-accordion-body .wp-box.is-selected,html body .pc-modal-scrim .pc-accordion-body .mp-box.is-selected{border-color:var(--wz)!important;background:color-mix(in srgb,var(--wz) 14%,#0c0e15)!important}
+html body .pc-modal-scrim .pc-accordion-body .wp-box-q,html body .pc-modal-scrim .pc-accordion-body .mp-box-q{font-size:46px!important;font-weight:800!important;line-height:1!important;color:#fff!important}
+html body .pc-modal-scrim .pc-accordion-body .wp-box-fps,html body .pc-modal-scrim .pc-accordion-body .mp-box-fps{font-size:16px!important;font-weight:700!important;padding:8px 18px 6px!important;border-radius:999px!important;background:#1b2036!important;color:#cdd2e4!important}
+html body .pc-modal-scrim .pc-accordion-body .wp-box-price,html body .pc-modal-scrim .pc-accordion-body .mp-box-price{font-size:26px!important;font-weight:800!important;color:var(--wz)!important}
+html body .pc-modal-scrim .pc-accordion-body .q-res{font-size:48px!important;font-weight:800!important;line-height:1!important;color:#fff!important;letter-spacing:.01em!important}
+html body .pc-modal-scrim .pc-accordion-body .q-fps{font-size:16px!important;font-weight:700!important;padding:8px 18px 6px!important;border-radius:999px!important;background:#1b2036!important;background-image:none!important;border:0!important;color:#cdd2e4!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .q-rec{position:absolute!important;top:16px!important;left:0!important;right:0!important;text-align:center!important;font-size:12.5px!important;font-weight:800!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:var(--wz)!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;transform:none!important}
+html body .pc-modal-scrim .pc-accordion-body .q-check{position:absolute!important;top:14px!important;right:16px!important;width:32px!important;height:32px!important;border-radius:50%!important;display:none!important;place-items:center!important;background:var(--wz)!important;color:var(--wz-on)!important;font-size:18px!important;font-weight:800!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .quality-btn.active .q-check,html body .pc-modal-scrim .pc-accordion-body .wp-box.active .q-check,html body .pc-modal-scrim .pc-accordion-body .mp-box.active .q-check{display:grid!important}
+
+/* step 3 — TikTok */
+html body .pc-modal-scrim .pc-accordion-body .toggle-row{align-items:center!important;justify-content:space-between!important;gap:20px!important;padding:20px 24px!important;border-radius:24px!important;background:var(--wz-surf)!important;background-image:none!important;border:1px solid var(--wz-line)!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .toggle-copy .t1{font-size:20px!important;font-weight:800!important;color:#fff!important;line-height:1.3!important}
+html body .pc-modal-scrim .pc-accordion-body .toggle-copy .t2{font-size:16px!important;font-weight:700!important;color:var(--wz)!important;margin-top:4px!important}
+html body .pc-modal-scrim .pc-accordion-body .switch{position:relative!important;display:inline-block!important;flex:0 0 auto!important;width:72px!important;height:40px!important}
+html body .pc-modal-scrim .pc-accordion-body .switch input{position:absolute!important;opacity:0!important;width:100%!important;height:100%!important;margin:0!important;cursor:pointer!important;z-index:2!important}
+html body .pc-modal-scrim .pc-accordion-body .slider-toggle{position:absolute!important;inset:0!important;border-radius:999px!important;background:#262b45!important;background-image:none!important;border:0!important;box-shadow:none!important;transition:background .2s!important}
+html body .pc-modal-scrim .pc-accordion-body .slider-toggle::before{content:""!important;position:absolute!important;left:5px!important;top:5px!important;width:30px!important;height:30px!important;border-radius:50%!important;background:#aab1c8!important;background-image:none!important;box-shadow:none!important;transition:transform .2s,background .2s!important;transform:none!important}
+html body .pc-modal-scrim .pc-accordion-body .switch input:checked+.slider-toggle{background:var(--wz)!important}
+html body .pc-modal-scrim .pc-accordion-body .switch input:checked+.slider-toggle::before{transform:translateX(32px)!important;background:var(--wz-on)!important}
+html body .pc-modal-scrim .pc-accordion-body .link-input-wrap{display:flex!important;align-items:center!important;gap:16px!important;height:70px!important;padding:0 24px!important;border-radius:22px!important;background:var(--wz-surf)!important;background-image:none!important;border:2px solid #252a43!important;box-shadow:none!important;transition:border-color .2s!important}
+html body .pc-modal-scrim .pc-accordion-body .link-input-wrap:focus-within{border-color:var(--wz)!important}
+html body .pc-modal-scrim .pc-accordion-body .link-input-wrap .icon{font-size:26px!important;font-weight:800!important;color:var(--wz)!important;line-height:1!important}
+html body .pc-modal-scrim .pc-accordion-body #tiktokLink{flex:1 1 auto!important;min-width:0!important;height:100%!important;padding:0!important;margin:0!important;border:0!important;outline:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;font-size:20px!important;font-weight:600!important;color:#fff!important}
+html body .pc-modal-scrim .pc-accordion-body #tiktokLink::placeholder{color:#6d7490!important;opacity:1!important}
+html body .pc-modal-scrim .pc-accordion-body .tt-auto-btn{width:100%!important;height:60px!important;margin-top:16px!important;border-radius:20px!important;align-items:center!important;justify-content:center!important;gap:12px!important;font-size:18px!important;font-weight:700!important;color:#fff!important;background:transparent!important;background-image:none!important;border:2px solid color-mix(in srgb,var(--wz) 55%,transparent)!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .tt-auto-btn:hover{background:color-mix(in srgb,var(--wz) 12%,transparent)!important}
+html body .pc-modal-scrim .pc-accordion-body .error-msg{font-size:16px!important;line-height:1.5!important;border-radius:16px!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-confirm-btn{width:100%!important;height:72px!important;margin-top:16px!important;border-radius:22px!important;font-size:21px!important;font-weight:800!important;letter-spacing:.05em!important;background:var(--wz)!important;background-image:none!important;color:var(--wz-on)!important;border:0!important;box-shadow:none!important;cursor:pointer!important;transition:filter .2s,transform .2s!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-confirm-btn:hover{filter:brightness(1.08)!important}
+
+/* step 4 — confirm + send */
+html body .pc-modal-scrim .pc-accordion-body .wizard-question{padding:30px 32px!important;border-radius:28px!important;background:var(--wz-surf)!important;background-image:none!important;border:1px solid color-mix(in srgb,var(--wz) 42%,transparent)!important;box-shadow:none!important}
+html body .pc-modal-scrim .pc-accordion-body .wc-price-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:20px!important}
+html body .pc-modal-scrim .pc-accordion-body .wc-price-label{font-size:20px!important;font-weight:700!important;color:#d9dcea!important}
+html body .pc-modal-scrim .pc-accordion-body .wc-price-value{font-size:52px!important;font-weight:800!important;line-height:1!important;color:var(--wz)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+html body .pc-modal-scrim .pc-accordion-body .panel-head{margin:0 0 18px!important}
+html body .pc-modal-scrim .pc-accordion-body .panel-head .label{font-size:20px!important;font-weight:800!important;color:#fff!important}
+html body .pc-modal-scrim .pc-accordion-body .order-btn{width:100%!important;height:76px!important;border-radius:24px!important;font-size:22px!important;font-weight:800!important;letter-spacing:.04em!important;align-items:center!important;justify-content:center!important;gap:12px!important;background:var(--wz)!important;background-image:none!important;color:var(--wz-on)!important;border:0!important;box-shadow:none!important;cursor:pointer!important;transition:filter .2s!important}
+html body .pc-modal-scrim .pc-accordion-body .order-btn:hover{filter:brightness(1.08)!important}
+html body .pc-modal-scrim .pc-accordion-body .copy-note{font-size:16px!important}
+html body .pc-modal-scrim .pc-accordion-body .panel-divider{height:1px!important;background:var(--wz-line)!important;background-image:none!important;margin:0!important;border:0!important}
+html body .pc-modal-scrim .pc-accordion-body .panel-divider-dot{display:none!important}
+
+/* wizard fixes */
+html body .pc-modal-scrim .pc-accordion-body .wizard-step-line{align-self:flex-start!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step-dot{position:relative!important}
+html body .pc-modal-scrim .pc-accordion-body .wizard-step.is-done .wizard-step-dot::before{position:absolute!important;inset:0!important;display:grid!important;place-items:center!important}
+html body .pc-modal-scrim .pc-accordion-body .toggle-row{height:auto!important;min-height:92px!important;box-sizing:border-box!important;margin:0 0 30px!important}
+html body .pc-modal-scrim .pc-accordion-body .toggle-copy{display:block!important;min-width:0!important}
+html body .pc-modal-scrim .pc-accordion-body .link-input-wrap .icon{position:static!important;left:auto!important;top:auto!important;right:auto!important;transform:none!important;flex:0 0 auto!important;width:auto!important;margin:0!important}
+html body .pc-modal-scrim .pc-accordion-body .link-input-wrap #tiktokLink{padding-left:0!important;text-indent:0!important}
+}
 @media (prefers-reduced-motion:reduce){
   html body #optView *{animation:none!important;transition:none!important}
 }
