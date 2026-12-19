@@ -41553,7 +41553,7 @@ html,body{overflow-x:clip!important}
 @media (max-width:699px){
 html body #optView,html body #optView .opt,html body #optView #optMain,html body #optView .op-col{transform:none!important;will-change:auto!important;filter:none!important;contain:none!important;perspective:none!important}
 html body #optView.show{animation-fill-mode:backwards!important}
-html body #optView.mn-view{padding-top:12px!important}
+html body #optView.mn-view{padding-top:40px!important}
 html body #optView .opt-hero{margin:0 0 8px!important;padding-top:0!important;gap:6px!important}
 html body #optView #optTitle{font-size:24px!important;line-height:1.2!important}
 html body #optView .opt{padding:62px 12px 12px!important;gap:10px!important;border-radius:22px!important}
@@ -41573,7 +41573,7 @@ html body #optView .opt-drop #optMax{grid-column:2!important;grid-row:3!importan
 /* stats row always there, so nothing appears later */
 html body #optView .opt-drop:not(.has)~.opt-stats,html body #optView .opt-drop.has~.opt-stats,html body #optView .opt-stats{display:grid!important}
 html body #optView .opt-stats{padding:8px 8px!important;column-gap:6px!important;border-radius:16px!important;min-height:56px!important;height:56px!important;box-sizing:border-box!important}
-html body #optView .opt-stats,html body #optView .opt-drop.has~.opt-stats,html body #optView .opt-drop:not(.has)~.opt-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #optView .opt-stats,html body #optView .opt-drop.has~.opt-stats,html body #optView .opt-drop:not(.has)~.opt-stats{grid-template-columns:minmax(0,.72fr) minmax(0,1.14fr) minmax(0,1.14fr)!important}
 html body #optView .opt-stat,html body #optView .opt-drop.has~.opt-stats .opt-stat{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:0!important;min-height:0!important;height:auto!important;padding:0 2px!important;overflow:hidden!important;border:0!important}
 html body #optView .opt-stat+.opt-stat{border-left:1px solid rgba(255,255,255,.08)!important;padding-left:8px!important}
 html body #optView .opt-stat small{height:14px!important;line-height:14px!important;margin:0 0 4px!important;font-size:9.5px!important;letter-spacing:0!important;overflow:visible!important;text-overflow:clip!important}
@@ -41601,11 +41601,42 @@ html body #optView .opt-cr>.cr-cost{min-height:40px!important;padding:8px 12px!i
 html body #optView .opt-cr>.cr-tbl>summary{min-height:40px!important;padding:8px 12px!important}
 html body #optView .opt-cr .cr-up{min-height:44px!important;padding:10px!important}
 /* go button sits above the bottom bar */
-html body #optView .opt-go{height:52px!important;min-height:52px!important}
+html body #optView .opt-go,html body #optView .opt-go:disabled,html body #optView .opt-go:not(:disabled){height:52px!important;min-height:52px!important;box-shadow:0 -12px 16px 9px #111216!important}
 html body #optView#optView #optMain>.op-col .opt-go,html body #optView .opt-go{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 /* progress: floats above the bottom bar so the page never changes size */
 html body #optView #optProg:not([style*="none"]){position:fixed!important;left:10px!important;right:10px!important;bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;z-index:245!important;margin:0!important;width:auto!important;max-width:none!important;max-height:52vh!important;overflow:auto!important;padding:14px!important;border-radius:20px!important;gap:10px!important;box-sizing:border-box!important;background:#15161c!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 14px 44px rgba(0,0,0,.65)!important;animation:mfTileIn .38s cubic-bezier(.2,.9,.25,1) both!important}
 }
+/* ===== method page: clean, crisp, no grime ===== */
+html body:has(#optView.show) #mfSnow{display:none!important}
+html body #optView,html body #optView *{-webkit-text-stroke:0!important;text-shadow:none!important}
+html body #optView .opt{background:#121318!important;background-image:none!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
+html body #optView .opt::before,html body #optView .opt::after{display:none!important}
+html body #optView .opt-head{border-bottom:1px solid rgba(255,255,255,.08)!important}
+html body #optView :is(.opt-drop,.opt-stats,.opt-cr,.opt-tt-f,#optEng>button,.opt-tt-sub){background:#181a20!important;background-image:none!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
+html body #optView .opt-drop{border:1.5px dashed rgba(255,255,255,.28)!important}
+html body #optView .opt-drop.has{border:1.5px solid #34d399!important;background:#14201c!important}
+html body #optView .opt-drop .opt-ic{background:#23262e!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important}
+html body #optView .opt-drop.has .opt-ic{background:#1d3a30!important;border-color:#34d399!important}
+html body #optView #optEng>button.on{background:#20232b!important;border:1.5px solid #f6f1e3!important}
+html body #optView #optEng>button.on::before{border-color:#f6f1e3!important;box-shadow:none!important}
+html body #optView #optEng .eng-for{background:none!important;border:1px solid rgba(255,255,255,.28)!important;color:#d6d9e2!important;opacity:1!important}
+html body #optView #optEng>button.on .eng-for{border-color:#f6f1e3!important;color:#fff!important}
+html body #optView .opt-tt-f:focus-within{border-color:#f6f1e3!important;box-shadow:none!important}
+html body #optView .opt-tt.ok .opt-tt-f{border-color:#34d399!important;background:#14201c!important}
+html body #optView .opt-tt-sub{border-left:3px solid #f6f1e3!important}
+html body #optView .opt-stat small,html body #optView .opt-tt>label,html body #optView .opt-q-lab{color:#b9bdc9!important;opacity:1!important}
+html body #optView #optTt #optTtHint{color:#b9bdc9!important}
+html body #optView #optTt.ok #optTtHint{color:#4ade80!important}
+html body #optView #optTt.need #optTtHint,html body #optView #optTt.bad #optTtHint{color:#fbbf24!important}
+html body #optView .opt-stat strong{color:#fff!important}
+html body #optView .opt-go:disabled{background:#1c1e25!important;color:#8e93a1!important;border:1px solid rgba(255,255,255,.1)!important}
+html body #optView .opt-go:not(:disabled){background:#f6f1e3!important;color:#0f1013!important;border:0!important}
+html body #optView .opt-plan{background:#16181e!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
+html body #optView #optTitle,html body #optView .opt-hero h2{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
+html body #optView .opt-stat{background:none!important}
+html body #optView#optView #optMain>.op-col .opt-go,html body #optView .opt-go{position:static!important;box-shadow:none!important}
+@media (max-width:699px){html body #optView .opt-stat small{font-size:10.5px!important}
+html body #optView .opt-drop::before,html body #optView .opt-drop::after{grid-column:2!important;grid-row:3!important;position:static!important;inset:auto!important;width:auto!important;height:auto!important;margin:0!important;white-space:nowrap!important;letter-spacing:.04em!important;font-size:10.5px!important;text-align:left!important;justify-self:start!important;background:none!important}}
 /* search */
 #mfSearch{display:none!important;position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;z-index:400!important}
 html.mf-search-open #mfSearch{display:block!important}
