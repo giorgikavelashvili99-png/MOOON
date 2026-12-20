@@ -41658,6 +41658,42 @@ html.mf-search-open #mfSearch#mfSearch .mf-r:active{transform:none!important;bac
 html body #optView :is(button,summary,label,a,.opt-drop,.opt-pill):is(:hover,:active,:focus,:focus-visible,.on,.has,.sel){transform:none!important;scale:none!important}
 html body #optView :is(button,summary,label,a,.opt-drop,.opt-pill){transition:background-color .15s,border-color .15s,color .15s,opacity .15s!important}
 html body :is(#hzBar,#hzMenu) :is(button,a):is(:hover,:active,:focus-visible){transform:none!important;scale:none!important}
+/* ===== Method page: proper animation (transform + opacity only) + translated labels ===== */
+@keyframes mfUp{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+@keyframes mfIcUp{0%{opacity:.3;transform:translate3d(0,4px,0)}55%{opacity:1;transform:translate3d(0,-2px,0)}100%{opacity:1;transform:none}}
+@keyframes mfDescA{from{opacity:0}to{opacity:1}}
+@keyframes mfDescB{from{opacity:0}to{opacity:1}}
+@keyframes mfPriceA{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+@keyframes mfPriceB{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+html body #optView.show #optMain .op-col>:not(#optProg):not(#mfEngDesc){animation:mfUp .55s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0)*60ms)}
+html body #optView #mfEngDesc{animation:mfDescA .4s cubic-bezier(.2,.9,.25,1) both}
+html body #optView #mfEngDesc.db{animation-name:mfDescB}
+html body #optView#optView #optEng>button{transition:background-color .3s ease,border-color .3s ease,color .3s ease!important}
+html body #optView#optView #optEng>button .eng-ic,html body #optView#optView #optEng>button .eng-top b{animation:none!important;transform:none!important}
+html body #optView .opt-drop.has b#optName,html body #optView .opt-drop.has #optHint,html body #optView .opt-drop.has .mf-pick{animation:mfUp .45s cubic-bezier(.2,.9,.25,1) both}
+html body #optView #optCrCost{animation:mfPriceA .45s cubic-bezier(.2,.9,.25,1) both}
+html body #optView #optCrCost.pb{animation-name:mfPriceB}
+html body #optView .opt-go:not(:disabled){animation:mfUp .45s cubic-bezier(.2,.9,.25,1) both}
+html[lang="ka"] body #optView .opt-drop.has::after{content:"✓ მზადაა"!important}
+html[lang="en"] body #optView .opt-drop.has::after{content:"✓ Ready"!important}
+html[lang="ru"] body #optView .opt-drop.has::after{content:"✓ Готово"!important}
+html body #optView #mfEngDesc{flex-direction:column!important;flex-wrap:nowrap!important;gap:3px!important;min-height:48px!important;justify-content:center!important}
+html body #optView #mfEngDesc b{white-space:nowrap!important}
+/* notice / progress card floats on every screen width: the page never changes size */
+html body #optView #optProg:not([style*="none"]){position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;margin:0 auto!important;width:min(560px,calc(100vw - 20px))!important;max-width:none!important;max-height:52vh!important;overflow:auto!important;z-index:245!important;padding:14px!important;border-radius:20px!important;gap:10px!important;box-sizing:border-box!important;background:#15161c!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 14px 44px rgba(0,0,0,.65)!important;order:0!important;grid-column:auto!important;animation:mfTileIn .38s cubic-bezier(.2,.9,.25,1) both!important}
+html body #optView #optProg.mf-note .opt-pct,html body #optView #optProg.mf-note .opt-track{display:none!important}
+html body #optView #optProg.mf-note{padding:12px!important;gap:0!important}
+html body #optView #optProg.mf-note #optMsg{margin:0!important}
+html body #optView .opt-stats,html body #optView .opt-drop:not(.has)~.opt-stats,html body #optView .opt-drop.has~.opt-stats{height:76px!important;min-height:76px!important}
+html body #optView #oRes{display:flex!important;flex-direction:column!important;gap:1px!important;line-height:1.15!important;overflow:hidden!important}
+html body #optView #oRes .rl{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:13px!important;line-height:16px!important;color:#fff!important}
+html body #optView #oRes .rs{font-size:10.5px!important;line-height:13px!important;color:#9a9eab!important}
+html body #optView#optView #optEng{position:relative!important}
+html body #optView#optView #mfEngCells{position:absolute!important;inset:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;pointer-events:none!important}
+html body #optView#optView #mfEngCells i{display:block!important;background:#151619!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:20px!important}
+html body #optView#optView #mfEngSel{position:absolute!important;top:0!important;left:0!important;width:calc((100% - 16px)/3)!important;height:100%!important;border-radius:20px!important;background:#f4f4f5!important;transform:translateX(calc(var(--k,0)*(100% + 8px)))!important;transition:transform .45s cubic-bezier(.3,1.2,.4,1)!important;pointer-events:none!important}
+html body #optView#optView #optEng>button,html body #optView#optView #optEng>button.on,html body #optView#optView #optEng>button[data-eng]{position:relative!important;z-index:2!important;background:transparent!important;border:0!important;transition:color .3s ease!important}
+html body #optView#optView #optEng>button.on{color:#0f1013!important}
 /* search */
 #mfSearch{display:none!important;position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;z-index:400!important}
 html.mf-search-open #mfSearch{display:block!important}
@@ -41727,9 +41763,9 @@ function centerIcons(){$$('#mfDock svg,#mfSheet .mf-ci svg,#mfSheet .mf-lri svg,
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function norm(s){return String(s||'').toLowerCase().replace(/ё/g,'е').normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 var T={
-ka:{home:'მთავარი',optimizer:'მეთოდი',checker:'ჩექერი',plans:'გეგმა',more:'მეტი',prices:'კრედიტების ფასები',pricesNA:'ფასები გამოჩნდება შესვლის შემდეგ',pick:'ვიდეოს არჩევა',change:'შეცვლა',pc:'კომპიუტერი',quality:'ხარისხი',community:'საზოგადოება',transfer:'გადაგზავნა',audio:'აუდიო',stems:'სტემები',compress:'შეკუმშვა',format:'ფორმატი',tools:'ხელსაწყოები',studio:'სტუდიო',help:'დახმარება',contact:'კონტაქტი',menu:'მენიუ',lang:'ენა',account:'ანგარიში',ph:'მოძებნე ყველაფერი საიტზე…',quick:'სწრაფი გადასვლა',pages:'გვერდები',found:'ნაპოვნია საიტზე',none:'ვერაფერი მოიძებნა',hint:'სცადე სხვა სიტყვა ან მოკლე ფრაზა',close:'დახურვა',page:'გვერდი',order:'შეკვეთა',upload:'ატვირთვა',rules:'წესები',terms:'მომსახურების პირობები',privacy:'კონფიდენციალურობა',refund:'თანხის დაბრუნება'},
-en:{home:'Home',optimizer:'Method',checker:'Checker',plans:'Plan',more:'More',prices:'Credit prices',pricesNA:'Prices appear after you sign in',pick:'Choose video',change:'Change',pc:'Computer',quality:'Quality',community:'Community',transfer:'Transfer',audio:'Audio',stems:'Stems',compress:'Compress',format:'Format',tools:'Tools',studio:'Studio',help:'Help',contact:'Contact',menu:'Menu',lang:'Language',account:'Account',ph:'Search everything on the site…',quick:'Quick links',pages:'Pages',found:'Found on the site',none:'Nothing found',hint:'Try another word or a shorter phrase',close:'Close',page:'Page',order:'Order',upload:'Upload',rules:'Rules',terms:'Terms of Service',privacy:'Privacy Policy',refund:'Refund Policy'},
-ru:{home:'Главная',optimizer:'Метод',checker:'Чекер',plans:'План',more:'Ещё',prices:'Цены кредитов',pricesNA:'Цены появятся после входа',pick:'Выбрать видео',change:'Изменить',pc:'Компьютер',quality:'Качество',community:'Сообщество',transfer:'Передача',audio:'Аудио',stems:'Стемы',compress:'Сжатие',format:'Формат',tools:'Инструменты',studio:'Студия',help:'Помощь',contact:'Контакты',menu:'Меню',lang:'Язык',account:'Аккаунт',ph:'Искать всё на сайте…',quick:'Быстрый переход',pages:'Страницы',found:'Найдено на сайте',none:'Ничего не найдено',hint:'Попробуйте другое слово или короче',close:'Закрыть',page:'Страница',order:'Заказ',upload:'Загрузка',rules:'Правила',terms:'Условия использования',privacy:'Конфиденциальность',refund:'Возврат средств'}};
+ka:{home:'მთავარი',optimizer:'მეთოდი',checker:'ჩექერი',plans:'გეგმა',more:'მეტი',prices:'კრედიტების ფასები',pricesNA:'ფასები გამოჩნდება შესვლის შემდეგ',pick:'ვიდეოს არჩევა',change:'შეცვლა',pc:'კომპიუტერი',mob:'ანდროიდი · iOS',e61:'HDR ვიდეოებისთვის',e51:'SDR ვიდეოებისთვის',e71:'TikTok-ის აპისთვის',quality:'ხარისხი',community:'საზოგადოება',transfer:'გადაგზავნა',audio:'აუდიო',stems:'სტემები',compress:'შეკუმშვა',format:'ფორმატი',tools:'ხელსაწყოები',studio:'სტუდიო',help:'დახმარება',contact:'კონტაქტი',menu:'მენიუ',lang:'ენა',account:'ანგარიში',ph:'მოძებნე ყველაფერი საიტზე…',quick:'სწრაფი გადასვლა',pages:'გვერდები',found:'ნაპოვნია საიტზე',none:'ვერაფერი მოიძებნა',hint:'სცადე სხვა სიტყვა ან მოკლე ფრაზა',close:'დახურვა',page:'გვერდი',order:'შეკვეთა',upload:'ატვირთვა',rules:'წესები',terms:'მომსახურების პირობები',privacy:'კონფიდენციალურობა',refund:'თანხის დაბრუნება'},
+en:{home:'Home',optimizer:'Method',checker:'Checker',plans:'Plan',more:'More',prices:'Credit prices',pricesNA:'Prices appear after you sign in',pick:'Choose video',change:'Change',pc:'Computer',mob:'Android · iOS',e61:'For HDR videos',e51:'For SDR videos',e71:'Works for the TikTok app',quality:'Quality',community:'Community',transfer:'Transfer',audio:'Audio',stems:'Stems',compress:'Compress',format:'Format',tools:'Tools',studio:'Studio',help:'Help',contact:'Contact',menu:'Menu',lang:'Language',account:'Account',ph:'Search everything on the site…',quick:'Quick links',pages:'Pages',found:'Found on the site',none:'Nothing found',hint:'Try another word or a shorter phrase',close:'Close',page:'Page',order:'Order',upload:'Upload',rules:'Rules',terms:'Terms of Service',privacy:'Privacy Policy',refund:'Refund Policy'},
+ru:{home:'Главная',optimizer:'Метод',checker:'Чекер',plans:'План',more:'Ещё',prices:'Цены кредитов',pricesNA:'Цены появятся после входа',pick:'Выбрать видео',change:'Изменить',pc:'Компьютер',mob:'Android · iOS',e61:'Для HDR-видео',e51:'Для SDR-видео',e71:'Работает в приложении TikTok',quality:'Качество',community:'Сообщество',transfer:'Передача',audio:'Аудио',stems:'Стемы',compress:'Сжатие',format:'Формат',tools:'Инструменты',studio:'Студия',help:'Помощь',contact:'Контакты',menu:'Меню',lang:'Язык',account:'Аккаунт',ph:'Искать всё на сайте…',quick:'Быстрый переход',pages:'Страницы',found:'Найдено на сайте',none:'Ничего не найдено',hint:'Попробуйте другое слово или короче',close:'Закрыть',page:'Страница',order:'Заказ',upload:'Загрузка',rules:'Правила',terms:'Условия использования',privacy:'Конфиденциальность',refund:'Возврат средств'}};
 var KW={home:'home main მთავარი главная',optimizer:'method optimizer metodi მეთოდი ოპტიმიზერი метод оптимизатор',checker:'checker chekeri ჩექერი tiktok чекер',plans:'plan plans premium pricing price გეგმა გეგმები პრემიუმი ფასი план тариф цена',quality:'quality ხარისხი качество 4k 60fps',community:'community chat საზოგადოება сообщество комментარი',transfer:'transfer send file გადაგზავნა ტრანსფერი передача',audio:'audio sound აუდიო ხმა аудио',stems:'stems music vocal სტემები მუსიკა стемы',compress:'compress shrink size შეკუმშვა сжатие',format:'format convert ფორმატი формат конвертер',tools:'tools topaz video ai download ხელსაწყოები инструменты',studio:'studio upload სტუდია студия',help:'help support faq დახმარება помощь',contact:'contact discord telegram კონტაქტი контакты',order:'order buy edit შეკვეთა დაკვეთა ედიტი заказ купить',upload:'upload ატვირთვა загрузка',rules:'rules წესები правила',account:'account login sign in discord telegram tiktok ანგარიში შესვლა ავტორიზაცია вход аккаунт',terms:'terms conditions პირობები условия',privacy:'privacy policy კონფიდენციალურობა конфиденциальность',refund:'refund money back დაბრუნება возврат'};
 var ORDER=['home','optimizer','checker','plans'];
 var MORE=['prices','rules','terms','privacy','refund'];
@@ -41889,12 +41925,17 @@ function fixOpt(){
  var tkSvg=$('#optTt .opt-tt-f svg');
  var b71=eng.querySelector('button[data-eng="71"] .eng-ic');
  if(b71&&tkSvg&&!b71.getAttribute('data-tk')){b71.innerHTML='<svg viewBox="'+(tkSvg.getAttribute('viewBox')||'0 0 24 24')+'" aria-hidden="true">'+tkSvg.innerHTML+'</svg>';b71.setAttribute('data-tk','1')}
+ if(!$('#mfEngSel')){var cl=d.createElement('div');cl.id='mfEngCells';cl.innerHTML='<i></i><i></i><i></i>';var sl=d.createElement('div');sl.id='mfEngSel';eng.insertBefore(sl,eng.firstChild);eng.insertBefore(cl,eng.firstChild)}
+ [].forEach.call(eng.querySelectorAll('button'),function(b,i){if(b.classList.contains('on'))eng.style.setProperty('--k',i)});
  var ds=$('#mfEngDesc');if(!ds){ds=d.createElement('div');ds.id='mfEngDesc';eng.insertAdjacentElement('afterend',ds)}
  var on=eng.querySelector('button.on')||eng.querySelector('button'),fo=on&&on.querySelector('.eng-for'),id=on&&on.getAttribute('data-eng');
  var ck='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
- var dv=id==='61'?[T[L].pc]:['Android · iOS'];
- var html='<b>'+esc(fo?fo.textContent:'')+'</b>'+dv.map(function(x){return '<span class="mf-ck">'+ck+esc(x)+'</span>'}).join('');
- if(ds.getAttribute('data-h')!==html){ds.innerHTML=html;ds.setAttribute('data-h',html)}
+ var dv=id==='61'?[T[L].pc]:id==='71'?[T[L].mob+' · 1080p · 60 fps']:[T[L].mob];
+ var html='<b>'+esc(T[L]['e'+id]||(fo?fo.textContent:''))+'</b>'+dv.map(function(x){return '<span class="mf-ck">'+ck+esc(x)+'</span>'}).join('');
+ if(ds.getAttribute('data-h')!==html){ds.innerHTML=html;ds.setAttribute('data-h',html);ds.classList.toggle('db')}
+ ['#optEng','.opt-drop','.opt-stats','#optTt','#optQuota','#optGo'].forEach(function(s,i){var e=$(s);if(e&&e.getAttribute('data-i')!==String(i)){e.setAttribute('data-i',i);e.style.setProperty('--i',i)}});
+ var pr=$('#optCrCost');if(pr&&!pr.__mfo){pr.__mfo=1;new MutationObserver(function(){pr.classList.toggle('pb')}).observe(pr,{childList:true,characterData:true,subtree:true})}
+ var pg=$('#optProg'),mm=$('#optMsg');if(pg&&mm)pg.classList.toggle('mf-note',mm.classList.contains('err'));
  var pk=drop.querySelector('.mf-pick');if(!pk){pk=d.createElement('span');pk.className='mf-pick';drop.appendChild(pk)}
  var tx=drop.classList.contains('has')?T[L].change:T[L].pick;if(pk.textContent!==tx)pk.textContent=tx;
 }
