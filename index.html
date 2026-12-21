@@ -1,6 +1,94 @@
 <!DOCTYPE html>
 <html lang="ka">
-<head><style>@layer mf4k;</style><style>@layer mxfinal;</style><style id="mx-final">/* =====================================================================
+<head>
+<script id="moon-perf">
+(function(){
+var R=document.documentElement,until=0,timer=0,held=[],vids=[];
+function busy(){return performance.now()<until}
+function menuOpen(){return R.classList.contains('hz-menu-open')}
+/* 1. გვერდის მასშტაბის დამკვირვებლები გადასვლის დროს იცდიან */
+var MO=window.MutationObserver;
+if(MO)window.MutationObserver=class extends MO{
+ constructor(cb){
+  var q=[],wait=false,heavy=false,self;
+  super(function(r){
+   if(!heavy||(!busy()&&!wait))return cb.call(self,r,self);
+   for(var i=0;i<r.length;i++)q.push(r[i]);
+   if(!wait){wait=true;held.push(function(){wait=false;var a=q.splice(0);if(a.length)cb.call(self,a,self)})}
+  });
+  self=this;this._q=q;
+  this._mark=function(t,o){if((t===R||t===document.body)&&o&&o.subtree&&(o.childList||o.characterData))heavy=true};
+ }
+ observe(t,o){this._mark(t,o);super.observe(t,o)}
+ disconnect(){this._q.length=0;super.disconnect()}
+ takeRecords(){return this._q.splice(0).concat(super.takeRecords())}
+};
+/* 2. ეკრანს მიღმა მყოფი უსასრულო ანიმაციები და ვიდეოები ჩერდება */
+var io=window.IntersectionObserver&&new IntersectionObserver(function(es){es.forEach(function(e){
+ var t=e.target,off=!e.isIntersecting;
+ if(t.tagName==='VIDEO'){
+  if(off&&!t.paused){t.pause();t._pfOff=1}else if(!off&&t._pfOff){t._pfOff=0;t.play().catch(function(){})}
+ }else t.toggleAttribute('data-pf-off',off);
+})},{rootMargin:'120px'});
+var seen=new WeakSet();
+function loops(){return (document.getAnimations?document.getAnimations():[]).filter(function(a){
+ var e=a.effect;return a.animationName&&e&&e.target&&e.getTiming().iterations===Infinity})}
+function watch(el){if(io&&el&&!seen.has(el)){seen.add(el);io.observe(el)}}
+function scan(){if(document.hidden||busy())return;loops().forEach(function(a){watch(a.effect.target)});document.querySelectorAll('video').forEach(watch)}
+/* 3. ღილაკზე დაჭერისას ფონი წამიერად ისვენებს */
+function end(){
+ if(busy()){timer=setTimeout(end,until-performance.now()+10);return}
+ if(menuOpen()){held.splice(0).forEach(function(f,i){setTimeout(f,i*8)});timer=setTimeout(end,200);return}
+ timer=0;
+ document.querySelectorAll('[data-pf]').forEach(function(e){e.removeAttribute('data-pf')});
+ vids.splice(0).forEach(function(v){if(!v._pfOff)v.play().catch(function(){})});
+ held.splice(0).forEach(function(f,i){setTimeout(f,i*8)});
+}
+function hit(){
+ var first=!timer;until=performance.now()+700;
+ if(!first)return;
+ loops().forEach(function(a){var t=a.effect.target;if(!t.closest('#hzMenu,.hz-scrim'))t.setAttribute('data-pf','')});
+ document.querySelectorAll('video').forEach(function(v){if(!v.paused&&!v.controls){v.pause();vids.push(v)}});
+ timer=setTimeout(end,710);
+}
+addEventListener('click',function(e){
+ if(e.target.closest&&e.target.closest('#hzMenuBtn,.hz-scrim,.mn-link,[data-mn],[data-hz-go],[data-go],#hzMenu a,#hzMenu button'))hit();
+},true);
+addEventListener('load',function(){scan();setInterval(scan,3000)});
+})();
+</script>
+<style id="moon-perf-css">
+@layer moon-perf-top{
+@media (min-width:700px){
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optMain{height:auto!important;max-height:none!important;overflow:visible!important;align-items:stretch!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .op-col{display:flex!important;flex-direction:column!important;gap:14px!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .op-col>*{margin-top:0!important;margin-bottom:0!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optDrop{flex:1 1 auto!important;justify-content:center!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optGo{margin-top:auto!important;min-height:64px!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optProg:not([style*="none"]){position:static!important;transform:none!important;inset:auto!important;grid-column:1 / -1!important;width:100%!important;max-width:none!important;margin:6px 0 0!important;box-sizing:border-box!important}
+}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:0!important;padding:14px 6px!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt-stat{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:center!important;text-align:center!important;gap:6px!important;margin:0!important;padding:0 8px!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt-stat+.opt-stat{border-left:1px solid rgba(255,255,255,.09)!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt-stat small{font-size:12px!important;line-height:16px!important;margin:0!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt-stat strong{font-size:16px!important;line-height:20px!important;margin:0!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .eng-for{text-transform:none!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optTtHint{display:block!important;font-size:13px!important;line-height:1.5!important;margin-top:8px!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt-tt-sub{border:1px solid rgba(255,255,255,.1)!important;border-radius:14px!important;padding:12px 14px!important;font-size:13px!important;line-height:1.6!important;text-align:center!important;overflow-wrap:anywhere!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt-tt-sub a{display:inline-block!important;margin-top:4px!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optProg .opt-msg{line-height:1.6!important;text-align:center!important;overflow-wrap:anywhere!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optProg .opt-dlrow{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important;gap:12px!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optProg .opt-dl:not([style*="none"]),html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optProg .opt-tut{height:56px!important;margin:0!important}
+}
+@layer moon-perf-top{html body .hz-scrim.hz-scrim,html body #hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html body #hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu#hzMenu{will-change:transform,opacity,filter;contain:layout style}}
+[data-pf],[data-pf]::before,[data-pf]::after,[data-pf-off],[data-pf-off]::before,[data-pf-off]::after{animation-play-state:paused!important}
+a,button,[role=button]{touch-action:manipulation}
+@layer moon-perf-top{
+@media (min-width:700px){html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .op-col{align-self:stretch!important}html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optDrop{flex:1 1 auto!important}}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optProg:not([style*="none"]){position:static!important;transform:none!important;inset:auto!important;width:100%!important;max-width:none!important;margin:6px 0 0!important;box-sizing:border-box!important}
+}
+</style>
+<style>@layer mf4k;</style><style>@layer mxfinal;</style><style id="mx-final">/* =====================================================================
    MF4K · optimizer card — final design layer (mxfinal)
    Declared FIRST in <head>, so its !important beats every other layer.
    Only styles. No markup / JS / ids are changed.
