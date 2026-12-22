@@ -44,7 +44,7 @@ function end(){
  vids.splice(0).forEach(function(v){if(!v._pfOff)v.play().catch(function(){})});
  held.splice(0).forEach(function(f,i){setTimeout(f,i*8)});
 }
-function hit(){
+function hit(){return;
  var first=!timer;until=performance.now()+700;
  if(!first)return;
  cache.forEach(function(a){var t=a.effect&&a.effect.target;if(t&&!t.closest('#hzMenu,.hz-scrim'))t.setAttribute('data-pf','')});
@@ -27369,7 +27369,7 @@ html.mo-veil body .pricing-cards.pc-scroll-mode .pc-slide.pc-slide.mo-lit > .pc-
 #hzBar,#hzMenu,#hzScrim{--hz-bg:#06080e;--hz-line:#111827;--hz-bd:#19233b;--hz-tile:#172035;--hz-tx:#f5f5f5;--hz-dim:#a3a3a3;--hz-faint:#8a8a8a;--hz-lime:#a3e635;
   --hz-font:MoonKa,var(--moon-lat),'GateSans','BPGAcademiuriU',sans-serif;--hz-h:64px}
 html body #mnBar,html body #siteMenu,html body #siteMenuScrim{display:none!important}
-.hz-bar{position:fixed;top:0;left:0;right:0;z-index:247;background:var(--hz-bg);border-bottom:1px solid var(--hz-line);font-family:MoonKa,var(--hz-font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.hz-bar{position:fixed;top:0;left:0;right:0;z-index:250;background:var(--hz-bg);border-bottom:1px solid var(--hz-line);font-family:MoonKa,var(--hz-font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 @media (min-width:901px){.hz-bar,.hz-menu,.hz-scrim,.hz-spacer{zoom:.869565}}
 .hz-spacer{height:65px}
 @media (max-width:1023px){.hz-spacer{height:67px}}
@@ -40610,31 +40610,6 @@ html body #optView#optView .opt-cr .cr-tbl summary{cursor:pointer!important}
     e.preventDefault(); e.stopPropagation(); open(s.parentElement);
   },true);
 })();</script>
-<script id="mf-navbar-js">(function(){
-  var nav=document.getElementById('hzLinks'); if(!nav) return;
-  var bar=document.createElement('i'); bar.className='mf-navbar mf-pre'; bar.setAttribute('aria-hidden','true'); nav.appendChild(bar);
-  var first=true, raf=0;
-  function place(){
-    raf=0;
-    var a=nav.querySelector('.hz-link.is-active');
-    if(!a||!a.offsetWidth||nav.offsetWidth===0){ if(bar.classList.contains('mf-in')) bar.classList.remove('mf-in'); return; }
-    var x=a.offsetLeft+14, w=Math.max(8,a.offsetWidth-28), y=a.offsetTop+a.offsetHeight+2;
-    bar.style.top=y+'px';
-    if(first){ bar.classList.add('mf-pre'); }
-    bar.style.transform='translate3d('+x+'px,0,0) scaleX('+(w/100)+')';
-    if(first){ void bar.offsetWidth; bar.classList.remove('mf-pre'); first=false; }
-    if(!bar.classList.contains('mf-in')) bar.classList.add('mf-in');
-  }
-  function sched(){ if(!raf) raf=requestAnimationFrame(place); }
-  new MutationObserver(sched).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
-  addEventListener('resize',sched,{passive:true});
-  if(window.ResizeObserver){ var ro=new ResizeObserver(sched); ro.observe(nav); [].forEach.call(nav.querySelectorAll('.hz-link'),function(l){ro.observe(l)}); }
-  var hz=document.getElementById('hzBar'); if(hz) new MutationObserver(sched).observe(hz,{attributes:true,attributeFilter:['class']});
-  addEventListener('load',sched); addEventListener('orientationchange',function(){setTimeout(sched,350)});
-  if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',sched);
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){first=true;sched()});
-  setTimeout(sched,300); sched();
-})();</script>
 <style id="m4-home-css">
 #m4Home{max-width:1000px;margin:0 auto;padding:22px 0 8px;font-family:'M4Geo',MoonKa,Inter,system-ui,sans-serif;color:#f4f4f5}
 #m4Home *{box-sizing:border-box;letter-spacing:0!important;font-family:'M4Geo',MoonKa,Inter,system-ui,sans-serif}
@@ -42267,7 +42242,9 @@ document.documentElement.addEventListener('mouseleave',off);
 }</style>
 <script id="moon-menu-fast">(function(){var h=document.documentElement,was=false;function f(){var on=h.classList.contains('hz-menu-open');if(on===was)return;was=on;
 document.querySelectorAll('#hzMenu,#hzMenuBtn,#hzBar,#mfAcctLang,.hz-scrim,.hz-menu,.hz-menubtn').forEach(function(e){e.classList.toggle('mopen',on)});
-h.style.overflow=document.body.style.overflow=on?'hidden':''}
+if(!matchMedia('(pointer:coarse)').matches)h.style.overflow=on?'hidden':''}
+/* touch: block page scroll without re-laying out the whole page */
+document.addEventListener('touchmove',function(e){if(!was)return;var t=e.target.closest&&e.target.closest('#hzMenu .hzm-scroll');if(t&&t.scrollHeight>t.clientHeight)return;if(e.cancelable&&e.target.closest('#hzMenu,.hz-scrim,#hzBar'))e.preventDefault()},{passive:false});
 new MutationObserver(f).observe(h,{attributes:true,attributeFilter:['class']});f()})();</script>
 <script id="moon-lite-test">(function(){if(!/[?&]lite\b/.test(location.search))return;
 var st=document.createElement('style');st.textContent='#mfSnow,.moon-ring,#m4Home video{display:none!important}*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';document.head.appendChild(st);
@@ -42302,7 +42279,8 @@ var m=document.getElementById('hzMenu');
   set('animation','none'); set('visibility','visible'); set('will-change','transform,opacity');
   set('transition','opacity .2s ease,transform .26s cubic-bezier(.22,.8,.3,1)');
   if(n.id==='hzMenu') set('filter','none');
-  function sync(){ var on=n.classList.contains('mopen'); n.inert=!on; set('pointer-events',on?'auto':'none'); }
+  function sync(){ var on=n.classList.contains('mopen'); n.inert=!on; set('pointer-events',on?'auto':'none');
+    set('transition',on?'opacity .2s ease,transform .26s cubic-bezier(.22,.8,.3,1)':'none'); set('visibility',on?'visible':'hidden'); set('opacity',on?'1':'0'); }
   sync(); new MutationObserver(sync).observe(n,{attributes:true,attributeFilter:['class']});
 });
 var v=document.getElementById('communityView'); if(!v) return;
@@ -42316,5 +42294,34 @@ function later(){ v.style.removeProperty('bottom'); setTimeout(fit,60); setTimeo
 new MutationObserver(function(){ var s=v.classList.contains('show'); if(s!==v.__s){ v.__s=s; later(); } }).observe(v,{attributes:true,attributeFilter:['class']});
 addEventListener('resize',later); later();
 })();</script>
+<style id="mf-nav-underline">
+/* the underline is part of the active link itself, so it cannot drift away from it */
+@media (min-width:1024px){
+html body #hzBar#hzBar #hzLinks .hz-link.is-active::after{content:""!important;display:block!important;position:absolute!important;left:8px!important;right:8px!important;top:auto!important;bottom:-4px!important;width:auto!important;height:2px!important;margin:0!important;border:0!important;border-radius:2px!important;background:#fff!important;box-shadow:0 0 10px rgba(255,255,255,.5)!important;opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important;animation:none!important;pointer-events:none!important}
+}
+</style>
+<style id="mf-cm-rotate-css">
+html body #communityView#communityView.show,html body #communityView#communityView.show .cm-list{contain:none!important}
+</style>
+<script id="mf-cm-rotate">(function(){
+var v=document.getElementById('communityView'); if(!v) return;
+var w=innerWidth, timers=[];
+function redraw(){
+  if(!v.classList.contains('show')) return;
+  var l=document.getElementById('cmList'), atEnd=l&&l.scrollHeight-l.scrollTop-l.clientHeight<80, y=l?l.scrollTop:0;
+  var r=document.documentElement.style; r.removeProperty('--cm-kb'); r.removeProperty('--cm-fix');
+  /* iOS Safari can keep the old orientation painted: rebuild the layer once */
+  v.style.display='none'; void v.offsetHeight; v.style.removeProperty('display');
+  if(l) l.scrollTop=atEnd?l.scrollHeight:y;
+  dispatchEvent(new Event('resize')); /* width is unchanged now, so this does not loop */
+}
+function check(){
+  if(innerWidth===w) return; w=innerWidth;
+  timers.forEach(clearTimeout); timers=[250,700,1500].map(function(t){return setTimeout(redraw,t);});
+}
+addEventListener('resize',check,{passive:true});
+addEventListener('orientationchange',function(){setTimeout(check,100);setTimeout(check,500);});
+})();</script>
+<style id="moon-nav-noflicker">html{scrollbar-gutter:stable}</style>
 </body>
 </html>
