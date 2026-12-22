@@ -2,6 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* TikTok: index.html-იდან დაწყებული შესვლის დაბრუნება მთავარ გვერდზე */
+(function(){
+  var q=new URLSearchParams(location.search),st=q.get('state'),rec=null;
+  try{rec=JSON.parse(localStorage.getItem('moon_tt')||'null')}catch(e){}
+  if(!st||!rec||rec.state!==st)return;
+  var p=new URLSearchParams({tt_state:st});
+  if(q.get('code'))p.set('tt_code',q.get('code'));
+  if(q.get('error'))p.set('tt_err',q.get('error'));
+  location.replace('/?'+p.toString());
+})();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TikTok Studio — MOONFULL4K</title>
 <meta name="description" content="Connect your TikTok account and send your finished video to TikTok straight from MOONFULL4K.">
