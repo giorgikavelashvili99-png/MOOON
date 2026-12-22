@@ -391,6 +391,19 @@ body.has-file .phone{cursor:pointer}
   #btnOut{grid-column:1/-1;width:100%!important;min-width:0!important}
 }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:opsz,wght@12..36,800;12..36,900&display=swap" rel="stylesheet">
+<style>
+.eyebrow{font-family:"TikTok Sans","Noto Sans",sans-serif!important;font-weight:900!important;font-size:clamp(36px,10.4vw,72px)!important;letter-spacing:-.025em!important;text-indent:0!important;background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important;text-shadow:-.045em -.025em 0 #25f4ee,.045em .025em 0 #fe2c55}
+.hero::after{content:"";display:block;width:64px;height:4px;border-radius:4px;margin:16px auto 0;background:linear-gradient(90deg,#25f4ee 50%,#fe2c55 50%)}
+select#priv{appearance:none;-webkit-appearance:none;padding-right:42px;background:#08080a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/18px!important}
+.sw input:checked{background:#25f4ee!important}.sw input:checked::after{background:#000!important}.sw input:disabled{opacity:.3}
+.dis{margin-top:18px;padding:4px 14px 6px;border:1px solid #2a2a33;border-radius:16px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:#25f4ee;flex:0 0 20px}
+.ck small{display:block;color:var(--faint);font-size:11px}
+.warn{color:var(--bad);font-size:12px;margin:10px 0 0}
+.pv-col.inline{order:0!important;margin-top:14px}
+</style>
 </head>
 <body>
 <div class="wrap" id="app">
@@ -448,11 +461,16 @@ body.has-file .phone{cursor:pointer}
               <select class="in" id="priv"></select></div>
             <div class="field"><label class="f" data-t="inter">Allow viewers to</label>
               <div class="tg">
-                <label class="sw"><span data-t="comment">Comment</span><input type="checkbox" id="tgC" checked></label>
-                <label class="sw"><span>Duet</span><input type="checkbox" id="tgD" checked></label>
-                <label class="sw"><span>Stitch</span><input type="checkbox" id="tgS" checked></label>
+                <label class="sw"><span data-t="comment">Comment</span><input type="checkbox" id="tgC"></label>
+                <label class="sw"><span>Duet</span><input type="checkbox" id="tgD"></label>
+                <label class="sw"><span>Stitch</span><input type="checkbox" id="tgS"></label>
               </div></div>
-            <p class="note"><span data-t="music">By sending, you agree to TikTok’s</span> <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>.</p>
+            <div class="dis"><label class="sw" style="border:0"><span data-t="disc">Disclose video content</span><input type="checkbox" id="tgX"></label>
+<div id="brandBox" hidden>
+<label class="ck"><input type="checkbox" id="ckOwn"><span><span data-t="own">Your brand</span><small data-t="ownS">You are promoting yourself or your own business</small></span></label>
+<label class="ck"><input type="checkbox" id="ckBr"><span><span data-t="br">Branded content</span><small data-t="brS">You are promoting another brand or a third party</small></span></label>
+<p class="note" id="lbl"></p></div></div>
+<p class="note"><span data-t="music">By sending, you agree to TikTok’s</span> <span id="bcp" hidden><a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Branded Content Policy</a> &amp; </span><a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>.</p>
           </div>
         </div></div>
       </section>
@@ -467,6 +485,7 @@ body.has-file .phone{cursor:pointer}
             <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbarWrap"><i id="pFill"></i></div>
             <div class="pmeta"><span id="pTxt">—</span><span id="pPct">0%</span></div>
           </div>
+          <p class="warn" id="why" hidden></p>
           <div class="msg" id="mSend" role="status"></div>
           <p class="note"><span data-t="agree">By continuing you agree to our</span> <a href="https://moonfull4k.xyz/terms.html" data-t="terms">Terms of Service</a> <span data-t="and">and</span> <a href="https://moonfull4k.xyz/privacy.html" data-t="privacy">Privacy Policy</a>.</p>
         </div></div>
@@ -510,7 +529,7 @@ var CFG={
 var SCOPE='user.info.basic,'+(CFG.mode==='publish'?'video.publish':'video.upload');
 
 var T={
-en:{r1:'Connect',r2:'Video',r3:'Details',r4:'Send',home:'Home',eyebrow:'MOON STUDIO',title:'<span>Send it to TikTok</span>',lead:'Connect your TikTok account, choose your finished video and send it to TikTok without leaving MOONFULL4K',
+en:{sel:'Select who can watch',disc:'Disclose video content',own:'Your brand',ownS:'You are promoting yourself or your own business',br:'Branded content',brS:'You are promoting another brand or a third party',lOwn:'Your video will be labeled “Promotional content”',lBr:'Your video will be labeled “Paid partnership”',wPriv:'Choose who can watch',wBrand:'Choose Your brand, Branded content, or both',wDur:'This video is longer than your TikTok account allows',wCr:'Could not load your TikTok settings. Reconnect and try again',slow:'It may take a few minutes to appear on your profile.',r1:'Connect',r2:'Video',r3:'Details',r4:'Send',home:'Home',eyebrow:'MOON STUDIO',title:'<span>Send it to TikTok</span>',lead:'Connect your TikTok account, choose your finished video and send it to TikTok without leaving MOONFULL4K',
 s1t:'Connect TikTok',s1s:'Log in with TikTok. We receive your public profile only, never your password',login:'Continue with TikTok',connected:'Connected',logout:'Disconnect',
 s2t:'Choose your video',s2s:'MP4, MOV or WebM, vertical 9:16 works best',drop:'Tap to choose or drop a video here',dropS:'Up to 4 GB',
 s3t:'Add details',s3s:'Write your caption and hashtags',cap:'Caption',capPh:'Describe your video… #moonfull4k',capH:'Hashtags and mentions are supported',
@@ -524,7 +543,7 @@ eInit:'TikTok did not accept the upload. Please try again.',eFail:'TikTok could 
 connecting:'Connecting to TikTok…',preparing:'Preparing upload…',uploading:'Uploading',processing:'TikTok is processing your video…',
 okUpload:'Done. Your video is in your TikTok inbox. Open the TikTok app and tap the notification to finish and post.',okPublish:'Done. Your video was posted to TikTok.',
 size:'MB',mins:'min',eUnaud:'MOONFULL4K is still waiting for TikTok’s approval for public posting. For now, posting only works for TikTok accounts set to private'},
-ka:{r1:'დაკავშირება',r2:'ვიდეო',r3:'დეტალები',r4:'გაგზავნა',home:'მთავარი',eyebrow:'MOON STUDIO',title:'<span>გააგზავნე TikTok-⁠ზე</span>',lead:'დააკავშირე TikTok ანგარიში, აირჩიე მზა ვიდეო და გააგზავნე TikTok-⁠ზე MOONFULL4K-დან გაუსვლელად',
+ka:{sel:'აირჩიე ვის შეუძლია ნახვა',disc:'ვიდეოს კომერციული შინაარსის მითითება',own:'შენი ბრენდი',ownS:'არეკლამებ საკუთარ თავს ან ბიზნესს',br:'ბრენდირებული კონტენტი',brS:'არეკლამებ სხვა ბრენდს ან მესამე მხარეს',lOwn:'ვიდეოს მიენიშნება „Promotional content“',lBr:'ვიდეოს მიენიშნება „Paid partnership“',wPriv:'აირჩიე ვის შეუძლია ნახვა',wBrand:'მონიშნე შენი ბრენდი, ბრენდირებული კონტენტი ან ორივე',wDur:'ვიდეო შენი TikTok ანგარიშის ლიმიტზე გრძელია',wCr:'TikTok პარამეტრები ვერ ჩაიტვირთა. დაუკავშირდი თავიდან',slow:'პროფილზე გამოჩენას შეიძლება რამდენიმე წუთი დასჭირდეს.',r1:'დაკავშირება',r2:'ვიდეო',r3:'დეტალები',r4:'გაგზავნა',home:'მთავარი',eyebrow:'MOON STUDIO',title:'<span>გააგზავნე TikTok-⁠ზე</span>',lead:'დააკავშირე TikTok ანგარიში, აირჩიე მზა ვიდეო და გააგზავნე TikTok-⁠ზე MOONFULL4K-დან გაუსვლელად',
 s1t:'TikTok-ის დაკავშირება',s1s:'შედი TikTok-ით. ვიღებთ მხოლოდ საჯარო პროფილს და არასოდეს პაროლს',login:'გაგრძელება TikTok-ით',connected:'დაკავშირებულია',logout:'გათიშვა',
 s2t:'აირჩიე ვიდეო',s2s:'MP4, MOV ან WebM. ვერტიკალური 9:16 საუკეთესოა',drop:'დააჭირე ასარჩევად ან ჩააგდე ვიდეო აქ',dropS:'4 GB-მდე',
 s3t:'დეტალები',s3s:'დაწერე აღწერა და ჰეშთეგები',cap:'აღწერა',capPh:'აღწერე შენი ვიდეო… #moonfull4k',capH:'ჰეშთეგები და ხსენებები მხარდაჭერილია',
@@ -573,12 +592,29 @@ function render(){
   $('n2').textContent=S.file?'':'2';
   $('c3').className='card '+(on&&S.file?'on':'lock');
   $('c4').className='card '+(S.sent?'done':(on&&S.file?'on':'lock'));$('n4').textContent=S.sent?'':'4';
-  $('btnSend').disabled=!(on&&S.file)||S.busy;
+  gate();
   document.body.classList.toggle('has-file',!!S.file);
   var cur=!on?1:(!S.file?2:(S.sent?5:3));
   document.querySelectorAll('#rail li').forEach(function(li){var n=+li.getAttribute('data-s');li.className=n<cur?'done':(n===cur?'on':'')});
   $('drop').hidden=!!S.file;$('fileBox').hidden=!S.file;
 }
+
+function gate(){
+  var x=$('tgX').checked,own=$('ckOwn').checked,br=$('ckBr').checked,w='';
+  $('brandBox').hidden=!x;$('bcp').hidden=!(x&&br);
+  $('lbl').textContent=br&&x?t('lBr'):(own&&x?t('lOwn'):'');
+  var only=$('priv').querySelector('option[value=SELF_ONLY]');
+  if(only){only.disabled=x&&br;if(only.disabled&&$('priv').value==='SELF_ONLY')$('priv').value=''}
+  var ph=$('priv').querySelector('option[value=""]');if(ph)ph.textContent=t('sel');
+  if(CFG.mode==='publish'&&S.sess&&S.file){
+    var max=S.creator&&S.creator.max_video_post_duration_sec;
+    if(!S.creator)w=t('wCr');else if(max&&vid.duration>max)w=t('wDur');
+    else if(!$('priv').value)w=t('wPriv');else if(x&&!own&&!br)w=t('wBrand');
+  }
+  $('why').textContent=w;$('why').hidden=!w;
+  $('btnSend').disabled=!(S.sess&&S.file)||S.busy||!!w;
+}
+['priv','tgX','ckOwn','ckBr'].forEach(function(i){$(i).addEventListener('change',gate)});
 
 /* ===== TikTok login ===== */
 function rnd(){var a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);return Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
@@ -617,13 +653,15 @@ function handleReturn(){
 function loadCreator(){
   if(CFG.mode!=='publish'||!S.sess)return;
   api('/creator').then(function(j){
-    S.creator=j;var sel=$('priv');sel.innerHTML='';
+    S.creator=j;var sel=$('priv');sel.innerHTML='<option value="" disabled selected></option>';
+    if(j.creator_nickname){$('uName').textContent=j.creator_nickname;S.sess.name=j.creator_nickname;save()}
     (j.privacy_level_options||['SELF_ONLY']).forEach(function(o){var op=document.createElement('option');op.value=o;
       op.textContent={PUBLIC_TO_EVERYONE:'Everyone',MUTUAL_FOLLOW_FRIENDS:'Friends',FOLLOWER_OF_CREATOR:'Followers',SELF_ONLY:'Only me'}[o]||o;sel.appendChild(op)});
-    $('tgC').checked=!j.comment_disabled;$('tgC').disabled=!!j.comment_disabled;
-    $('tgD').checked=!j.duet_disabled;$('tgD').disabled=!!j.duet_disabled;
-    $('tgS').checked=!j.stitch_disabled;$('tgS').disabled=!!j.stitch_disabled;
-  }).catch(function(){});
+    $('tgC').checked=false;$('tgC').disabled=!!j.comment_disabled;
+    $('tgD').checked=false;$('tgD').disabled=!!j.duet_disabled;
+    $('tgS').checked=false;$('tgS').disabled=!!j.stitch_disabled;
+    render();
+  }).catch(function(){S.creator=null;render()});
 }
 
 /* ===== file ===== */
@@ -649,7 +687,7 @@ function setFile(f){
   if(f.size>CFG.maxBytes){msg('mFile','err',t('eBig'));return}
   S.file=f;$('fName').textContent=f.name;$('fMeta').textContent=fmt(f.size);
   if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(f);
-  vid.onloadedmetadata=function(){if(isFinite(vid.duration)){var m=Math.floor(vid.duration/60),s=Math.round(vid.duration%60);$('fMeta').textContent=fmt(f.size)+' · '+m+':'+('0'+s).slice(-2)+(vid.videoWidth?' · '+vid.videoWidth+'×'+vid.videoHeight:'')}};
+  vid.onloadedmetadata=function(){if(isFinite(vid.duration)){var m=Math.floor(vid.duration/60),s=Math.round(vid.duration%60);$('fMeta').textContent=fmt(f.size)+' · '+m+':'+('0'+s).slice(-2)+(vid.videoWidth?' · '+vid.videoWidth+'×'+vid.videoHeight:'')}gate()};
   vid.src=objUrl;vid.hidden=false;$('phEmpty').hidden=true;$('phShade').hidden=false;$('phCap').hidden=false;$('phRail').hidden=false;
   var p=vid.play();if(p&&p.catch)p.catch(function(){syncPlay()});
   syncPlay();render();
@@ -685,7 +723,7 @@ $('btnSend').addEventListener('click',function(){
   var count=size<=CH?1:Math.floor(size/CH),csize=count===1?size:CH;
   S.busy=true;render();msg('mSend');$('prog').classList.add('show');setProg(0,t('preparing'));
   var body={size:size,chunk_size:csize,total_chunk_count:count,title:$('cap').value.trim()};
-  if(CFG.mode==='publish'){body.privacy_level=$('priv').value||'SELF_ONLY';body.disable_comment=!$('tgC').checked;body.disable_duet=!$('tgD').checked;body.disable_stitch=!$('tgS').checked}
+  if(CFG.mode==='publish'){body.privacy_level=$('priv').value;body.brand_organic_toggle=$('tgX').checked&&$('ckOwn').checked;body.brand_content_toggle=$('tgX').checked&&$('ckBr').checked;body.disable_comment=!$('tgC').checked;body.disable_duet=!$('tgD').checked;body.disable_stitch=!$('tgS').checked}
   api('/init',{json:body}).then(function(j){
     var up=j.upload_url,pid=j.publish_id,i=0,done=0;
     function next(){
@@ -695,7 +733,7 @@ $('btnSend').addEventListener('click',function(){
     }
     return next().then(function(){setProg(100,t('processing'));return pollStatus(pid,40)});
   }).then(function(){
-    setProg(100,'✓');msg('mSend','ok',t(CFG.mode==='publish'?'okPublish':'okUpload'));
+    setProg(100,'✓');msg('mSend','ok',t(CFG.mode==='publish'?'okPublish':'okUpload')+(CFG.mode==='publish'?' '+t('slow'):''));
     S.sent=true;render();
   }).catch(function(e){
     $('prog').classList.remove('show');
@@ -703,6 +741,10 @@ $('btnSend').addEventListener('click',function(){
   }).then(function(){S.busy=false;render()});
 });
 
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',gate)});
+var mq=matchMedia('(max-width:860px)'),pv=document.querySelector('.pv-col'),home=pv.parentNode;
+function place(){pv.classList.toggle('inline',mq.matches);if(mq.matches)$('fileBox').after(pv);else home.appendChild(pv)}
+mq.addEventListener('change',place);place();
 applyLang();load();render();handleReturn();if(S.sess)loadCreator();
 })();
 </script>
