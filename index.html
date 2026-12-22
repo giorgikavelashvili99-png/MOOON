@@ -40618,7 +40618,7 @@ html body #optView#optView .opt-cr .cr-tbl summary{cursor:pointer!important}
     raf=0;
     var a=nav.querySelector('.hz-link.is-active');
     if(!a||!a.offsetWidth||nav.offsetWidth===0){ if(bar.classList.contains('mf-in')) bar.classList.remove('mf-in'); return; }
-    var x=a.offsetLeft+14, w=Math.max(8,a.offsetWidth-28), y=a.offsetTop+a.offsetHeight+8;
+    var x=a.offsetLeft+14, w=Math.max(8,a.offsetWidth-28), y=a.offsetTop+a.offsetHeight+2;
     bar.style.top=y+'px';
     if(first){ bar.classList.add('mf-pre'); }
     bar.style.transform='translate3d('+x+'px,0,0) scaleX('+(w/100)+')';
@@ -40628,7 +40628,10 @@ html body #optView#optView .opt-cr .cr-tbl summary{cursor:pointer!important}
   function sched(){ if(!raf) raf=requestAnimationFrame(place); }
   new MutationObserver(sched).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
   addEventListener('resize',sched,{passive:true});
-  if(window.ResizeObserver) new ResizeObserver(sched).observe(nav);
+  if(window.ResizeObserver){ var ro=new ResizeObserver(sched); ro.observe(nav); [].forEach.call(nav.querySelectorAll('.hz-link'),function(l){ro.observe(l)}); }
+  var hz=document.getElementById('hzBar'); if(hz) new MutationObserver(sched).observe(hz,{attributes:true,attributeFilter:['class']});
+  addEventListener('load',sched); addEventListener('orientationchange',function(){setTimeout(sched,350)});
+  if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',sched);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){first=true;sched()});
   setTimeout(sched,300); sched();
 })();</script>
@@ -42283,5 +42286,35 @@ document.querySelectorAll('#m4Home video').forEach(function(v){v.autoplay=false;
 <script id="moon-hat-js">(function(){var w=document.querySelector('#hzBrand .hz-wm');if(!w)return;var h=document.createElement('img');h.alt='';h.id='moonHat';h.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 26C7 10 17 2 27 5c6 2 8 8 9 14l-7-6c1 5 1 9 1 13z' fill='%23d8232a'/%3E%3Crect x='1' y='23' width='33' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='35' cy='20' r='4.5' fill='%23fff'/%3E%3C/svg%3E";
 h.style.cssText='position:absolute!important;left:-9px!important;top:-9px!important;width:26px!important;height:21px!important;max-width:none!important;transform:rotate(-22deg)!important;pointer-events:none;z-index:5;display:block!important;opacity:1!important';
 w.style.setProperty('position','relative','important');w.style.setProperty('overflow','visible','important');w.appendChild(h)})();</script>
+<style id="fix-menu-jank">#hzMenu#hzMenu#hzMenu *{animation:none!important}</style>
+<script id="fix-bar-flicker">(function(){
+/* top bar never re-animates or re-blurs when you go back */
+function pin(){ [].forEach.call(document.querySelectorAll('#hzBar,.hz-bar'),function(n){
+ [['animation','none'],['transition','none'],['opacity','1'],['visibility','visible'],['backdrop-filter','none'],['-webkit-backdrop-filter','none'],['background-color','#07090f'],['backface-visibility','hidden'],['view-transition-name','mf-topbar']].forEach(function(s){
+  if(n.id!=='hzBar' && s[0]==='view-transition-name') return; n.style.setProperty(s[0],s[1],'important'); }); }); }
+pin(); addEventListener('load',pin); addEventListener('pageshow',pin);
+})();</script>
+<script id="fix-ipad-menu">(function(){
+var m=document.getElementById('hzMenu');
+/* menu animation: the closed menu stays pre-painted (only transparent), so opening is a pure opacity/transform move */
+[].forEach.call(document.querySelectorAll('#hzMenu,.hz-scrim'),function(n){
+  function set(k,v){ n.style.setProperty(k,v,'important'); }
+  set('animation','none'); set('visibility','visible'); set('will-change','transform,opacity');
+  set('transition','opacity .2s ease,transform .26s cubic-bezier(.22,.8,.3,1)');
+  if(n.id==='hzMenu') set('filter','none');
+  function sync(){ var on=n.classList.contains('mopen'); n.inert=!on; set('pointer-events',on?'auto':'none'); }
+  sync(); new MutationObserver(sync).observe(n,{attributes:true,attributeFilter:['class']});
+});
+var v=document.getElementById('communityView'); if(!v) return;
+function fit(){ if(!v.classList.contains('show')){ v.style.removeProperty('bottom'); return; }
+  var H=innerHeight, gap=0;
+  var el=document.elementFromPoint(innerWidth/2,H-12);
+  while(el&&el!==document.body){ if(!v.contains(el)&&getComputedStyle(el).position==='fixed'){ var r=el.getBoundingClientRect(); if(r.height<H/3) gap=Math.max(gap,H-r.top); } el=el.parentElement; }
+  if(gap){ var z=v.offsetWidth?v.getBoundingClientRect().width/v.offsetWidth:1; v.style.setProperty('bottom',Math.ceil((gap+6)/(z||1))+'px','important'); }
+}
+function later(){ v.style.removeProperty('bottom'); setTimeout(fit,60); setTimeout(fit,700); }
+new MutationObserver(function(){ var s=v.classList.contains('show'); if(s!==v.__s){ v.__s=s; later(); } }).observe(v,{attributes:true,attributeFilter:['class']});
+addEventListener('resize',later); later();
+})();</script>
 </body>
 </html>
