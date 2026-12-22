@@ -42101,5 +42101,46 @@ function frame(now){
 addEventListener('resize',size);size();requestAnimationFrame(frame);
 })();
 </script>
+<style id="mf-nav-slide">
+@media (min-width:1024px){
+html body #hzBar#hzBar #hzLinks{position:relative!important}
+html body #hzBar#hzBar #hzLinks .hz-link.is-active:not(#_a):not(#_b)::after{content:none!important;display:none!important}
+html body #hzBar#hzBar #hzLinks .mf-line{position:absolute!important;left:0!important;width:100px!important;transform-origin:0 50%;transform:scaleX(0);height:2px!important;margin:0!important;border-radius:2px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.5);pointer-events:none;
+ transition:transform .8s cubic-bezier(.65,0,.35,1)!important;will-change:transform}
+}
+@media (max-width:1023.98px){#hzLinks .mf-line{display:none}}
+</style>
+<script id="mf-nav-slide-js">(function(){
+var box=document.getElementById('hzLinks'); if(!box) return;
+var line=document.createElement('i'); line.className='mf-line'; line.setAttribute('aria-hidden','true'); box.appendChild(line);
+function move(){
+  var a=box.querySelector('.hz-link.is-active');
+  if(!a||!a.offsetWidth){ line.style.transform='scaleX(0)'; return; }
+  line.style.top=(a.offsetTop+a.offsetHeight+2)+'px';
+  line.style.transform='translate3d('+(a.offsetLeft+8)+'px,0,0) scaleX('+((a.offsetWidth-16)/100)+')';
+}
+new MutationObserver(move).observe(box,{subtree:true,attributes:true,attributeFilter:['class']});
+if(window.ResizeObserver){ var ro=new ResizeObserver(move); ro.observe(box); box.querySelectorAll('.hz-link').forEach(function(l){ ro.observe(l); }); }
+addEventListener('load',move); move();
+})();</script>
+<style id="mf-no-after">
+html body #optView#optView .opt:not(#_a):not(#_b),html body #optView#optView .opt *:not(#_a):not(#_b){will-change:auto!important}
+html body [id$="odCount"] i:not(#_a):not(#_b):not(#_c){animation:none!important}
+</style>
+<script id="mf-no-after-js">(function(){
+/* pages appear already finished: one-off entrance effects are skipped right after a menu click */
+var until=0,running=false;
+function tick(){
+  if(document.getAnimations) document.getAnimations().forEach(function(a){
+    if(!a.animationName||!a.effect) return;
+    if(a.effect.getTiming().iterations!==Infinity){ try{ a.finish(); }catch(e){} }
+  });
+  if(performance.now()<until) requestAnimationFrame(tick); else running=false;
+}
+document.addEventListener('click',function(e){
+  if(!(e.target.closest&&e.target.closest('[data-hz-go],[data-mn-go],.mn-link,#hzBrand'))) return;
+  until=performance.now()+2500; if(!running){ running=true; requestAnimationFrame(tick); }
+},true);
+})();</script>
 </body>
 </html>
