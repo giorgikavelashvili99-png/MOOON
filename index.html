@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ka">
 <head>
+<style>@layer userfix;</style>
 <script id="moon-perf">
 (function(){
 var R=document.documentElement,until=0,timer=0,held=[],vids=[];
@@ -816,10 +817,11 @@ html.moon-boot-ready body{ opacity:1; transition:opacity .28s ease; }
   d.classList.add('mn-nav-wait');
   function reveal(){
     if (shown) return; shown = true;
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    var show=function(){ requestAnimationFrame(function(){ requestAnimationFrame(function(){
       d.classList.add('moon-boot-ready'); d.classList.remove('moon-boot');
       setTimeout(function(){ d.classList.remove('moon-boot-ready'); }, 600);
-    }); });
+    }); }); };
+    if (window.requestIdleCallback) requestIdleCallback(show, {timeout:900}); else setTimeout(show, 200);
   }
   function ready(){
     // if the login check is still in flight, wait for it (max 1.5s) so the site never flashes under the login screen
@@ -7361,7 +7363,7 @@ body .pc-card .pc-desc,body .pc-card .pc-price-note,body .pc-card .pc-price-note
   .pc-modal-scrim.open .pc-modal-close,html .pc-modal-scrim.open .pc-modal-scroll>*{animation:none!important}
 }
 </style>
-  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script defer src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 
 <style id="moonCrisp">
 html body .pricing-cards.pc-scroll-mode .pc-slide,html body .pricing-cards.pc-scroll-mode .pc-slide:not(.pc-slide--active),html body .pricing-cards.pc-scroll-mode .pc-slide--active{transform:none!important;will-change:opacity!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
@@ -23844,7 +23846,7 @@ html body .mn-view.show .mn-cta::after{content:"";position:absolute;top:0;bottom
     body.classList.remove('mn-view-on'); views.forEach(function(v){ v.classList.remove('show'); });
     view=null; shown='home';
   }
-  function goHome(){ window.location.reload(); }
+  function goHome(){ var h=document.querySelector('.mn-link[data-mn="home"]'); if(h) h.click(); }
 
   /* ---- language pop-out ---- */
   function placePop(){
@@ -28127,7 +28129,7 @@ html body #optView .opt.opt-pre::after{animation-play-state:paused!important}
   var b = document.getElementById('hzBrand');
   if(!b) return;
   document.addEventListener('click', function(e){
-    if(e.target.closest && e.target.closest('#hzBrand')){ e.preventDefault(); e.stopImmediatePropagation(); window.location.reload(); }
+    if(e.target.closest && e.target.closest('#hzBrand')){ e.preventDefault(); e.stopImmediatePropagation(); var h=document.querySelector('.mn-link[data-mn="home"]'); if(h) h.click(); }
   }, true);
 })();
 
@@ -40681,10 +40683,12 @@ function svg(p){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p
 var home=document.createElement('div'); home.id='m4Home'; pc.parentNode.insertBefore(home,pc);
 var order=false, orderBtns=[], homeRow;
 function set(on){
+ var changed=order!==on;
   order=on;
   if(on){pc.style.removeProperty('display');home.style.setProperty('display','none','important')}
   else{pc.style.setProperty('display','none','important');home.style.removeProperty('display')}
   orderBtns.forEach(function(b){b.classList.toggle('is-active',on)});
+  if(changed&&window.ufEnter) window.ufEnter(on?pc:home);
   if(on) document.querySelectorAll('[data-hz-go="home"]').forEach(function(b){b.classList.remove('is-active')});
 }
 function closeMenu(){var b=document.getElementById('hzMenuBtn'); if(b&&document.documentElement.classList.contains('hz-menu-open')) b.click()}
@@ -40718,7 +40722,7 @@ function paint(){
     (ids.length>1?'<div class="mk-chips">'+ids.map(function(id,n){return '<button type="button" class="mk-chip" data-pick="'+id+'" data-d="'+all[id].d+'" aria-pressed="'+!n+'">'+all[id].n+'</button>'}).join('')+'</div>':'')+
     '<button type="button" class="mk-cta" data-go="'+f+'">'+W[6]+': <b>'+all[f].n+'</b></button></div><div class="mk-art" aria-hidden="true"><div class="mk-obj">'+svg(IC[f])+'</div><i></i></div></div></section>'}
   home.innerHTML='<div class="mk-pin"><section class="mk mk-hero"><div class="mk-in"><div class="mk-copy"><h1>'+X[0]+'<br>'+X[1]+'</h1><p class="mk-d">'+X[2]+'</p><div class="mk-chips"><button type="button" class="mk-cta" data-go="optimizer">'+X[3]+'</button><button type="button" class="mk-chip" data-go="plans">'+X[4]+'</button></div></div>'+
-    '<div class="vf"><video class="hi" muted loop playsinline preload="metadata" src="hero-hi.mp4?v=4"></video><video class="lo" muted loop playsinline preload="metadata" src="hero-lo.mp4"></video><i class="dv"></i><span style="left:14px">'+X[5]+'</span><span style="right:14px">'+X[6]+'</span></div></div></section>'+
+    '<div class="vf"><video class="hi" muted loop playsinline preload="metadata" src="hero-hi.mp4?v=5"></video><video class="lo" muted loop playsinline preload="metadata" src="hero-lo.mp4"></video><i class="dv"></i><span style="left:14px">'+X[5]+'</span><span style="right:14px">'+X[6]+'</span></div></div></section>'+
     sec('cream',W[0],['optimizer','format','checker','quality','compress'])+
     sec('brick',W[1],['audio','stems'],1)+
     sec('sky',W[2],['transfer'])+
@@ -42096,14 +42100,15 @@ function flake(i,n){
     r:Math.random()*6.28,rv:(Math.random()-.5)*.9,img:near?star:dot};
 }
 function size(){
-  var k=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  var k=1,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
   var ow=W,oh=H;W=w;H=h;c.width=Math.round(w*k);c.height=Math.round(h*k);x.setTransform(c.width/w,0,0,c.height/h,0,0);
-  var n=Math.round(Math.min(230,Math.max(60,w*h/8000))*(matchMedia('(prefers-reduced-motion:reduce)').matches?.4:1));
+  var n=Math.round(Math.min(90,Math.max(40,w*h/14000))*(matchMedia('(prefers-reduced-motion:reduce)').matches?.4:1));
   if(F.length!==n){F=[];for(var i=0;i<n;i++)F.push(flake(i,n))}
   else if(ow&&oh)F.forEach(function(q){q.x*=w/ow;q.y*=h/oh});
 }
 function frame(now){
   requestAnimationFrame(frame);
+  if(now-prev<32) return;
   var dt=Math.min((now-prev)/1000||0,.05);prev=now;t+=dt;
   if(!W){size();return}
   x.clearRect(0,0,W,H);
@@ -42408,5 +42413,52 @@ html body #optView#optView#optView#optView#optView#optView#optView#optView#optVi
 html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt-go:not(:disabled):active{transform:scale(.98)!important}
 @media(max-width:600px){html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optMain:not([style*="none"]){padding:12px!important;border-radius:22px!important}}
 </style>
+<style id="userfix-css">@layer userfix{
+#m4Home::before{animation:none!important}
+.mk.uf-off,.mk.uf-off *,.mk.uf-off *::before,.mk.uf-off *::after{animation-play-state:paused!important}
+/* method: no outer frame */
+html body #optView .opt{background:none!important;border:0!important;box-shadow:none!important;outline:0!important}
+html body #optView .opt::before,html body #optView .opt::after{content:none!important;display:none!important}
+/* package cards: flat, so the whole button is clickable */
+.pricing-cards .pc-slide,.pricing-cards .pcw-wrap,.pricing-cards .pc-card-wrap,.pricing-cards .pc-card{transform:none!important;rotate:none!important;translate:none!important;perspective:none!important;transform-style:flat!important;backface-visibility:visible!important}
+.pricing-cards .pc-card-wrap,.pricing-cards .pc-card{scale:none!important}
+.pricing-cards .pc-toggle-btn{position:relative!important;z-index:60!important;cursor:pointer!important;pointer-events:auto!important}
+.pricing-cards .pc-toggle-btn *,.pricing-cards .pc-toggle-btn::before,.pricing-cards .pc-toggle-btn::after,.pricing-cards .pc-slide::after{pointer-events:none!important}
+html body .pricing-cards .pc-slide:not(.pc-slide--active) .pcw-wrap{scale:.94!important;transition:scale .25s ease!important}
+/* order window: short, clean rise */
+html body .pc-modal-scrim.open{animation:ufFade .18s ease-out both!important}
+html body .pc-modal-scrim.open>.pc-accordion-body.panel{animation:ufUp .24s cubic-bezier(.22,.8,.3,1) both!important}
+html body .pc-modal-scrim.open .pc-modal-scroll>*,html body .pc-modal-scrim.open .pc-modal-close{animation:none!important}
+html body .pc-modal-scrim .pc-cine-sweep{display:none!important}
+/* pages: a bit faster */
+html body .mn-view.show{animation:ufUp .26s cubic-bezier(.22,.8,.3,1) both!important}
+}
+@keyframes ufFade{from{opacity:0}}
+@keyframes ufUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+</style>
+<script id="userfix-js">(function(){
+var last;
+window.ufEnter=function(el){
+  if(!el||!el.animate) return;
+  if(last) last.cancel();
+  last=el.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,.8,.3,1)'});
+};
+/* home sections are stacked and hidden until scrolled to: don't animate the hidden ones */
+setInterval(function(){
+  if(document.hidden) return;
+  document.querySelectorAll('#m4Home .mk').forEach(function(m){
+    m.classList.toggle('uf-off',getComputedStyle(m).visibility==='hidden');
+  });
+},250);
+var was=document.body.classList.contains('mn-view-on');
+new MutationObserver(function(){
+  var now=document.body.classList.contains('mn-view-on');
+  if(was&&!now){
+    var pc=document.querySelector('.pc-section'), home=document.getElementById('m4Home');
+    window.ufEnter(pc&&pc.offsetParent?pc:home);
+  }
+  was=now;
+}).observe(document.body,{attributes:true,attributeFilter:['class']});
+})();</script>
 </body>
 </html>
