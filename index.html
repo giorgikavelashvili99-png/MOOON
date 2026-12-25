@@ -42156,7 +42156,7 @@ html body [id$="odCount"] i:not(#_a):not(#_b):not(#_c){animation:none!important}
 var until=0,running=false;
 function tick(){
   if(document.getAnimations) document.getAnimations().forEach(function(a){
-    if(!a.animationName||!a.effect) return;
+    if(!a.animationName||!a.effect||a.animationName.indexOf('uf')===0) return;
     if(a.effect.getTiming().iterations!==Infinity){ try{ a.finish(); }catch(e){} }
   });
   if(performance.now()<until) requestAnimationFrame(tick); else running=false;
@@ -42424,7 +42424,26 @@ html body #optView .opt::before,html body #optView .opt::after{content:none!impo
 .pricing-cards .pc-card-wrap,.pricing-cards .pc-card{scale:none!important}
 .pricing-cards .pc-toggle-btn{position:relative!important;z-index:60!important;cursor:pointer!important;pointer-events:auto!important}
 .pricing-cards .pc-toggle-btn *,.pricing-cards .pc-toggle-btn::before,.pricing-cards .pc-toggle-btn::after,.pricing-cards .pc-slide::after{pointer-events:none!important}
-html body .pricing-cards .pc-slide:not(.pc-slide--active) .pcw-wrap{scale:.94!important;transition:scale .25s ease!important}
+/* cards at full light: the scroll animation was leaving them at 44% opacity */
+html body .pricing-cards .pcw-wrap{animation:none!important;opacity:1!important;filter:none!important}
+html body .pricing-cards .pc-slide:not(.pc-slide--active) .pcw-wrap{opacity:.85!important}
+/* only the card on each side of the active one, never a half-cut third */
+@media (min-width:900px){
+html body .pricing-cards.pc-scroll-mode .pc-slide--active + .pc-slide ~ .pc-slide,
+html body .pricing-cards.pc-scroll-mode .pc-slide:has(~ .pc-slide + .pc-slide--active){visibility:hidden!important}
+html body .pricing-cards.pc-scroll-mode .pc-nav{z-index:80!important}
+html body .pricing-cards.pc-scroll-mode .pc-nav--prev{left:calc(50% - min(560px,44vw))!important;right:auto!important}
+html body .pricing-cards.pc-scroll-mode .pc-nav--next{right:calc(50% - min(560px,44vw))!important;left:auto!important}
+}
+/* desktop: the carousel uses the full window width, so side cards are not cut */
+@media (min-width:900px){
+html body .pricing-cards.pc-scroll-mode .pc-scroll-track{width:100vw!important;max-width:100vw!important;margin-left:calc(50% - 50vw)!important;padding-left:calc(50vw - 150px)!important;padding-right:calc(50vw - 150px)!important;scroll-padding-inline:0!important;box-sizing:border-box!important}
+}
+/* method: the box around both columns, and the plan label */
+html body #optView #optMain{background:none!important;border:0!important;box-shadow:none!important;outline:0!important;padding:0!important}
+html body #optView .opt>.opt-corner{border-radius:999px!important;border:1px solid rgba(255,255,255,.14)!important}
+/* menu underline: starts at once, no rush in the middle */
+html body #hzBar #hzLinks .mf-line{transition:transform .65s cubic-bezier(.25,.75,.35,1)!important}
 /* order window: short, clean rise */
 html body .pc-modal-scrim.open{animation:ufFade .18s ease-out both!important}
 html body .pc-modal-scrim.open>.pc-accordion-body.panel{animation:ufUp .24s cubic-bezier(.22,.8,.3,1) both!important}
