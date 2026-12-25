@@ -25475,7 +25475,7 @@ view.innerHTML =
   '</div>'+
   '<div class="op-col">'+
       '<div class="opt-cr" id="optQuota"></div>'+
-       '<div class="opt-eng" id="optEng" role="group"><button type="button" class="on" data-eng="61"><span class="eng-top"><b>MOON 6.1</b><span class="eng-for">FOR HDR VIDEOS</span></span><span class="eng-ic" aria-hidden="true"><span class="ic-pc"></span></span></button><button type="button" data-eng="51"><span class="eng-top"><b>MOON 5.1</b><span class="eng-for">FOR SDR VIDEOS</span></span><span class="eng-ic" aria-hidden="true"><span class="ic-and"></span><span class="ic-ios"></span></span></button><button type="button" data-eng="71"><span class="eng-top"><b>MOON 7.1</b><span class="eng-for">WORKS FOR TIKTOK APP</span></span><span class="eng-ic" aria-hidden="true"><span class="ic-ios"></span><span class="ic-and"></span></span></button></div>'+
+       '<div class="opt-eng" id="optEng" role="group"><button type="button" class="on" data-eng="61"><span class="eng-top"><b>MOON 6.1</b><span class="eng-for">FOR HDR VIDEOS</span></span><span class="eng-ic" aria-hidden="true"><span class="ic-pc"></span></span></button><button type="button" data-eng="51"><span class="eng-top"><b>MOON 5.1</b><span class="eng-for">FOR SDR VIDEOS</span></span><span class="eng-ic" aria-hidden="true"><span class="ic-and"></span><span class="ic-ios"></span></span></button><button type="button" data-eng="71"><span class="eng-top"><b>MOON 7.1</b><span class="eng-for">WORKS FOR TIKTOK APP</span></span><span class="eng-ic" aria-hidden="true"><span class="ic-ios"></span><span class="ic-and"></span></span></button><button type="button" data-eng="81"><span class="eng-top"><b>8.1 HYBRID</b><span class="eng-for">ALL DEVICES</span></span><span class="eng-ic" aria-hidden="true"><span class="ic-pc"></span><span class="ic-and"></span><span class="ic-ios"></span></span></button></div>'+
    '<div class="opt-tt" id="optTt"><label for="optTtIn"><span data-k="ttLbl"></span><i aria-hidden="true">*</i></label>'+
    '<div class="opt-tt-f"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>'+
    '<input id="optTtIn" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="120">'+
@@ -26222,7 +26222,20 @@ function patchWith71(file,fps,ticket){
     throw m7Err('m7Bad',d);
   });
 }
+/* ============ MOON 8.1 HYBRID: ძრავი მოდის GET /m81-დან (5.1 + 7.1 ერთად) ============ */
+var M8={p:null};
+function patchWith81(file,fps,ticket){
+  if(file.size>M7.MAXF) return Promise.reject(new Error(tr('m7Big')));
+  msg('MOON 8.1 HYBRID…');
+  if(!M8.p) M8.p=fetchTO(CFG.GATE+'/m81?ticket='+encodeURIComponent(ticket),{cache:'no-store'},30000).then(function(r){
+    if(!r.ok) throw new Error('MOON 8.1: HTTP '+r.status);
+    return r.text();
+  }).then(function(src){ var box={}; (new Function('M81',src))(box); if(typeof box.patch!=='function') throw new Error('MOON 8.1: engine'); return box; })
+    .catch(function(e){ M8.p=null; throw e; });
+  return M8.p.then(function(core){ bar(45); return core.patch(file); }).then(function(blob){ bar(90); return blob; });
+}
 function patchInBrowser(file,fps,ticket,eng){
+  if(eng==='81') return patchWith81(file,fps,ticket);
   if(eng==='71') return patchWith71(file,fps,ticket);
   if(eng==='51') return patchWith51(file,fps,ticket);
   return patchWith61(file,fps,ticket);
@@ -26281,7 +26294,7 @@ function run(){
   /* ადმინის აქტივობა: ერთი ოპერაცია = ერთი jobId. "started" ახლავე, "done"/"error" ბოლოს (ზუსტად ერთხელ).
      სერვერი ერთსა და იმავე ჩანაწერს ანახლებს, ამიტომ აპში ერთი ბარათი ჩანს საბოლოო შედეგით.
      მეთოდი = რომელი ღილაკი იყო არჩეული (MOON 5.1 / MOON 6.1 / MOON 7.1); არჩევანი ოპერაციის დროს იბლოკება. */
-  var srcFile=S.file, t0=Date.now(), stage='ticket', finalSent=false, method=(S.engine==='71'?'7.1':(S.engine==='51'?'5.1':'6.1'));
+  var srcFile=S.file, t0=Date.now(), stage='ticket', finalSent=false, method=(S.engine==='81'?'8.1':(S.engine==='71'?'7.1':(S.engine==='51'?'5.1':'6.1')));
   var jobId='j'+t0.toString(36)+Math.random().toString(36).slice(2,8);
   var base={jobId:jobId,tiktok:ttNorm($('optTtIn').value),method:method,preset:S.preset,credits:S.cost,res:S.resTxt||'',fps:S.fps>0?Math.round(S.fps):undefined,plan:(S.status&&S.status.plan)||'free',inBytes:srcFile.size};
   var sendQ=Promise.resolve();   /* "done"/"error" იგზავნება მხოლოდ მას მერე, რაც "started" სერვერმა მიიღო (Render-ის გაღვიძებისას რიგი ირეოდა) */
@@ -26345,7 +26358,7 @@ function run(){
 
 /* ============ EVENTS ============ */
 var engBox=$('optEng');
-function setEngine(v){ if(S.busy) return; S.engine=(v==='51'||v==='71')?v:'61'; try{ localStorage.setItem('moonEngine',S.engine); }catch(e){}
+function setEngine(v){ if(S.busy) return; S.engine=(v==='51'||v==='71'||v==='81')?v:'61'; try{ localStorage.setItem('moonEngine',S.engine); }catch(e){}
   engBox.querySelectorAll('button').forEach(function(b){ var on=b.getAttribute('data-eng')===S.engine; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); if(on) b.classList.remove('eng-warn'); });
   /* the 7.1 lock hint belongs to 7.1 only: drop a stale one and re-check the limits for the newly chosen method */
   if(S.m7msg&&S.engine!=='71'&&!S.busy&&S.doneFile!==S.file){ S.m7msg=false; $('optProg').style.display='none'; }
@@ -41774,13 +41787,16 @@ function fixOpt(){
  var tkSvg=$('#optTt .opt-tt-f svg');
  var b71=eng.querySelector('button[data-eng="71"] .eng-ic');
  if(b71&&tkSvg&&!b71.getAttribute('data-tk')){b71.innerHTML='<svg viewBox="'+(tkSvg.getAttribute('viewBox')||'0 0 24 24')+'" aria-hidden="true">'+tkSvg.innerHTML+'</svg>';b71.setAttribute('data-tk','1')}
- if(!$('#mfEngSel')){var cl=d.createElement('div');cl.id='mfEngCells';cl.innerHTML='<i></i><i></i><i></i>';var sl=d.createElement('div');sl.id='mfEngSel';eng.insertBefore(sl,eng.firstChild);eng.insertBefore(cl,eng.firstChild)}
+   var b81=eng.querySelector('button[data-eng="81"] .eng-ic');
+  if(b81&&tkSvg&&!b81.getAttribute('data-tk')){b81.insertAdjacentHTML('beforeend','<svg viewBox="'+(tkSvg.getAttribute('viewBox')||'0 0 24 24')+'" aria-hidden="true">'+tkSvg.innerHTML+'</svg>');b81.setAttribute('data-tk','1')}
+  if(!$('#mfEngSel')){var cl=d.createElement('div');cl.id='mfEngCells';cl.innerHTML='<i></i><i></i><i></i><i></i>';var sl=d.createElement('div');sl.id='mfEngSel';eng.insertBefore(sl,eng.firstChild);eng.insertBefore(cl,eng.firstChild)}
  [].forEach.call(eng.querySelectorAll('button'),function(b,i){if(b.classList.contains('on'))eng.style.setProperty('--k',i)});
  var ds=$('#mfEngDesc');if(!ds){ds=d.createElement('div');ds.id='mfEngDesc';eng.insertAdjacentElement('afterend',ds)}
  var on=eng.querySelector('button.on')||eng.querySelector('button'),fo=on&&on.querySelector('.eng-for'),id=on&&on.getAttribute('data-eng');
  var ck='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
- var dv=id==='61'?[T[L].pc]:id==='71'?[T[L].mob+' · 1080p · 60 fps']:[T[L].mob];
- var html='<b>'+esc(T[L]['e'+id]||(fo?fo.textContent:''))+'</b>'+dv.map(function(x){return '<span class="mf-ck">'+ck+esc(x)+'</span>'}).join('');
+ var d81={ka:['მუშაობს ყველა მოწყობილობაზე','iOS-იდან ატვირთვისას გამოიყენეთ CHOOSE FILE და არა PHOTO LIBRARY'],en:['Works on all devices','On iOS upload with CHOOSE FILE, not PHOTO LIBRARY'],ru:['Работает на всех устройствах','На iOS загружайте через CHOOSE FILE, а не PHOTO LIBRARY']};
+  var dv=id==='81'?(d81[L]||d81.ka):id==='61'?[T[L].pc]:id==='71'?[T[L].mob+' · 1080p · 60 fps']:[T[L].mob];
+ var html='<b>'+esc(id==='81'?'8.1 HYBRID':(T[L]['e'+id]||(fo?fo.textContent:'')))+'</b>'+dv.map(function(x){return '<span class="mf-ck">'+ck+esc(x)+'</span>'}).join('');
  if(ds.getAttribute('data-h')!==html){ds.innerHTML=html;ds.setAttribute('data-h',html);ds.classList.toggle('db')}
  ['#optEng','.opt-drop','.opt-stats','#optTt','#optQuota','#optGo'].forEach(function(s,i){var e=$(s);if(e&&e.getAttribute('data-i')!==String(i)){e.setAttribute('data-i',i);e.style.setProperty('--i',i)}});
  var pr=$('#optCrCost');if(pr&&!pr.__mfo){pr.__mfo=1;new MutationObserver(function(){pr.classList.toggle('pb')}).observe(pr,{childList:true,characterData:true,subtree:true})}
@@ -42479,5 +42495,14 @@ new MutationObserver(function(){
   was=now;
 }).observe(document.body,{attributes:true,attributeFilter:['class']});
 })();</script>
+<style id="moon-eng-81">
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optEng,html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #mfEngCells{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #mfEngSel{width:calc((100% - 18px)/4)!important;transform:translateX(calc(var(--k,0)*(100% + 6px)))!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optEng>button[data-eng]{flex-direction:column!important;gap:7px!important;padding:0 2px!important;height:70px!important;min-width:0!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optEng b{font-size:clamp(10px,2.9vw,12.5px)!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optEng .eng-ic{gap:clamp(2px,.9vw,6px)!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #optEng .eng-ic>*{flex:0 0 clamp(11px,3.2vw,15px)!important;width:clamp(11px,3.2vw,15px)!important;height:15px!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #mfEngDesc{height:auto!important;max-height:none!important;overflow:visible!important}
+</style>
 </body>
 </html>
