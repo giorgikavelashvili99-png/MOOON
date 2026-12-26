@@ -42595,5 +42595,42 @@ function init(n){
 }
 init(0);
 })();</script>
+<style id="mx-lux">
+html body #optView#optView .opt-drop{position:relative!important;overflow:hidden!important;transition:border-color .35s,box-shadow .35s!important;animation:none!important}
+html body #optView#optView .opt-drop::after{content:""!important;position:absolute!important;inset:0!important;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(220px circle at var(--x,50%) var(--y,40%),rgba(var(--mx-ar),.14),transparent 70%)!important}
+html body #optView#optView .opt-drop:hover::after{opacity:1}
+html body #optView#optView .opt-drop:hover{border-color:rgb(var(--mx-ar))!important}
+html body #optView#optView .opt-ic{border-radius:50%!important;animation:none!important;transition:transform .45s cubic-bezier(.3,1.6,.5,1),box-shadow .35s!important}
+html body #optView#optView .opt-drop:hover .opt-ic{transform:scale(1.06)!important;box-shadow:0 0 0 6px rgba(var(--mx-ar),.14)!important}
+html body #optView#optView .opt-eng button{transition:box-shadow .3s!important}
+html body #optView#optView .opt-eng button.on{box-shadow:inset 0 0 0 1px rgb(var(--mx-ar)),0 0 18px rgba(var(--mx-ar),.45)!important}
+html body #optView#optView .opt-eng button:not(.on):hover{box-shadow:inset 0 0 18px rgba(var(--mx-ar),.28)!important}
+html body #optView#optView .opt-go{position:relative!important;overflow:hidden!important;isolation:isolate;transition:box-shadow .3s,transform .2s!important}
+html body #optView#optView .opt-go:not(:disabled)::before{content:""!important;position:absolute!important;inset:0 auto 0 0!important;width:35%!important;height:auto!important;pointer-events:none;background:linear-gradient(90deg,transparent,#fff9,transparent)!important;transform:translateX(-140%) skewX(-20deg);animation:mxSweep 3.2s ease-in-out infinite!important}
+@keyframes mxSweep{45%,100%{transform:translateX(430%) skewX(-20deg)}}
+html body #optView#optView .opt-go:not(:disabled):hover,html body #optView#optView .opt-go:not(:disabled):active{transform:translateY(-2px)!important;box-shadow:0 0 0 2px rgba(var(--mx-ar),.8),0 0 26px rgba(var(--mx-ar),.55)!important}
+html body #optView#optView .opt-tt-sub{display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 14px!important;border-radius:16px;border:1px solid rgba(var(--mx-ar),.3);background:linear-gradient(100deg,rgba(var(--mx-ar),.14),#ffffff05)}
+html body #optView#optView .opt-tt-sub a{font-size:0!important;text-decoration:none!important;padding:8px 16px;border-radius:20px;background:rgb(var(--mx-ar));transition:box-shadow .3s}
+html body #optView#optView .opt-tt-sub a::after{content:"♪ @moonaee26";font-size:13px;font-weight:800;color:#100c02}
+html body #optView#optView .opt-tt-sub a:hover{box-shadow:0 0 18px rgba(var(--mx-ar),.55)}
+@property --mxa{syntax:"<angle>";inherits:false;initial-value:0deg}
+html body #optView#optView .opt>.mx-beam{position:absolute!important;inset:0!important;margin:0!important;padding:1.5px!important;border-radius:inherit;pointer-events:none;z-index:5;background:conic-gradient(from var(--mxa),transparent 0 72%,rgb(var(--mx-ar)) 84%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:mxBeam 7s linear infinite}
+@keyframes mxBeam{to{--mxa:360deg}}
+@media(prefers-reduced-motion:reduce){html body #optView#optView .opt-go::before,html body #optView#optView .opt>.mx-beam{animation:none!important;display:none!important}}
+</style>
+<script>
+(function(){
+  document.addEventListener('pointermove',function(e){
+    var d=e.target.closest&&e.target.closest('#optDrop'); if(!d)return;
+    var r=d.getBoundingClientRect(); d.style.setProperty('--x',e.clientX-r.left+'px'); d.style.setProperty('--y',e.clientY-r.top+'px');
+  },{passive:true});
+  function beam(){
+    var o=document.querySelector('#optView .opt'); if(!o)return false;
+    if(!o.querySelector(':scope>.mx-beam')){var s=document.createElement('span');s.className='mx-beam';s.setAttribute('aria-hidden','true');o.appendChild(s);}
+    return true;
+  }
+  if(!beam()){var n=0,t=setInterval(function(){if(beam()||++n>40)clearInterval(t)},250);}
+})();
+</script>
 </body>
 </html>
