@@ -25816,7 +25816,7 @@ var FF={p:null};
 function blobURL(url,type){ return fetchTO(url,{},180000).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); }).then(function(b){ return URL.createObjectURL(new Blob([b],{type:type})); }); }
 function loadFF(){
   if(FF.p) return FF.p;
-  var BASE='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/', CORE='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/';
+  var BASE='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/', CORE='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/';
   FF.p=fetchTO(BASE+'ffmpeg.js',{},60000).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }).then(function(code){
     var m=code.match(/(\d+\.ffmpeg\.js)/), chunk=m?m[1]:'814.ffmpeg.js';
     var el=document.createElement('script'); el.textContent=code; document.head.appendChild(el); el.parentNode.removeChild(el);
@@ -26389,13 +26389,13 @@ function run(){
     S.stage='patch'; stage='patch'; return patchInBrowser(S.file,fps,tk&&tk.ticket,S.engine,function(n){ base.audioFix=n; try{ console.log('[moon 8.1]',n); }catch(e){} });
   }).then(function(blob){
       /* MOV შედის -> MOV გამოდის (5.1 / 8.1 და სხვა) */
-      if(/\.(mov|qt)$/i.test((S.file&&S.file.name)||'')) blob=blob.slice(0,blob.size,'video/quicktime');
+      if(['51','71','81'].indexOf(S.engine)>=0&&/\.(mov|qt)$/i.test((S.file&&S.file.name)||'')) blob=blob.slice(0,blob.size,'video/quicktime');
     if(S.hold&&S.hold.state==='lost'){ reportError(new Error('კავშირი დაიკარგა — შედეგი ვერ ჩამოიტვირთა'),'hold'); return; }
     reportDone(blob);
     bar(100); S.busy=false; S.doneFile=S.file; setPill('done',tr('done')); msg(tr('ready')+' · '+fmtSize(blob.size));
     if(S.dlUrl){ try{ URL.revokeObjectURL(S.dlUrl); }catch(e){} }
     S.dlUrl=URL.createObjectURL(blob); S.dlBlob=blob; S.noShare=false; S.dlSize=blob.size; if(S.hold) S.hold.until=Date.now()+HB_IDLE;
-    var a=$('optDl'); a.removeAttribute('target'); a.href=S.dlUrl; a.download=nextOutName(S.file); a.style.display=''; updateGo(); setTimeout(function(){ scrollToProg('nearest'); },120); setTimeout(backNoticeOnce,900);
+    var a=$('optDl'); a.removeAttribute('target'); a.href=S.dlUrl; a.download=nextOutName(['51','71','81'].indexOf(S.engine)>=0?S.file:null);   /* 6.1 ყოველთვის MP4 */ a.style.display=''; updateGo(); setTimeout(function(){ scrollToProg('nearest'); },120); setTimeout(backNoticeOnce,900);
   }).catch(function(e){
     reportError(e);
     if(e&&e.data&&window.__moonDeviceMsg&&window.__moonDeviceMsg(e.data.error,e.data)){ S.busy=false; setPill('err',tr('err')); msg(e.data.error==='banned'?'🚫 წვდომა შეზღუდულია':'⚠️ ერთი მოწყობილობა — ერთი ანგარიში',true); refreshStatus(); return; }
