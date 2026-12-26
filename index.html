@@ -42175,6 +42175,7 @@ mo.observe(body,o);[].forEach.call(views.children,function(v){mo.observe(v,o)});
 </script>
 <script id="fx-snow">
 (function(){
+return; /* falling snow turned off */
 var c=document.createElement('canvas'),x=c.getContext('2d');if(!x)return;
 c.id='fxSnow';c.setAttribute('aria-hidden','true');
 c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;height:100lvh;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity 1.2s';
@@ -42897,6 +42898,18 @@ function move(){
 new MutationObserver(move).observe(box,{subtree:true,attributes:true,attributeFilter:['class']});
 if(window.ResizeObserver){var ro=new ResizeObserver(move);ro.observe(box);box.querySelectorAll('.hz-link').forEach(function(l){ro.observe(l)})}
 move();
+/* slide the pill first, switch the (heavy) page two frames later, so the animation is not skipped */
+var replay=false;
+window.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('#hzLinks .hz-link');
+  if(replay||!a||!a.offsetWidth||a.classList.contains('is-active'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  p.classList.add('go');last=[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight].join();
+  p.style.opacity='1';p.style.width=a.offsetWidth+'px';p.style.height=a.offsetHeight+'px';
+  p.style.transform='translate('+a.offsetLeft+'px,'+a.offsetTop+'px)';
+  requestAnimationFrame(function(){requestAnimationFrame(function(){replay=true;try{a.click()}finally{replay=false}})});
+},true);
 })();</script>
+<style id="moon-no-anim">#fxSnow,#mfSnow{display:none!important}html body .ft-don,html body .ft-don *{animation:none!important;transition:none!important}</style>
 </body>
 </html>
