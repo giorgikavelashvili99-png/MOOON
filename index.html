@@ -26229,7 +26229,49 @@ function patchWith71(file,fps,ticket){
 }
 /* ============ MOON 8.1 HYBRID: ძრავი მოდის GET /m81-დან (5.1 + 7.1 ერთად) ============ */
 var M8={p:null};
-function patchWith81(file,fps,ticket){
+/* ---- 8.1: აუდიოს შემოწმება და ავტომატური გადაყვანა (ვიდეო არ იკოდირება) ---- */
+function check81(file){
+  function rd(a,z){ return file.slice(a,z).arrayBuffer().then(function(b){ return new Uint8Array(b); }); }
+  function n32(u,o){ return ((u[o]<<24)|(u[o+1]<<16)|(u[o+2]<<8)|u[o+3])>>>0; }
+  function tg(u,o){ return String.fromCharCode(u[o],u[o+1],u[o+2],u[o+3]); }
+  function boxes(u,s,e){ var out=[]; while(s+8<=e){ var n=n32(u,s); if(n<8||s+n>e) break; out.push({t:tg(u,s+4),s:s+8,e:s+n}); s+=n; } return out; }
+  function find(u,b,path){ path.split('/').forEach(function(t){ b=b&&boxes(u,b.s,b.e).filter(function(x){return x.t===t;})[0]; }); return b; }
+  function top(p){ if(p+8>file.size) return Promise.resolve(null); return rd(p,p+16).then(function(h){ var n=n32(h,0), hd=8; if(n===1){ n=n32(h,8)*4294967296+n32(h,12); hd=16; } else if(n===0) n=file.size-p;
+    if(n<hd) return null; if(tg(h,4)==='moov') return rd(p+hd,p+n); return top(p+n); }); }
+  return top(0).then(function(u){
+    if(!u) return 'moov ვერ წაიკითხა';
+    var traks=boxes(u,0,u.length).filter(function(x){return x.t==='trak';}), vid=0, aud=[];
+    traks.forEach(function(t){ var h=find(u,t,'mdia/hdlr'), k=h?tg(u,h.s+8):''; if(k==='vide') vid++; if(k==='soun') aud.push(t); });
+    if(!aud.length) return 'ხმა არ არის';
+    if(vid!==1||aud.length!==1||traks.length!==2) return 'ზედმეტი ტრეკები ('+traks.length+')';
+    var sd=find(u,aud[0],'mdia/minf/stbl/stsd'); if(!sd||tg(u,sd.s+12)!=='mp4a') return 'აუდიო კოდეკი: '+(sd?tg(u,sd.s+12):'?');
+    for(var i=sd.s;i+4<sd.e;i++){ if(tg(u,i)!=='esds') continue;
+      var p=i+8; while(p<sd.e){ var tag=u[p++], c; do{ c=u[p++]; }while(c&128);
+        if(tag===3) p+=3; else if(tag===4) p+=13; else if(tag===5) return (u[p]===0x11&&u[p+1]===0x90)?'':'არ არის AAC-LC სტერეო 48kHz'; else break; } }
+    return 'აუდიოს აღწერა ვერ წაიკითხა';
+  });
+}
+function prepare81(file,note){
+  return check81(file).then(function(why){
+    if(!why) return file;
+    if(file.size>1610612736) throw new Error(tr('tooBigConv'));
+    var ext=/\.(mov|qt)$/i.test(file.name)?'.mov':'.mp4', inn='a81in'+ext, out='a81out'+ext, silent=why==='ხმა არ არის';
+    note('აუდიო: '+why+' → AAC-LC სტერეო 48kHz');
+    msg('აუდიო მუშავდება…');
+    return loadFF().then(function(ff){
+      function clean(){ return Promise.all([ff.deleteFile(inn),ff.deleteFile(out)].map(function(x){ return Promise.resolve(x).catch(function(){}); })); }
+      return file.arrayBuffer().then(function(ab){ return ff.writeFile(inn,new Uint8Array(ab)); }).then(function(){
+        var args=['-i',inn].concat(silent?['-f','lavfi','-i','anullsrc=r=48000:cl=stereo']:[],
+          ['-map','0:v:0','-map',silent?'1:a:0':'0:a:0','-c:v','copy','-c:a','aac','-b:a','320k','-ar','48000','-ac','2','-map_metadata','-1','-map_chapters','-1'],
+          silent?['-shortest']:[], ext==='.mov'?['-write_tmcd','0']:[], ['-movflags','+faststart','-y',out]);
+        return ff.exec(args);
+      }).then(function(code){ if(code!==0) throw new Error('აუდიოს დამუშავება ვერ მოხერხდა (ffmpeg '+code+')'); return ff.readFile(out); })
+        .then(function(data){ var f=new File([data],file.name.replace(/\.[^.]+$/,'')+ext,{type:ext==='.mov'?'video/quicktime':'video/mp4'}); return clean().then(function(){ return f; }); },
+              function(e){ return clean().then(function(){ throw e; }); });
+    });
+  });
+}
+function patchWith81(file,fps,ticket,note){
   if(file.size>M7.MAXF) return Promise.reject(new Error(tr('m7Big')));
   msg('MOON 8.1 HYBRID…');
   if(!M8.p) M8.p=fetchTO(CFG.GATE+'/m81?ticket='+encodeURIComponent(ticket),{cache:'no-store'},30000).then(function(r){
@@ -26237,10 +26279,10 @@ function patchWith81(file,fps,ticket){
     return r.text();
   }).then(function(src){ var box={}; (new Function('M81',src))(box); if(typeof box.patch!=='function') throw new Error('MOON 8.1: engine'); return box; })
     .catch(function(e){ M8.p=null; throw e; });
-  return M8.p.then(function(core){ bar(45); return core.patch(file); }).then(function(blob){ bar(90); return blob; });
+  return M8.p.then(function(core){ return prepare81(file,note||function(){}).then(function(ready){ msg('MOON 8.1 HYBRID…'); bar(45); return core.patch(ready); }); }).then(function(blob){ bar(90); return blob; });
 }
-function patchInBrowser(file,fps,ticket,eng){
-  if(eng==='81') return patchWith81(file,fps,ticket);
+function patchInBrowser(file,fps,ticket,eng,note){
+  if(eng==='81') return patchWith81(file,fps,ticket,note);
   if(eng==='71') return patchWith71(file,fps,ticket);
   if(eng==='51') return patchWith51(file,fps,ticket);
   return patchWith61(file,fps,ticket);
@@ -26320,7 +26362,7 @@ function run(){
     /* ვიდეო/ხმის შედარება: რა კოდეკი იყო, რა გახდა, შეიცვალა თუ არა ნიმუშები (ვიდეო უცვლელია? ხმა AAC-LC-ად გადაკეთდა?) */
     Promise.race([Promise.all([probeMp4(srcFile),probeMp4(blob)]),guard]).then(function(r){
       var a=r&&r[0], b=r&&r[1]; if(!a||!b) return;
-      out.vIn=trackLabel(a.v); out.vOut=trackLabel(b.v); out.aIn=trackLabel(a.a); out.aOut=trackLabel(b.a);
+      out.vIn=trackLabel(a.v); out.vOut=trackLabel(b.v); out.aIn=trackLabel(a.a); out.aOut=trackLabel(b.a); if(base.audioFix) out.aIn=(out.aIn||'')+' ['+base.audioFix+']';
       var vs=trackSame(a.v,b.v), as=trackSame(a.a,b.a);
       if(vs!==null) out.vSame=vs; if(as!==null) out.aSame=as;
     }).catch(function(){}).then(function(){ report('done',out); });
@@ -26344,7 +26386,7 @@ function run(){
   }).then(function(srv){
     bar(25); msg(tr('proc')+'…');
     var fps=Math.min(preset.fps, Number(srv.fps)>0?Number(srv.fps):preset.fps);
-    S.stage='patch'; stage='patch'; return patchInBrowser(S.file,fps,tk&&tk.ticket,S.engine);
+    S.stage='patch'; stage='patch'; return patchInBrowser(S.file,fps,tk&&tk.ticket,S.engine,function(n){ base.audioFix=n; try{ console.log('[moon 8.1]',n); }catch(e){} });
   }).then(function(blob){
       /* MOV შედის -> MOV გამოდის (5.1 / 8.1 და სხვა) */
       if(/\.(mov|qt)$/i.test((S.file&&S.file.name)||'')) blob=blob.slice(0,blob.size,'video/quicktime');
