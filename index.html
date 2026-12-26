@@ -10,7 +10,8 @@ html body #hzBar #hzLinks .hz-link:hover{background:rgba(255,255,255,.08)!import
 html body #hzBar#hzBar #hzLinks{position:relative!important}
 html body #hzBar#hzBar #hzLinks .hz-link{position:relative!important;z-index:1!important}
 html body #hzBar#hzBar #hzLinks .mf-slide{position:absolute!important;left:0!important;top:0!important;z-index:0!important;margin:0!important;border-radius:999px!important;background:#f4f4f5!important;pointer-events:none!important}
-html body #hzBar#hzBar #hzLinks .mf-slide.go{transition:transform .5s cubic-bezier(.3,1.2,.4,1),width .5s cubic-bezier(.3,1.2,.4,1)!important}
+html body #hzBar#hzBar #hzLinks .mf-slide.go{transition:transform .22s cubic-bezier(.25,.8,.3,1),width .22s cubic-bezier(.25,.8,.3,1)!important}
+html body #hzBar#hzBar#hzBar #hzLinks .hz-link,html body #hzBar#hzBar#hzBar #hzLinks .hz-link *{transition:color .22s cubic-bezier(.25,.8,.3,1)!important}
 html body #hzBar #hzLinks .hz-link.is-active{background:transparent!important;color:#0d0e12!important}
 html body #hzBar#hzBar #hzLinks .hz-link.is-active,html body #hzBar#hzBar #hzLinks .hz-link.is-active *{color:#0d0e12!important;-webkit-text-fill-color:#0d0e12!important;text-shadow:none!important}
 html body #hzBar #hzLinks .hz-link.is-active svg{color:#0d0e12!important;stroke:#0d0e12!important}
@@ -40785,7 +40786,36 @@ function set(on){
 }
 function closeMenu(){var b=document.getElementById('hzMenuBtn'); if(b&&document.documentElement.classList.contains('hz-menu-open')) b.click()}
 function homeLink(){return document.querySelector('.mn-link[data-mn="home"]')}
-function openOrder(){closeMenu(); if(document.body.classList.contains('mn-view-on')) homeLink().click(); set(true); window.scrollTo(0,0)}
+var swapping=false, want=null;
+function viewOn(){return document.body.classList.contains('mn-view-on')}
+function swapPage(change){ if(swapping) return; swapping=true; change(function(){swapping=false; want=null; fixActive()}) }
+/* the menu highlight moves at the tap, not after the page has changed */
+function mark(t){want=t; fixActive()}
+function openOrder(){
+  closeMenu(); if(order&&!viewOn()) return; mark('order');
+  swapPage(function(done){
+    function show(){set(true); window.scrollTo(0,0); done()}
+    if(!viewOn()) return show();
+    var fired=false, mo=new MutationObserver(function(){if(!viewOn()) fin()});
+    function fin(){if(fired) return; fired=true; mo.disconnect(); show()}
+    mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+    homeLink().click(); setTimeout(fin,900);
+  });
+}
+/* Order -> Home from the navigation: take the click before the instant reset does */
+window.addEventListener('click',function(e){
+  var g=e.target.closest&&e.target.closest('#hzBar [data-hz-go="home"],#hzMenu [data-hz-go="home"],#hzBrand');
+  if(!g||!order||viewOn()) return;
+  e.preventDefault(); e.stopImmediatePropagation(); closeMenu(); navHome();
+},true);
+function navHome(){ mark('home');
+  swapPage(function(done){
+    set(false);
+    document.querySelectorAll('#hzLinks [data-hz-go="home"]').forEach(function(b){b.classList.add('is-active')});
+    document.body.classList.toggle('mn-nav-sync'); /* moves the menu highlight */
+    window.scrollTo(0,0); done();
+  });
+}
 function go(n){if(n==='order') return openOrder(); var b=document.querySelector('.mn-link[data-mn="'+n+'"]')||document.querySelector('[data-hz-go="'+n+'"]'); if(b) b.click()}
 function scene(c,w,h,hue){
   c.width=w;c.height=h;var g=c.getContext('2d'),n=53+hue,u=Math.min(w,h);
@@ -40845,7 +40875,7 @@ if(first){var n=btn('hz-link',ic+'<span class="m4l"></span>',openOrder);first.af
 var grp=document.querySelector('#hzMenu .hzm-sec--tools .hzm-group')||document.querySelector('#hzMenu .hzm-sec--tools');
 if(grp){
   var r=btn('hzm-row','<span class="hzm-tile">'+ic+'</span><span class="hzm-lbl m4l"></span>'+'<svg class="hzm-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',openOrder);
-  homeRow=btn('hzm-row','<span class="hzm-tile"><svg class="hz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></span><span class="hzm-lbl m4l-home"></span>'+'<svg class="hzm-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',function(){closeMenu();homeLink().click();set(false);window.scrollTo(0,0)});
+  homeRow=btn('hzm-row','<span class="hzm-tile"><svg class="hz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></span><span class="hzm-lbl m4l-home"></span>'+'<svg class="hzm-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',function(){closeMenu(); if(order&&!viewOn()) return navHome(); homeLink().click();set(false);window.scrollTo(0,0)});
   grp.insertBefore(r,grp.firstChild); grp.insertBefore(homeRow,r); orderBtns.push(r);
   [r,homeRow].forEach(function(e){e.style.setProperty('display','flex','important')});
 }
@@ -40884,10 +40914,10 @@ paint(); set(false); phoneMenu();
 /* keep the highlight on "Order" while the order page is open (the top bar script only knows its own links and kept lighting "Home") */
 var fixing=false;
 function fixActive(){
-  if(!order||fixing) return; fixing=true;
+  var t=want||(order?'order':null); if(!t||fixing) return; fixing=true;
   try{
-    [].forEach.call(document.querySelectorAll('#hzLinks .hz-link'),function(b){var on=orderBtns.indexOf(b)>-1; if(b.classList.contains('is-active')!==on) b.classList.toggle('is-active',on)});
-    [].forEach.call(document.querySelectorAll('#hzMenu .hzm-row,#hzMenu [data-hz-go],#hzMenu [data-mn-go]'),function(b){var on=orderBtns.indexOf(b)>-1; if(b.classList.contains('is-active')!==on) b.classList.toggle('is-active',on)});
+    [].forEach.call(document.querySelectorAll('#hzLinks .hz-link'),function(b){var on=t==='order'?orderBtns.indexOf(b)>-1:b.getAttribute('data-hz-go')==='home'; if(b.classList.contains('is-active')!==on) b.classList.toggle('is-active',on)});
+    [].forEach.call(document.querySelectorAll('#hzMenu .hzm-row,#hzMenu [data-hz-go],#hzMenu [data-mn-go]'),function(b){var on=t==='order'?orderBtns.indexOf(b)>-1:b.getAttribute('data-hz-go')==='home'; if(b.classList.contains('is-active')!==on) b.classList.toggle('is-active',on)});
   }finally{fixing=false}
 }
 var _set=set; set=function(on){_set(on); if(on){fixActive(); setTimeout(fixActive,0); setTimeout(fixActive,120); setTimeout(fixActive,400)}};
@@ -42094,7 +42124,7 @@ w.style.setProperty('position','relative','important');w.style.setProperty('over
 <script id="fix-bar-flicker">(function(){
 /* top bar never re-animates or re-blurs when you go back */
 function pin(){ [].forEach.call(document.querySelectorAll('#hzBar,.hz-bar'),function(n){
- [['animation','none'],['transition','none'],['opacity','1'],['visibility','visible'],['backdrop-filter','none'],['-webkit-backdrop-filter','none'],['background-color','#07090f'],['backface-visibility','hidden'],['view-transition-name','mf-topbar']].forEach(function(s){
+ [['animation','none'],['transition','none'],['opacity','1'],['visibility','visible'],['backdrop-filter','none'],['-webkit-backdrop-filter','none'],['background-color','#0a0a0a'],['backface-visibility','hidden'],['view-transition-name','mf-topbar']].forEach(function(s){
   if(n.id!=='hzBar' && s[0]==='view-transition-name') return; n.style.setProperty(s[0],s[1],'important'); }); }); }
 pin(); addEventListener('load',pin); addEventListener('pageshow',pin);
 })();</script>
@@ -42818,6 +42848,8 @@ var CSS=':host{display:block;background:#000;color:#f5f3ec;position:relative;ove
 +'figure{width:min(420px,100%)}.ph{aspect-ratio:1/1;border-width:5px;border-radius:26px}.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph input{height:100%}.ph video.lo{filter:none;clip-path:inset(0 calc(100% - var(--x)) 0 0)}figcaption{margin-top:16px}'
 +'.tg{position:absolute;bottom:12px;max-width:calc(50% - 16px);padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:700;line-height:1.3;pointer-events:none;z-index:2}.tg.l{left:10px}.tg.r{right:10px;text-align:right}'
 +'*,*::before,*::after{animation:none!important}.js article,.js article.in{opacity:1;transform:none;transition:none}h1 span,h1 span:nth-of-type(n){background:none;color:#fff;-webkit-text-fill-color:#fff}'
++'main::before,main::after{display:none!important}'
++'@media(prefers-reduced-motion:no-preference){.mq div{animation:run 24s linear infinite!important}.js article,.js article.in,.perk{transition:transform .5s cubic-bezier(.22,.8,.3,1),border-color .4s ease,box-shadow .5s ease!important}.js article.in:hover{transform:translateY(-5px)}}'
 +'@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}';
 var host=document.createElement('div');host.id='homeV2';sec.parentNode.insertBefore(host,sec);
 var root=host.attachShadow({mode:'open'});
@@ -42900,5 +42932,6 @@ if(window.ResizeObserver){var ro=new ResizeObserver(move);ro.observe(box);box.qu
 move();
 })();</script>
 <style id="moon-no-rise">html body #discordGateTitle,html body #discordGateSub,html body .discord-gate .discord-btn{animation:none!important}</style>
+<style id="hz-black">@layer moon81{html body #hzBar#hzBar#hzBar:not(#_a):not(#_b):not(#_c){background:#0a0a0a!important;background-image:none!important;border-bottom:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html body #hzBar#hzBar#hzBar:not(#_a):not(#_b):not(#_c)::before,html body #hzBar#hzBar#hzBar:not(#_a):not(#_b):not(#_c)::after{background:transparent!important}html body #homeV2#homeV2#homeV2{background:#0a0a0a!important}}</style>
 </body>
 </html>
