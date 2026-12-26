@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ka">
 <head>
+<script id="moon-still-js">(function(){var A=Element.prototype.animate;if(!A)return;Element.prototype.animate=function(k,o){
+var q=typeof o==='number'?{duration:o}:Object.assign({},o);
+if(q.iterations!==Infinity&&this.closest&&this.closest('.mn-views,#m4Home,.pc-section,.pc-modal-scrim')){q.duration=0;q.delay=0;return A.call(this,k,q);}
+return A.call(this,k,o);};})();</script>
 <style>@layer moon81;</style>
 <style>@layer userfix;</style>
 <script id="moon-perf">
@@ -34537,7 +34541,7 @@ html body #hzMenuBtn.mopen.hz-menubtn:not(#_a):not(#_a):not(#_a):not(#_a):not(#_
 /* plans -> other view: remove the one-frame glitch (no leftover transitions, plans fully gone at once) */
 html body.mn-view-on .wrap>*:not(.topbar):not(.mn-views):not(.mn-tx):not(.site-menu):not(.site-menu-scrim):not(.pc-modal-scrim):not(.admin-box):not(footer):not(script):not(style):not(#_z){display:none!important;transition:none!important}
 html.mx-sw .pc-section,html.mx-sw .pc-section *,html.mx-sw .pc-section *::before,html.mx-sw .pc-section *::after{transition:none!important}
-html.mx-sw body.mn-view-on .mn-views,html.mx-sw body.mn-view-on .mn-view.show{animation:none!important}
+html.mx-sw body.mn-view-on .mn-views{animation:none!important}
 </style>
 
 <style id="moon-warm-fix">
@@ -40824,12 +40828,12 @@ new MutationObserver(function(){setTimeout(fixActive,0)}).observe(document.body,
 @font-face{font-family:'M4Geo';font-weight:700;font-display:swap;src:url(assets/789278eb9a84.woff2) format('woff2')}
 @font-face{font-family:'M4Geo';font-weight:800;font-display:swap;src:url(assets/789278eb9a84.woff2) format('woff2')}
 @font-face{font-family:'M4Geo';font-weight:900;font-display:swap;src:url(assets/789278eb9a84.woff2) format('woff2')}
-@font-face{font-family:'MoonKa';font-weight:400;font-display:swap;src:url(assets/e03e2b7b3b76.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF}
-@font-face{font-family:'MoonKa';font-weight:500;font-display:swap;src:url(assets/e03e2b7b3b76.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF}
-@font-face{font-family:'MoonKa';font-weight:600;font-display:swap;src:url(assets/e03e2b7b3b76.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF}
-@font-face{font-family:'MoonKa';font-weight:700;font-display:swap;src:url(assets/789278eb9a84.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF}
-@font-face{font-family:'MoonKa';font-weight:800;font-display:swap;src:url(assets/789278eb9a84.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF}
-@font-face{font-family:'MoonKa';font-weight:900;font-display:swap;src:url(assets/789278eb9a84.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF}
+@font-face{font-family:'MoonKa';font-weight:400;font-display:swap;src:url(assets/e03e2b7b3b76.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF;size-adjust:91%;ascent-override:104%;descent-override:24%}
+@font-face{font-family:'MoonKa';font-weight:500;font-display:swap;src:url(assets/e03e2b7b3b76.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF;size-adjust:91%;ascent-override:104%;descent-override:24%}
+@font-face{font-family:'MoonKa';font-weight:600;font-display:swap;src:url(assets/e03e2b7b3b76.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF;size-adjust:91%;ascent-override:104%;descent-override:24%}
+@font-face{font-family:'MoonKa';font-weight:700;font-display:swap;src:url(assets/789278eb9a84.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF;size-adjust:91%;ascent-override:104%;descent-override:24%}
+@font-face{font-family:'MoonKa';font-weight:800;font-display:swap;src:url(assets/789278eb9a84.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF;size-adjust:91%;ascent-override:104%;descent-override:24%}
+@font-face{font-family:'MoonKa';font-weight:900;font-display:swap;src:url(assets/789278eb9a84.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF;size-adjust:91%;ascent-override:104%;descent-override:24%}
 </style><style id="m4-fx">
 @keyframes m4au{to{transform:translate3d(4%,30px,0) scale(1.08)}}
 @keyframes m4sh{to{background-position:-250% 0}}
@@ -42437,25 +42441,8 @@ html body #optView#optView#optView#optView#optView#optView#optView#optView#optVi
 html body #optView .opt{background:none!important;border:0!important;box-shadow:none!important;outline:0!important}
 html body #optView .opt::before,html body #optView .opt::after{content:none!important;display:none!important}
 /* package cards: flat, so the whole button is clickable */
-.pricing-cards .pc-slide,.pricing-cards .pcw-wrap,.pricing-cards .pc-card-wrap,.pricing-cards .pc-card{transform:none!important;rotate:none!important;translate:none!important;perspective:none!important;transform-style:flat!important;backface-visibility:visible!important}
-.pricing-cards .pc-card-wrap,.pricing-cards .pc-card{scale:none!important}
 .pricing-cards .pc-toggle-btn{position:relative!important;z-index:60!important;cursor:pointer!important;pointer-events:auto!important}
 .pricing-cards .pc-toggle-btn *,.pricing-cards .pc-toggle-btn::before,.pricing-cards .pc-toggle-btn::after,.pricing-cards .pc-slide::after{pointer-events:none!important}
-/* cards at full light: the scroll animation was leaving them at 44% opacity */
-html body .pricing-cards .pcw-wrap{animation:none!important;opacity:1!important;filter:none!important}
-html body .pricing-cards .pc-slide:not(.pc-slide--active) .pcw-wrap{opacity:.85!important}
-/* only the card on each side of the active one, never a half-cut third */
-@media (min-width:900px){
-html body .pricing-cards.pc-scroll-mode .pc-slide--active + .pc-slide ~ .pc-slide,
-html body .pricing-cards.pc-scroll-mode .pc-slide:has(~ .pc-slide + .pc-slide--active){visibility:hidden!important}
-html body .pricing-cards.pc-scroll-mode .pc-nav{z-index:80!important}
-html body .pricing-cards.pc-scroll-mode .pc-nav--prev{left:calc(50% - min(560px,44vw))!important;right:auto!important}
-html body .pricing-cards.pc-scroll-mode .pc-nav--next{right:calc(50% - min(560px,44vw))!important;left:auto!important}
-}
-/* desktop: the carousel uses the full window width, so side cards are not cut */
-@media (min-width:900px){
-html body .pricing-cards.pc-scroll-mode .pc-scroll-track{width:100vw!important;max-width:100vw!important;margin-left:calc(50% - 50vw)!important;padding-left:calc(50vw - 150px)!important;padding-right:calc(50vw - 150px)!important;scroll-padding-inline:0!important;box-sizing:border-box!important}
-}
 /* method: the box around both columns, and the plan label */
 html body #optView #optMain{background:none!important;border:0!important;box-shadow:none!important;outline:0!important;padding:0!important}
 html body #optView .opt>.opt-corner{border-radius:999px!important;border:1px solid rgba(255,255,255,.14)!important}
@@ -42467,7 +42454,7 @@ html body .pc-modal-scrim.open>.pc-accordion-body.panel{animation:ufUp .24s cubi
 html body .pc-modal-scrim.open .pc-modal-scroll>*,html body .pc-modal-scrim.open .pc-modal-close{animation:none!important}
 html body .pc-modal-scrim .pc-cine-sweep{display:none!important}
 /* pages: a bit faster */
-html body .mn-view.show{animation:ufUp .26s cubic-bezier(.22,.8,.3,1) both!important}
+html body .mn-view.show{animation:ufFade .22s ease-out both!important}
 }
 @keyframes ufFade{from{opacity:0}}
 @keyframes ufUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
@@ -42508,5 +42495,20 @@ html body #optView#optView#optView#optView#optView#optView#optView#optView#optVi
 html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #mfEngDesc span,html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView #mfEngDesc .mf-ck{white-space:normal!important;max-width:100%!important;min-width:0!important;text-align:center!important}
 }
 </style>
+<style id="moon-home-flow">@layer moon81{
+html body #m4Home#m4Home{height:auto!important}
+html body #m4Home#m4Home .mk-pin{position:static!important;height:auto!important;overflow:visible!important}
+html body #m4Home#m4Home .mk{position:relative!important;inset:auto!important;opacity:1!important;visibility:visible!important;min-height:min(720px,calc(var(--mkh,100vh) - 64px))!important;padding-top:56px!important;padding-bottom:56px!important;transition:none!important;transform:none!important}
+html body #m4Home#m4Home .mk .mk-in{opacity:1!important;transform:none!important}
+html body #m4Home#m4Home .mk-hint,html body #m4Home#m4Home .mk-dots,html body #m4Home#m4Home .mk-hint~div{display:none!important}
+html body #m4Home#m4Home .mk .mk-copy>*,html body #m4Home#m4Home .mk .mk-art,html body #m4Home#m4Home .mk .vf{opacity:1!important;transform:none!important;translate:none!important;transition:none!important}
+@media(min-width:900px){html body .pricing-cards.pc-scroll-mode .pc-nav--prev{left:max(16px,calc(50% - 480px))!important;right:auto!important}html body .pricing-cards.pc-scroll-mode .pc-nav--next{right:max(16px,calc(50% - 480px))!important;left:auto!important}}
+}</style>
+<style id="moon-still">@layer moon81{
+html body .mn-view,html body .mn-view *:not([class*="spin"]):not([class*="load"]),html body .mn-view *::before,html body .mn-view *::after,html body #m4Home#m4Home,html body #m4Home#m4Home *:not([class*="spin"]):not([class*="load"]),html body #m4Home#m4Home *::before,html body #m4Home#m4Home *::after,html body .pc-section,html body .pc-section *:not([class*="spin"]):not([class*="load"]),html body .pc-section::before,html body .pc-section::after,html body .pc-section *::before,html body .pc-section *::after,html body .pc-modal-scrim,html body .pc-modal-scrim *:not([class*="spin"]):not([class*="load"]),html body .pc-modal-scrim::before,html body .pc-modal-scrim::after,html body .pc-modal-scrim *::before,html body .pc-modal-scrim *::after{animation:none!important;transition:none!important}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+/* packages: straight, full-brightness cards */
+html body .pricing-cards .pc-slide,html body .pricing-cards .pcw-wrap,html body .pricing-cards .pc-card-wrap,html body .pricing-cards .pc-card{transform:none!important;rotate:none!important;scale:none!important;translate:none!important;perspective:none!important;opacity:1!important;filter:none!important}
+}</style>
 </body>
 </html>
