@@ -42888,7 +42888,7 @@ var p=document.createElement('i');p.className='mf-slide';p.setAttribute('aria-hi
 var last='';
 function move(){
   var a=box.querySelector('.hz-link.is-active');
-  if(!a||!a.offsetWidth){p.style.opacity='0';p.classList.remove('go');last='';return}
+  if(!a||!a.offsetWidth){p.style.opacity='0';if(p.classList.contains('go'))p.classList.remove('go');last='';return}
   var k=[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight].join();if(k===last)return;
   if(last)p.classList.add('go');last=k;
   p.style.opacity='1';p.style.width=a.offsetWidth+'px';p.style.height=a.offsetHeight+'px';
