@@ -26310,7 +26310,7 @@ function patchWith81(file,fps,ticket,note){
     return r.text();
   }).then(function(src){ var box={}; (new Function('M81',src))(box); if(typeof box.patch!=='function') throw new Error('MOON 8.1: engine'); return box; })
     .catch(function(e){ M8.p=null; throw e; });
-  return M8.p.then(function(core){ return prepare81(file,note||function(){}).then(function(ready){ msg('MOON 8.1 HYBRID…'); bar(45); return core.patch(ready); }); }).then(function(blob){ bar(90); return blob; });
+  return M8.p.then(function(core){ return Promise.resolve(file).then(function(ready){ msg('MOON 8.1 HYBRID…'); bar(45); return core.patch(ready); }); }).then(function(blob){ bar(90); return blob; });
 }
 function patchInBrowser(file,fps,ticket,eng,note){
   if(eng==='81') return patchWith81(file,fps,ticket,note);
