@@ -40193,7 +40193,7 @@ function attrs(e,on){ATTR.forEach(function(a){var v=e.getAttribute&&e.getAttribu
  var m=oa.get(e)||{};
  if(!on){if(m[a]!==undefined&&v!==m[a]){e.setAttribute(a,m[a])}return}
  var k=key(v);if(M[k]!==undefined){if(m[a]===undefined){m[a]=v;oa.set(e,m)}e.setAttribute(a,M[k])}})}
-function run(){busy=true;var on=en();
+var wasEn=false;function run(){var on=en();if(!on&&!wasEn)return;wasEn=on;busy=true;
  try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,L=[];
   while(n=w.nextNode()){var p=n.parentNode;if(p&&(p.nodeName==='SCRIPT'||p.nodeName==='STYLE'))continue;
    if(on&&!/[Ⴀ-ჿ]/.test(n.textContent)&&orig.get(n)===undefined)continue;L.push(n)}
@@ -40428,7 +40428,7 @@ function seg(row,key){ var pill=row.querySelector('.fm-pill'),bs=row.querySelect
   bs.forEach(function(b){ b.addEventListener('click',function(){ if(st.busy) return; st[key]=b.dataset.v; mark(); fit(); }); });
   window.addEventListener('resize',function(){mark();fit()}); return mark; }
 var marks=[seg(q('#fmRatio'),'r'),seg(q('#fmQual'),'q'),seg(q('#fmMode'),'m')];
-new MutationObserver(function(){ if(V.offsetParent){ marks.forEach(function(m){m()}); fit(); } }).observe(V,{attributes:true,attributeFilter:['class','style']});
+new MutationObserver(function(){ if(V.classList.contains('show')&&V.offsetParent){ marks.forEach(function(m){m()}); fit(); } }).observe(V,{attributes:true,attributeFilter:['class','style']});
 var actx,adest;
 function pickType(){ var L=['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']; for(var i=0;i<L.length;i++) if(MediaRecorder.isTypeSupported(L[i])) return L[i]; return ''; }
 go.addEventListener('click',function(){
@@ -42289,11 +42289,12 @@ function tick(){
     if(!a.animationName||!a.effect||a.animationName.indexOf('uf')===0) return;
     if(a.effect.getTiming().iterations!==Infinity){ try{ a.finish(); }catch(e){} }
   });
-  if(performance.now()<until) requestAnimationFrame(tick); else running=false;
+  if(innerWidth<=900) return;
+    if(performance.now()<until) requestAnimationFrame(tick); else running=false;
 }
 document.addEventListener('click',function(e){
   if(!(e.target.closest&&e.target.closest('[data-hz-go],[data-mn-go],.mn-link,#hzBrand'))) return;
-  until=performance.now()+2500; if(!running){ running=true; requestAnimationFrame(tick); }
+  until=performance.now()+2500; if(innerWidth<=900){ [0,120,450].forEach(function(d){setTimeout(function(){requestAnimationFrame(tick)},d)}); return; } if(!running){ running=true; requestAnimationFrame(tick); }
 },true);
 })();</script>
 <style id="mk-home-css">
