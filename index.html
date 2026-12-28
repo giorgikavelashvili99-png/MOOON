@@ -35,7 +35,7 @@ html body #hzBar #hzLinks .hz-link svg{display:none!important}
 <style>@layer mxtop;</style>
 <script id="moon-still-js">(function(){var A=Element.prototype.animate;if(!A)return;Element.prototype.animate=function(k,o){
 var q=typeof o==='number'?{duration:o}:Object.assign({},o);
-if(q.iterations!==Infinity&&this.closest&&this.closest('.mn-views,#m4Home,.pc-section,.pc-modal-scrim')){q.duration=0;q.delay=0;return A.call(this,k,q);}
+if(q.iterations!==Infinity&&!q.mfSlide&&this.closest&&this.closest('.mn-views,#m4Home,.pc-section,.pc-modal-scrim')){q.duration=0;q.delay=0;return A.call(this,k,q);}
 return A.call(this,k,o);};})();</script>
 <style>@layer moon81;</style>
 <style>@layer userfix;</style>
@@ -30385,7 +30385,7 @@ apply();document.addEventListener('click',function(e){if(e.target.closest&&e.tar
 <script id="moon-clean-cut">
 (function(){
 /* every page change is a clean cut: one-shot entrance animations inside a freshly shown page jump straight to their end state (loops and spinners keep running) */
-function settle(v){if(!v.classList.contains('show'))return;try{v.getAnimations({subtree:true}).forEach(function(a){var t=a.effect&&a.effect.getComputedTiming();if(t&&t.iterations!==Infinity&&a.playState==='running'){try{a.finish()}catch(e){}}})}catch(e){}}
+function settle(v){if(!v.classList.contains('show'))return;try{v.getAnimations({subtree:true}).forEach(function(a){var t=a.effect&&a.effect.getComputedTiming();if(a.id!=='mfSlide'&&t&&t.iterations!==Infinity&&a.playState==='running'){try{a.finish()}catch(e){}}})}catch(e){}}
 function run(v){requestAnimationFrame(function(){settle(v);setTimeout(function(){settle(v)},60);setTimeout(function(){settle(v)},220)})}
 var seen=new WeakMap();
 new MutationObserver(function(ms){ms.forEach(function(m){var v=m.target;if(v.classList&&v.classList.contains('mn-view')&&v.classList.contains('show')&&!seen.get(v)){seen.set(v,1);run(v)}else if(v.classList&&v.classList.contains('mn-view')&&!v.classList.contains('show')){seen.delete(v)}})}).observe(document.documentElement,{attributes:true,attributeFilter:['class'],subtree:true});
@@ -41834,6 +41834,34 @@ function fastTap(){var P={},done=[],Q='#mfDock button,#mfScrim,#mfSheet [data-mf
  window.addEventListener('click',function(e){if(!e.isTrusted||!e.detail)return;var n=Date.now();
   if(done.some(function(c){return n-c.t<600&&Math.abs(e.clientX-c.x)<30&&Math.abs(e.clientY-c.y)<30})){e.preventDefault();e.stopImmediatePropagation()}},true);
 }
+/* smooth dock page switch: only opacity + translate (compositor), heavy page swap happens behind the veil */
+var veil=null,slideSeq=0;
+function slideTo(n,dir){
+ var my=++slideSeq;
+ if(!d.body.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||(n===activePage()&&!(veil&&+getComputedStyle(veil).opacity>0))){go2(n);return}
+ if(!veil){veil=d.createElement('div');veil.id='mfVeil';veil.setAttribute('aria-hidden','true');veil.style.cssText='position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:245;pointer-events:none;opacity:0;will-change:opacity';d.body.appendChild(veil)}
+ var bg=getComputedStyle(d.body).backgroundColor;veil.style.background=bg==='rgba(0, 0, 0, 0)'?'#06080d':bg;
+ var now=getComputedStyle(veil).opacity;veil.getAnimations().forEach(function(a){a.cancel()});
+ veil.style.opacity=now;
+ var out=veil.animate([{opacity:now},{opacity:1}],{duration:90,easing:'ease-out',fill:'forwards'});
+ out.onfinish=function(){
+  if(my!==slideSeq)return;
+  veil.style.opacity=1;out.cancel();go2(n);
+  var t0=performance.now();
+  (function wait(){
+   if(my!==slideSeq)return;
+   var el=n==='home'?d.getElementById('homeV2'):d.querySelector('.mn-view.show[data-view="'+n+'"]');
+   var ready=activePage()===n&&el&&el.getClientRects().length;
+   if(!ready&&performance.now()-t0<600){requestAnimationFrame(wait);return}
+   requestAnimationFrame(function(){requestAnimationFrame(function(){
+    if(my!==slideSeq)return;
+    var o={mfSlide:true,duration:320,easing:'cubic-bezier(.22,1,.36,1)'};
+    veil.style.opacity=0;veil.animate([{opacity:1},{opacity:0}],o);
+    if(el)el.animate([{translate:(dir*32)+'px 0'},{translate:'0px 0'}],o).id='mfSlide';
+   })})
+  })();
+ };
+}
 function buildDock(){
  if($('#mfDock'))return;
  dock=d.createElement('nav');dock.id='mfDock';dock.setAttribute('aria-label','Main');
@@ -41844,7 +41872,7 @@ function buildDock(){
  dock.addEventListener('click',function(e){var b=e.target.closest('button[data-mf]');if(!b)return;var n=b.getAttribute('data-mf');
   if(n==='menu'){openSheet();return}
   if(sheetOpen)closeSheet();
-  want=n;wantT=Date.now()+1500;setIdx(ORDER.indexOf(n));go2(n)});
+  want=n;wantT=Date.now()+1500;var from=ORDER.indexOf(activePage()),to=ORDER.indexOf(n);setIdx(to);slideTo(n,from<0||to>from?1:-1)});
  fastTap();
  scrim.addEventListener('click',closeSheet);
  sheet.addEventListener('click',function(e){
