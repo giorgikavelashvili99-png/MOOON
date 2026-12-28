@@ -26554,7 +26554,7 @@ setInterval(function(){
   var ms=st.resetAt-Date.now(), cd=$('optCd'); if(cd){ var tx=fmtCd(ms); if(cd.textContent!==tx) cd.textContent=tx; }
   if(ms<=0 && Date.now()-(S._rfAt||0)>15000){ S._rfAt=Date.now(); refreshStatus(); }
 },1000);
-setInterval(function(){ syncLang(); if(S.status) renderChips(); },700);
+setInterval(function(){ if(document.hidden) return; syncLang(); if(S.status&&document.querySelector('#optView.show')) renderChips(); },700);
 var lastU=null; setInterval(function(){ var u=user(), k=u&&u.id; if(k!==lastU){ lastU=k; S.status=null; refreshStatus(); } },1500);
 function syncLang(){ var ln=L(); try{ if(typeof currentLang!=='undefined') ln=currentLang; }catch(e){} view.classList.toggle('lat',ln!=='ka'); if(S._ln!==ln){ S._ln=ln; applyLang(); } }
 syncLang();
@@ -26820,7 +26820,7 @@ function enhance(o){
 }
 var LB={ka:['ატვირთვა','ოპტიმიზაცია','ჩამოტვირთვა'],en:['Upload','Optimize','Download'],ru:['Загрузка','Оптимизация','Скачать']};
 function relabel(o){ var l='ka'; try{ if(typeof currentLang!=='undefined'&&LB[currentLang]) l=currentLang; }catch(e){} if(o._lb===l) return; var sp=o.querySelectorAll('.or-step span'); if(sp.length!==3) return; o._lb=l; LB[l].forEach(function(t,i){ sp[i].textContent=t; }); }
-setInterval(function(){var o=document.querySelector('#optView .opt'); if(o){ enhance(o); relabel(o); }},400);
+setInterval(function(){ if(document.hidden) return; var o=document.querySelector('#optView.show .opt'); if(o){ enhance(o); relabel(o); }},400);
 })();
 </script>
 
@@ -42949,6 +42949,42 @@ window.addEventListener('click',function(e){
   try{history.scrollRestoration='manual';history.replaceState(null,'',location.pathname+location.search)}catch(_){}
   window.scrollTo(0,0);location.reload();
 },true);
+</script>
+<style id="moon-smooth-fix">
+/* engines on phones: space around the row and inside the buttons */
+@media (max-width:700px){
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt-eng{margin:14px 0 6px!important;padding:6px!important}
+html body #optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView#optView .opt-eng button{padding-top:12px!important;padding-bottom:12px!important}
+}
+/* blur behind elements is redrawn on every scroll frame: off on touch devices and on the nav */
+html body :is(#hzBar,.hz-menu,.hz-scrim,.mn-glass):not(#_a):not(#_b):not(#_c){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (hover:none) and (pointer:coarse){
+html body *:not(#_a):not(#_b):not(#_c),html body *:not(#_a):not(#_b):not(#_c)::before,html body *:not(#_a):not(#_b):not(#_c)::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .orb:not(#_a):not(#_b){display:none!important}
+}
+</style>
+<script id="moon-prewarm">
+/* build each page once, invisibly, while the browser is idle, so the first switch does not stall */
+addEventListener('load',function(){
+  var host=document.getElementById('mnViews'); if(!host) return;
+  var list=[].slice.call(host.querySelectorAll('.mn-view')), touched=0;
+  addEventListener('pointerdown',function(){ touched=performance.now(); },{capture:true,passive:true});
+  var idle=window.requestIdleCallback||function(f){ return setTimeout(f,200); };
+  function next(){
+    if(!list.length) return;
+    if(performance.now()-touched<1500||document.body.classList.contains('mn-view-on')){ setTimeout(next,1500); return; }
+    idle(function(){
+      var v=list.shift();
+      if(v.classList.contains('show')||v.classList.contains('mn-warm')){ next(); return; }
+      v.classList.add('mn-warm'); host.classList.add('mn-warming');
+      v.querySelectorAll('img').forEach(function(i){ if(i.decode) i.decode().catch(function(){}); });
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        v.classList.remove('mn-warm'); host.classList.remove('mn-warming'); setTimeout(next,250);
+      }); });
+    });
+  }
+  setTimeout(next,2000);
+});
 </script>
 </body>
 </html>
