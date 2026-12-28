@@ -32,25 +32,8 @@ html body #hzBar #hzLinks .hz-link svg{display:none!important}
 #mfSheet .mf-tile b{font-size:clamp(10px,3vw,12.5px)!important;color:inherit!important}
 }
 
-/* FIX 1: method frame light. Same 5s spin, painted inside the frame (no 2800px rotating layer that could flash) */
-@property --mf-ang{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes mfAng{to{--mf-ang:360deg}}
-html body .moon-ring{background:conic-gradient(from var(--mf-ang),rgba(var(--mx-ar,52,211,153),.2) 0 45%,rgb(var(--mx-ar,52,211,153)) 62%,#fff 65%,rgba(var(--mx-ar,52,211,153),.2) 70%)!important;animation:mfAng 5s linear infinite!important}
-html body .moon-ring>i{display:none!important}
-@media (prefers-reduced-motion:reduce){html body .moon-ring{animation:none!important}}
-/* FIX 2: menu sheet open / close curve */
-html body #mfSheet#mfSheet{transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s .34s!important}
-html.mf-sheet-open body #mfSheet#mfSheet{transition:transform .46s cubic-bezier(.32,.72,0,1),visibility 0s!important}
-/* FIX 3: page switch without blank flash */
-html.mf-vt #mfDock{view-transition-name:mf-dock}
-html.mf-vt #mfSheet{view-transition-name:mf-sheet}
-html.mf-vt::view-transition-old(root){animation:mfOut .18s ease-out both!important}
-html.mf-vt::view-transition-new(root){animation:mfIn .34s cubic-bezier(.22,1,.36,1) both!important;mix-blend-mode:normal}
-html.mf-vt::view-transition-group(mf-dock),html.mf-vt::view-transition-group(mf-sheet){animation:none!important}
-html.mf-vt::view-transition-old(mf-dock),html.mf-vt::view-transition-old(mf-sheet){display:none!important}
-html.mf-vt::view-transition-new(mf-dock),html.mf-vt::view-transition-new(mf-sheet){animation:none!important;opacity:1!important}
-@keyframes mfOut{to{opacity:0}}
-@keyframes mfIn{from{opacity:0;translate:calc(var(--mf-dir,1)*28px) 0}}
+/* method frame light: force clipping so the rotating layer cannot escape the frame */
+html body .moon-ring{contain:strict!important;isolation:isolate!important;transform:translateZ(0)!important}
 }</style>
 <style>@layer mxtop;</style>
 <script id="moon-still-js">(function(){var A=Element.prototype.animate;if(!A)return;Element.prototype.animate=function(k,o){
@@ -41859,9 +41842,6 @@ var veil=null,slideSeq=0;
 function slideTo(n,dir){
  var my=++slideSeq;
  if(!d.body.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||(n===activePage()&&!(veil&&+getComputedStyle(veil).opacity>0))){go2(n);return}
-if(d.startViewTransition){var r=d.documentElement;r.style.setProperty('--mf-dir',dir<0?-1:1);r.classList.add('mf-vt');
-var vt=d.startViewTransition(function(){if(my===slideSeq)go2(n)});vt.ready.catch(function(){});
-vt.finished.finally(function(){if(my===slideSeq)r.classList.remove('mf-vt')});return}
  if(!veil){veil=d.createElement('div');veil.id='mfVeil';veil.setAttribute('aria-hidden','true');veil.style.cssText='position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:245;pointer-events:none;opacity:0;will-change:opacity';d.body.appendChild(veil)}
  var bg=getComputedStyle(d.body).backgroundColor;veil.style.background=bg==='rgba(0, 0, 0, 0)'?'#06080d':bg;
  var now=getComputedStyle(veil).opacity;veil.getAnimations().forEach(function(a){a.cancel()});
