@@ -41837,6 +41837,12 @@ function fastTap(){var P={},done=[],Q='#mfDock button,#mfScrim,#mfSheet [data-mf
 /* smooth dock page switch: only opacity + translate (compositor), heavy page swap happens behind the veil */
 var veil=null,slideSeq=0;
 function slideTo(n,dir){
+/* instant page switch: no veil, and page entrance animations jump straight to their end */
+go2(n);var stop=performance.now()+500;(function end(){var list=d.getAnimations();
+d.querySelectorAll('[id^="opt"] *').forEach(function(e){if(e.shadowRoot)list=list.concat(e.shadowRoot.getAnimations())});
+list.forEach(function(a){var e=a.effect,t=e&&e.target;if(!t||(t.closest&&t.closest('#mfDock,#mfSheet,#mfScrim')))return;
+if(isFinite(e.getComputedTiming().endTime)){try{a.finish()}catch(_){}}});
+if(performance.now()<stop)requestAnimationFrame(end)})();return;
  var my=++slideSeq;
  if(!d.body.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||(n===activePage()&&!(veil&&+getComputedStyle(veil).opacity>0))){go2(n);return}
  if(!veil){veil=d.createElement('div');veil.id='mfVeil';veil.setAttribute('aria-hidden','true');veil.style.cssText='position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:245;pointer-events:none;opacity:0;will-change:opacity';d.body.appendChild(veil)}
