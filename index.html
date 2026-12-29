@@ -30405,7 +30405,7 @@ apply();document.addEventListener('click',function(e){if(e.target.closest&&e.tar
 <script id="moon-clean-cut">
 (function(){
 /* every page change is a clean cut: one-shot entrance animations inside a freshly shown page jump straight to their end state (loops and spinners keep running) */
-function settle(v){if(!v.classList.contains('show'))return;try{v.getAnimations({subtree:true}).forEach(function(a){var t=a.effect&&a.effect.getComputedTiming();if(a.id!=='mfSlide'&&t&&t.iterations!==Infinity&&a.playState==='running'){try{a.finish()}catch(e){}}})}catch(e){}}
+function settle(v){if(innerWidth<=900||!v.classList.contains('show'))return;try{v.getAnimations({subtree:true}).forEach(function(a){var t=a.effect&&a.effect.getComputedTiming();if(a.id!=='mfSlide'&&t&&t.iterations!==Infinity&&a.playState==='running'){try{a.finish()}catch(e){}}})}catch(e){}}
 function run(v){requestAnimationFrame(function(){settle(v);setTimeout(function(){settle(v)},60);setTimeout(function(){settle(v)},220)})}
 var seen=new WeakMap();
 new MutationObserver(function(ms){ms.forEach(function(m){var v=m.target;if(v.classList&&v.classList.contains('mn-view')&&v.classList.contains('show')&&!seen.get(v)){seen.set(v,1);run(v)}else if(v.classList&&v.classList.contains('mn-view')&&!v.classList.contains('show')){seen.delete(v)}})}).observe(document.documentElement,{attributes:true,attributeFilter:['class'],subtree:true});
@@ -42345,7 +42345,7 @@ function tick(){
 }
 document.addEventListener('click',function(e){
   if(!(e.target.closest&&e.target.closest('[data-hz-go],[data-mn-go],.mn-link,#hzBrand'))) return;
-  until=performance.now()+2500; if(innerWidth<=900){ [0,120,450].forEach(function(d){setTimeout(function(){requestAnimationFrame(tick)},d)}); return; } if(!running){ running=true; requestAnimationFrame(tick); }
+  if(innerWidth<=900) return; /* phones: getAnimations() on the whole page stalls the switch */ until=performance.now()+2500; if(innerWidth<=900){ [0,120,450].forEach(function(d){setTimeout(function(){requestAnimationFrame(tick)},d)}); return; } if(!running){ running=true; requestAnimationFrame(tick); }
 },true);
 })();</script>
 <style id="mk-home-css">
