@@ -28313,6 +28313,7 @@ html body #optView .opt.opt-pre::after{animation-play-state:paused!important}
     }
   }
   function run(ms){
+      if(window.matchMedia&&matchMedia('(max-width:700px)').matches)return;   /* top bar is hidden on phones */
     until = Math.max(until, performance.now() + (ms || 900));
     if(raf) return;
     /* SMOOTHNESS: checked ~8 times a second instead of on every frame (every check reads the layout) */
@@ -34568,7 +34569,7 @@ html body .mn-view[data-view="compress"]{max-width:680px}
 
 <style id="mx-switch-fix">
 /* გადასვლისას სქროლი არ უნდა "მიცურავდეს" - გვერდი ყოველთვის ზემოდან იწყება */
-html.mx-sw,html.mx-sw *{scroll-behavior:auto!important}
+html.mx-sw,html.mx-sw body{scroll-behavior:auto!important}
 html body.mn-view-on .mn-views:not(#_a#_b){scroll-margin-top:0}
 /* გეგმების ბარათები: იგივე რბილი მაუსის გადასვლა, რაც დანარჩენ გვერდებზეა */
 @media (hover:hover) and (pointer:fine){
@@ -38527,7 +38528,7 @@ html body .hv-dls .hv-share.done .hv-dt b{color:#d6f5a0}
   var Z=0.8, MW=1500;
   function set(el,p,v){ if(el&&el.style.getPropertyValue(p)!==v) el.style.setProperty(p,v,'important'); }
   function apply(){
-    var big=window.innerWidth>=1100;
+    var big=window.matchMedia('(min-width:1100px)').matches;
     var cv=document.getElementById('checkerView'), hv=document.getElementById('hv');
     var out=document.getElementById('hvOut'), st=document.getElementById('hvStatus');
     if(!cv||!hv) return;
@@ -42621,7 +42622,7 @@ window.ufEnter=function(el){
 };
 /* home sections are stacked and hidden until scrolled to: don't animate the hidden ones */
 setInterval(function(){
-  if(document.hidden) return;
+  if(document.hidden||document.body.classList.contains('mn-view-on')||document.documentElement.classList.contains('mf-busy')) return;
   document.querySelectorAll('#m4Home .mk').forEach(function(m){
     m.classList.toggle('uf-off',getComputedStyle(m).visibility==='hidden');
   });
