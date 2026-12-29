@@ -42256,53 +42256,33 @@ mo.observe(body,o);[].forEach.call(views.children,function(v){mo.observe(v,o)});
 </script>
 <script id="fx-snow">
 (function(){
-var c=document.createElement('canvas'),x=c.getContext('2d');if(!x)return;
-c.id='fxSnow';c.setAttribute('aria-hidden','true');
-c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;height:100lvh;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity 1.2s';
-document.documentElement.appendChild(c);
-function sprite(crystal){
-  var s=document.createElement('canvas');s.width=s.height=64;var g=s.getContext('2d');g.translate(32,32);
-  if(!crystal){var r=g.createRadialGradient(0,0,0,0,0,30);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(235,244,255,.8)');r.addColorStop(1,'rgba(220,235,255,0)');g.fillStyle=r;g.fillRect(-32,-32,64,64);return s}
-  g.strokeStyle='#f4f9ff';g.lineWidth=3;g.lineCap='round';g.beginPath();
-  for(var i=0;i<6;i++){g.moveTo(0,0);g.lineTo(0,-28);g.moveTo(0,-15);g.lineTo(-8,-23);g.moveTo(0,-15);g.lineTo(8,-23);g.rotate(Math.PI/3)}
-  g.stroke();return s;
+/* snow runs on the compositor (transform only), so a busy page cannot make it stutter */
+if(!Element.prototype.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var box=document.createElement('div');box.id='fxSnow';box.setAttribute('aria-hidden','true');
+box.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;height:100lvh;overflow:hidden;contain:strict;pointer-events:none;z-index:2147483000';
+document.documentElement.appendChild(box);
+var crystal=(function(){var c=document.createElement('canvas');c.width=c.height=64;var g=c.getContext('2d');if(!g)return'';
+ g.translate(32,32);g.strokeStyle='#f4f9ff';g.lineWidth=4;g.lineCap='round';g.beginPath();
+ for(var i=0;i<6;i++){g.moveTo(0,0);g.lineTo(0,-28);g.moveTo(0,-15);g.lineTo(-8,-23);g.moveTo(0,-15);g.lineTo(8,-23);g.rotate(Math.PI/3)}
+ g.stroke();return c.toDataURL()})();
+var lastW=0;
+function build(){
+ var W=box.clientWidth,H=box.clientHeight;if(!W||!H||W===lastW)return;lastW=W;box.textContent='';
+ var n=Math.round(Math.min(60,Math.max(28,W*H/18000)));
+ for(var i=0;i<n;i++){
+  var d=i/n,near=d>.92&&crystal,size=near?11+Math.random()*6:3+d*4,e=document.createElement('i');
+  e.style.cssText='position:absolute;left:0;top:0;border-radius:50%;will-change:transform;width:'+size+'px;height:'+size+'px;opacity:'+(.35+d*.5).toFixed(2)+';background:'+
+   (near?'url('+crystal+') center/contain no-repeat':'radial-gradient(closest-side,#fff 35%,rgba(225,238,255,.7) 60%,rgba(225,238,255,0))');
+  box.appendChild(e);
+  var x=Math.random()*W,sway=10+Math.random()*24,ph=Math.random()*6.283,spin=near?(Math.random()<.5?-220:220):0,k=[];
+  for(var j=0;j<=12;j++){var p=j/12;
+   k.push({transform:'translate3d('+(x+Math.sin(ph+p*12.566)*sway).toFixed(1)+'px,'+(-24+p*(H+48)).toFixed(1)+'px,0) rotate('+(spin*p).toFixed(0)+'deg)'})}
+  var dur=(H+48)/(28+d*48+Math.random()*10)*1000;
+  e.animate(k,{duration:dur,delay:-Math.random()*dur,iterations:Infinity,easing:'linear'});
+ }
 }
-var dot=sprite(false),star=sprite(true),W=0,H=0,F=[],prev=0,t=0;
-function flake(i,n){
-  var d=i/n,near=d>.93; /* depth: far = small, slow, faint */
-  return{x:Math.random()*W,y:-20-Math.random()*H,
-    s:near?10+Math.random()*7:2+d*d*6,v:18+d*55+Math.random()*12,a:.3+d*.6,
-    p:Math.random()*6.28,f:.5+Math.random(),w:8+Math.random()*22,
-    r:Math.random()*6.28,rv:(Math.random()-.5)*.9,img:near?star:dot};
-}
-function size(){
-  var k=1,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
-  var ow=W,oh=H;W=w;H=h;c.width=Math.round(w*k);c.height=Math.round(h*k);x.setTransform(c.width/w,0,0,c.height/h,0,0);
-  var n=Math.round(Math.min(90,Math.max(40,w*h/14000))*(matchMedia('(prefers-reduced-motion:reduce)').matches?.4:1));
-  if(F.length!==n){F=[];for(var i=0;i<n;i++)F.push(flake(i,n))}
-  else if(ow&&oh)F.forEach(function(q){q.x*=w/ow;q.y*=h/oh});
-}
-function frame(now){
-  requestAnimationFrame(frame);
-  if(now-prev<7) return;   /* every screen frame (was ~30 fps); speed is time based, so the look is unchanged */
-  var dt=Math.min((now-prev)/1000||0,.05);prev=now;t+=dt;
-  if(!W){size();return}
-  x.clearRect(0,0,W,H);
-  var wind=Math.sin(t*.13)*14+Math.sin(t*.37)*7;
-  for(var i=0;i<F.length;i++){var q=F[i];
-    q.y+=q.v*dt;q.x+=(wind*(q.v/60)+Math.sin(t*q.f+q.p)*q.w)*dt;q.r+=q.rv*dt;
-    if(q.y>H+20){q.y=-20;q.x=Math.random()*W}
-    if(q.x>W+20)q.x=-20;else if(q.x<-20)q.x=W+20;
-    x.globalAlpha=q.a;
-    if(q.img===star){x.save();x.translate(q.x,q.y);x.rotate(q.r);x.drawImage(star,-q.s/2,-q.s/2,q.s,q.s);x.restore()}
-    else x.drawImage(dot,q.x-q.s/2,q.y-q.s/2,q.s,q.s);
-  }
-}
-var t0=Date.now();(function wait(){
-  var r=document.documentElement,shown=r.classList.contains('moon-fonts-ok')&&!r.classList.contains('moon-boot')&&document.readyState==='complete';
-  if(!shown&&Date.now()-t0<12000){setTimeout(wait,150);return}
-  setTimeout(function(){addEventListener('resize',size);size();c.style.opacity='1';requestAnimationFrame(frame)},1000);
-})();
+var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(build,250)});
+if(document.readyState==='complete')build();else addEventListener('load',build);
 })();
 </script>
 <style id="mf-nav-slide">
@@ -42795,6 +42775,7 @@ function start(){
   var host=document.createElement('div');host.id='mxDemo';opt.parentNode.insertBefore(host,opt);
  var root=host.attachShadow({mode:'open'});var BAND=".shell::before{left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;translate:none!important;rotate:none!important;padding:var(--b)!important;background:linear-gradient(160deg,#fff,var(--pale) 12%,transparent 38%,transparent 62%,var(--pale) 88%,#fff)!important;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;-webkit-mask-composite:xor!important;mask-composite:exclude!important;border-radius:inherit!important;animation:mfGlow 2.5s ease-in-out infinite alternate!important}\n@keyframes mfGlow{from{opacity:.15}to{opacity:1}}\n/* === PLAN გარსი: ზოლი და ჩარჩო ერთი ელემენტია === */\n.shell{--b:7px;--r:38px;position:relative;overflow:hidden;isolation:isolate;padding:var(--b);border-radius:var(--r);background:var(--gold)}\n/* მბრუნავი ნათება მთელ გარსზე */\n.shell::before{content:\"\";position:absolute;z-index:0;left:50%;top:50%;width:1600px;height:1600px;translate:-50% -50%;pointer-events:none;background:conic-gradient(transparent 0 68%,var(--pale) 82%,#fff 85%,transparent 96%);animation:spin 5s linear infinite}\n.plans{z-index:1;width:auto;margin:calc(var(--b)*-1) calc(var(--b)*-1) 0;padding:0;border:0;border-radius:0;background:linear-gradient(#fff6,transparent)}\n.plans>s{display:none}\n.plans button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:11px 14px 9px;font-size:13px;font-weight:900;letter-spacing:.2em;line-height:1.3;color:#171002}\n.plans button::before{content:\"\";width:11px;height:11px;background:currentColor;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}\n.plans button::after{display:none}\n.shell .frame{z-index:1;padding:0;background:none;border-radius:0;overflow:visible}\n.shell .frame::before{display:none}\n.shell .in{border-radius:calc(var(--r) - var(--b));padding-top:18px}\n@media(max-width:760px){.shell{--b:5px;--r:34px}.plans button{padding:9px 12px 8px;font-size:12px}.shell .in{padding-top:12px}}\n@media(prefers-reduced-motion:reduce){.shell::before{display:none}}\n/* ძრავები: ზემოთ აწეული, თანაბარი დაშორებები */\n.shell .in{padding:12px 12px 14px}\n.methods{margin-bottom:12px}\n.cols{gap:12px}\n.methods button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;padding:10px 8px;text-align:center}\n@media(max-width:760px){.shell .in{padding:8px 8px 10px}.methods{margin-bottom:10px}.methods button{min-height:54px;padding:7px 6px}}\n/* ძრავები კიდევ ზემოთ */\n.plans button{padding:8px 14px 5px}\n.shell .in{padding-top:7px}\n.methods{margin-top:0;border-radius:24px 24px 18px 18px}\n@media(max-width:760px){.plans button{padding:7px 12px 4px}.shell .in{padding-top:6px}}\n/* ძრავებს შორის გადასვლა */\n.methods>s{transition:transform .6s cubic-bezier(.22,1,.36,1)}\n.methods button b,.methods button small{transition:color .35s,transform .45s cubic-bezier(.22,1,.36,1)}\n.methods button.on b{transform:translateY(-1px) scale(1.07)}\n.methods button.on small{transform:translateY(1px);color:var(--text)}\n@media(prefers-reduced-motion:reduce){.methods>s,.methods b,.methods small{transition:none}}\n/* ცარიელი შეტყობინება ადგილს არ იკავებს */\n#msg:empty{display:none}\n.side{margin-bottom:0}\n\n@media(max-width:760px){.shell .in{padding-top:0;overflow:hidden}.shell .methods{margin:0 -8px 8px;padding:0;gap:0;border-width:0 0 1px;border-radius:0}.shell .methods>s{left:0;top:0;width:50%;height:50%;border-radius:0}.shell .methods button{border-radius:0;min-height:62px}}\n@media(max-width:760px){.shell .in{transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(#fff,#000)}.shell .methods>s{border-radius:11px}.shell .methods:has(button:nth-of-type(1).on)>s{border-top-left-radius:29px}.shell .methods:has(button:nth-of-type(2).on)>s{border-top-right-radius:29px}}\n@media(max-width:760px){.shell .methods:has(button:nth-of-type(1).on)>s{border-radius:29px 0 11px 0}.shell .methods:has(button:nth-of-type(2).on)>s{border-radius:0 29px 0 11px}.shell .methods:has(button:nth-of-type(3).on)>s{border-radius:0 11px 11px 0}.shell .methods:has(button:nth-of-type(4).on)>s{border-radius:11px 0 0 11px}}\n@media(max-width:760px){.shell .in::after{content:\"\";position:absolute;inset:0;border:1.5px solid var(--gold);border-radius:inherit;pointer-events:none;z-index:9}}\n";
  root.innerHTML='<style>'+CSS+BAND+'<\/style><main>'+HTML+'<\/main>';
+ var sx=document.createElement('style');sx.textContent='.shell .in{padding:14px 12px!important}.shell .methods{margin:0 0 14px!important;padding:0!important;gap:8px!important;background:none!important;border:0!important;border-radius:0!important}.shell .methods button{background:#ffffff08;box-shadow:inset 0 0 0 1px #ffffff17;border:0!important;border-radius:18px!important;min-width:0}.shell .methods button.on{background:transparent;box-shadow:none}.shell .methods>s{left:0!important;top:0!important;bottom:auto!important;width:calc((100% - 24px)/4)!important;height:100%!important;border-radius:18px!important}@media(max-width:760px){.shell .in{padding:12px 10px!important}.shell .methods{grid-template-columns:1fr 1fr!important;margin-bottom:12px!important}.shell .methods>s{width:calc((100% - 8px)/2)!important;height:calc((100% - 8px)/2)!important}}';root.appendChild(sx);
  var $=function(s){return root.querySelector(s)}, R=function(id){return document.getElementById(id)};
  var drop=$('.drop'),file=$('input[type=file]'),link=$('#link'),go=$('.go'),msg=$('#msg'),bar=$('.go i');
  var sh=document.createElement('div'),pl=root.querySelector('.plans');sh.className='shell';pl.parentNode.insertBefore(sh,pl);sh.append(pl,root.querySelector('.frame'));var hi=root.querySelector('.methods>s');root.querySelector('.methods').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.classList.contains('on')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;hi.animate([{scale:'1'},{scale:'1.12 .86',offset:.4},{scale:'.98 1.03',offset:.75},{scale:'1'}],{duration:600,easing:'ease-out'})},true);
@@ -42972,15 +42953,18 @@ new MutationObserver(later).observe(document.documentElement,{attributes:true,at
 <script id="mf-nav-pill">(function(){
 var box=document.getElementById('hzLinks');if(!box)return;
 var p=document.createElement('i');p.className='mf-slide';p.setAttribute('aria-hidden','true');box.appendChild(p);
-var last='';
+var last='',lastA=null;
 function move(){
   if(window.matchMedia&&matchMedia('(max-width:700px)').matches)return;
   var a=box.querySelector('.hz-link.is-active');
   if(!a||!a.offsetWidth){p.style.opacity='0';if(p.classList.contains('go'))p.classList.remove('go');last='';return}
-  var k=[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight].join();if(k===last)return;
-  if(last)p.classList.add('go');last=k;
-  p.style.opacity='1';p.style.width=a.offsetWidth+'px';p.style.height=a.offsetHeight+'px';
-  p.style.transform='translate('+a.offsetLeft+'px,'+a.offsetTop+'px)';
+  var br=box.getBoundingClientRect(),r=a.getBoundingClientRect(),z=br.width/box.offsetWidth||1;
+  var x=(r.left-br.left)/z-box.clientLeft+box.scrollLeft,y=(r.top-br.top)/z-box.clientTop+box.scrollTop,w=r.width/z,h=r.height/z;
+  var k=[x,y,w,h].map(function(v){return Math.round(v*2)/2}).join();if(k===last)return;
+  /* animate only when another page is picked; re-measuring snaps into place */
+  p.classList.toggle('go',!!last&&a!==lastA);last=k;lastA=a;
+  p.style.opacity='1';p.style.width=w+'px';p.style.height=h+'px';
+  p.style.transform='translate('+x+'px,'+y+'px)';
 }
 new MutationObserver(move).observe(box,{subtree:true,attributes:true,attributeFilter:['class']});
 if(window.ResizeObserver){var ro=new ResizeObserver(move);ro.observe(box);box.querySelectorAll('.hz-link').forEach(function(l){ro.observe(l)})}
@@ -42994,6 +42978,7 @@ var bar=document.getElementById('hzBar');if(bar)new MutationObserver(settle).obs
 new MutationObserver(settle).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 box.addEventListener('transitionend',function(e){if(e.target!==p)soon()});
 move();
+setInterval(function(){if(!document.hidden)move()},400);
 })();</script>
 <style id="moon-no-rise">html body #discordGateTitle,html body #discordGateSub,html body .discord-gate .discord-btn{animation:none!important}</style>
 <style id="hz-black">@layer moon81{html body #hzBar#hzBar#hzBar:not(#_a#_b#_c){background:#0a0a0a!important;background-image:none!important;border-bottom:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html body #hzBar#hzBar#hzBar:not(#_a#_b#_c)::before,html body #hzBar#hzBar#hzBar:not(#_a#_b#_c)::after{background:transparent!important}html body #homeV2#homeV2#homeV2{background:#0a0a0a!important}}</style>
