@@ -23856,26 +23856,35 @@ html body .mn-view.show .mn-cta::after{content:"";position:absolute;top:0;bottom
   function kick(){
     requestAnimationFrame(function(){ fadeOut(); });
   }
+  function parts(){
+    var l=view ? [document.querySelector('.mn-view.show')] : blocks();
+    return l.filter(function(e){ return e && e.animate && e.id!=='hzBar' && !e.querySelector('.hz-links'); });
+  }
+  var anims=[];
+  function fade(list,frames,ms,ease){
+    return list.map(function(e){ var a=e.animate(frames,{duration:ms,easing:ease,fill:'both',mfSlide:true}); a.id="mfSlide"; anims.push(a); return a; }); /* id: keeps moon-clean-cut from skipping it */
+  }
+  function clearFades(){ anims.forEach(function(a){ a.cancel(); }); anims=[]; }
   function fadeOut(){
     var req=pending;
     if(!req){ busy=false; return; }
-    if(req.tab && req.tab===shown){ pending=null; busy=false; return; }   /* already showing what was asked for */
-    var outs=view ? [document.querySelector('.mn-view.show')].filter(Boolean) : blocks();
-    var __ck=true;
-    if(!__ck) stagger(outs,'mn-out',0);
-    if(outs.length){ var wt=req.tab; warmT=setTimeout(function(){ warm(wt); },20); }
-    setTimeout(function(){ swap(outs); }, (outs.length && !__ck) ? 150 : 0);
+    if(req.tab && req.tab===shown){ pending=null; busy=false; return; }
+    fade(parts(),[{opacity:1},{opacity:0}],120,'ease-in');
+    if(req.tab) warm(req.tab);
+    setTimeout(swap,125);
   }
-  function swap(outs){
-    unstagger(outs,'mn-out');
-    var req=pending; pending=null;                                       /* newest request wins */
-    if(warmEl && !(req && req.tab && warmEl.getAttribute('data-view')===req.tab)) unwarm();   /* built the wrong page (newer tap) - throw it away */
+  function swap(){
+    var req=pending; pending=null;
+    if(warmEl && !(req && req.tab && warmEl.getAttribute('data-view')===req.tab)) unwarm();
     if(req && !(req.tab && req.tab===shown)){ try{ req.fn(); }catch(e){} }
     unwarm();
-    requestAnimationFrame(function(){
-      if(!view){ var ins=blocks(); stagger(ins,'mn-in',55); setTimeout(function(){ unstagger(ins,'mn-in'); },1100); }
-    });
-    setTimeout(function(){ busy=false; if(pending){ busy=true; kick(); } },120);
+    clearFades();
+    var hold=fade(parts(),[{opacity:0},{opacity:0}],1000,'linear');
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      hold.forEach(function(a){ a.cancel(); });
+      fade(parts(),[{opacity:0},{opacity:1}],240,'ease-out');
+      setTimeout(function(){ clearFades(); busy=false; if(pending){ busy=true; kick(); } },250);
+    }); });
   }
   var view=null;
   function closeMenus(){
@@ -29878,11 +29887,11 @@ html body .mn-out:not(#_a#_b#_c#_d){animation-name:mnOut!important;transform:non
 html body .mn-view.show:not(#_a#_b#_c#_d){animation-name:mnViewIn!important;animation-duration:.26s!important;animation-timing-function:ease-out!important;animation-delay:0s!important}
 /* optimizer: no inner/outer shadow glow on the upload box and info cards */
 html body #optView :is(.opt-drop,.opt-stats,.opt-quota,.opt-card,.opt-prog):not(#_a#_b#_c),html body #optView .opt-drop:is(:hover,.drag,.has,:focus-within):not(#_a#_b#_c){box-shadow:none!important}
-html body #checkerView.mn-view.show:not(#_a#_b#_c#_d){animation:none!important;opacity:1!important;transform:none!important}
+html body #checkerView.mn-view.show:not(#_a#_b#_c#_d){animation:none!important;transform:none!important}
 html body #checkerView:not(#_a#_b#_c#_d) .ttdl-shell *{animation:none!important}
 html body #checkerView:not(#_a#_b#_c#_d) .ttdl-step{transition:none!important}
-html body .mn-view.show:not(#_a#_b#_c#_d){animation:none!important;opacity:1!important;transform:none!important}
-html body :is(.mn-out,.mn-in):not(#_a#_b#_c#_d){animation:none!important;opacity:1!important}
+html body .mn-view.show:not(#_a#_b#_c#_d){animation:none!important;transform:none!important}
+html body :is(.mn-out,.mn-in):not(#_a#_b#_c#_d){animation:none!important}
 </style>
 <!-- MOON accounts (linked accounts + shared weekly limit) -->
 <style id="moon-accounts-css">
@@ -41849,9 +41858,7 @@ function fastTap(){var P={},done=[],Q='#mfDock button,#mfScrim,#mfSheet [data-mf
 var veil=null,slideSeq=0;
 function slideTo(n,dir){
 /* instant page switch: no veil; entrance animations are finished once, on the next frame */
-var k=slideTo.k=(slideTo.k||0)+1; /* let the tapped tab paint first, then swap the page */
-requestAnimationFrame(function(){setTimeout(function(){if(k!==slideTo.k)return;go2(n);requestAnimationFrame(function(){d.getAnimations().forEach(function(a){var e=a.effect,t=e&&e.target;
-if(t&&!(t.closest&&t.closest('#mfDock,#mfSheet,#mfScrim'))&&isFinite(e.getComputedTiming().endTime)){try{a.finish()}catch(_){}}})})},0)});return;
+go2(n);return; /* fade is done by transit(); do not finish its animations */
  var my=++slideSeq;
  if(!d.body.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||(n===activePage()&&!(veil&&+getComputedStyle(veil).opacity>0))){go2(n);return}
  if(!veil){veil=d.createElement('div');veil.id='mfVeil';veil.setAttribute('aria-hidden','true');veil.style.cssText='position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:245;pointer-events:none;opacity:0;will-change:opacity';d.body.appendChild(veil)}
@@ -42632,7 +42639,7 @@ new MutationObserver(function(){
   var now=document.body.classList.contains('mn-view-on');
   if(was&&!now){
     var pc=document.querySelector('.pc-section'), home=document.getElementById('m4Home');
-    window.ufEnter(pc&&pc.offsetParent?pc:home);
+    /* second entry animation removed: transit() already fades */
   }
   was=now;
 }).observe(document.body,{attributes:true,attributeFilter:['class']});
