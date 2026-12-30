@@ -23839,7 +23839,7 @@ html body .mn-view.show .mn-cta::after{content:"";position:absolute;top:0;bottom
      - the heavy part (swapping the page) waits until the browser has actually drawn two frames of the pill sliding
        (a plain timer fires even when the browser was too busy to draw, which is what made the slide stall). */
   function transit(fn,tab){
-    if(reduce){ fn(); return; }
+    if(reduce || window.innerWidth>900){ fn(); return; } /* computer: switch instantly, no fade through black */
     pending={fn:fn,tab:tab};
     if(busy) return;
     busy=true; closeLang();
@@ -42314,18 +42314,16 @@ html body [id$="odCount"] i:not(#_a#_b#_c){animation:none!important}
 </style>
 <script id="mf-no-after-js">(function(){
 /* pages appear already finished: one-off entrance effects are skipped right after a menu click */
-var until=0,running=false;
 function tick(){
   if(document.getAnimations) document.getAnimations().forEach(function(a){
     if(!a.animationName||!a.effect||a.animationName.indexOf('uf')===0) return;
     if(a.effect.getTiming().iterations!==Infinity){ try{ a.finish(); }catch(e){} }
   });
-  if(innerWidth<=900) return;
-    if(performance.now()<until) requestAnimationFrame(tick); else running=false;
 }
 document.addEventListener('click',function(e){
   if(!(e.target.closest&&e.target.closest('[data-hz-go],[data-mn-go],.mn-link,#hzBrand'))) return;
-  if(innerWidth<=900) return; /* phones: getAnimations() on the whole page stalls the switch */ until=performance.now()+2500; if(innerWidth<=900){ [0,120,450].forEach(function(d){setTimeout(function(){requestAnimationFrame(tick)},d)}); return; } if(!running){ running=true; requestAnimationFrame(tick); }
+  /* a few checks instead of every frame: getAnimations() on the whole page is very slow */
+  [0,120,450].forEach(function(d){setTimeout(function(){requestAnimationFrame(tick)},d)});
 },true);
 })();</script>
 <style id="mk-home-css">
