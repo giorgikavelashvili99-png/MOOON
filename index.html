@@ -23839,7 +23839,7 @@ html body .mn-view.show .mn-cta::after{content:"";position:absolute;top:0;bottom
      - the heavy part (swapping the page) waits until the browser has actually drawn two frames of the pill sliding
        (a plain timer fires even when the browser was too busy to draw, which is what made the slide stall). */
   function transit(fn,tab){
-    if(reduce || window.innerWidth>900){ fn(); return; } /* computer: switch instantly, no fade through black */
+    if(reduce){ fn(); return; }
     pending={fn:fn,tab:tab};
     if(busy) return;
     busy=true; closeLang();
@@ -23869,6 +23869,7 @@ html body .mn-view.show .mn-cta::after{content:"";position:absolute;top:0;bottom
     var req=pending;
     if(!req){ busy=false; return; }
     if(req.tab && req.tab===shown){ pending=null; busy=false; return; }
+    if(window.innerWidth>900){ pending=null; busy=false; try{ req.fn(); }catch(e){} return; } /* computer: switch instantly, no fade through black */
     fade(parts(),[{opacity:1},{opacity:0}],120,'ease-in');
     if(req.tab) warm(req.tab);
     setTimeout(swap,125);
@@ -42698,7 +42699,7 @@ html body #optView#optView #optLogin{border:1px solid rgba(var(--mx-ar),.35)!imp
 html body #optView#optView #optLoginBtn{transition:box-shadow .3s,transform .2s!important}
 html body #optView#optView #optLoginBtn:hover{transform:translateY(-2px);box-shadow:0 0 0 2px rgb(var(--mx-ar)),0 0 24px rgba(var(--mx-ar),.5)!important}
 html body .pc-section .pc-card{transition:box-shadow .35s!important}
-html body .pc-section .pc-card:hover{box-shadow:0 0 0 1px rgba(242,187,6,.8),0 0 28px rgba(242,187,6,.28)!important}
+
 html body .ft-pro .ft-don-b{transition:box-shadow .3s}
 html body .ft-pro .ft-don-b:hover{box-shadow:0 0 24px rgba(242,187,6,.45)}
 }
@@ -43030,5 +43031,37 @@ addEventListener('load',function(){
   setTimeout(next,2000);
 });
 </script>
+<script id="mf-order-fx">(function(){
+/* "შეკვეთა" press: the button squashes, a light ring bursts from the finger and little moons fly out, in the card's colour.
+   Only transform/opacity, no shadows. mfSlide:true keeps the site's animation skippers away. */
+if(!Element.prototype.animate) return;
+var COL={indiv:'#8cff4a',any:'#55d2ff',weekly:'#7fa6ff',monthly:'#ffc83d',edit:'#ff6b6b'};
+function run(el,frames,ms,ease,delay){return el.animate(frames,{duration:ms,easing:ease||'cubic-bezier(.16,1,.3,1)',delay:delay||0,fill:'both',mfSlide:true});}
+function node(box,x,y,w,h,css){var i=document.createElement('i');i.style.cssText='position:absolute;display:block;left:'+(x-w/2)+'px;top:'+(y-h/2)+'px;width:'+w+'px;height:'+h+'px;'+css;box.appendChild(i);return i;}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.pc-card .pc-toggle-btn'); if(!b) return;
+  if(b.__go || b.getAttribute('aria-expanded')==='true' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  /* hold the window for a moment so the reaction is seen on the button, then pass the click on */
+  e.preventDefault(); e.stopPropagation();
+  if(b.__wait) return;
+  b.__wait=setTimeout(function(){ b.__wait=0; b.__go=true; try{ b.click(); } finally{ b.__go=false; } },380);
+  var card=b.closest('.pc-card'), c='#8cff4a';
+  Object.keys(COL).forEach(function(k){ if(card.classList.contains('pc-card--'+k)) c=COL[k]; });
+  var r=b.getBoundingClientRect(), x=e.clientX||r.left+r.width/2, y=e.clientY||r.top+r.height/2;
+  var z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+  run(b,[{scale:'1'},{scale:'.9',offset:.25},{scale:'1.06',offset:.6},{scale:'1'}],420,'ease-out');
+  var box=document.createElement('div'); box.className='mfo-fx'; box.setAttribute('aria-hidden','true');
+  box.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:2147483600;pointer-events:none;zoom:'+(1/z);
+  document.documentElement.appendChild(box);
+  run(node(box,x,y,150,150,'border-radius:50%;background:radial-gradient(circle,#fff 0,'+c+' 25%,transparent 68%)'),[{scale:'.1',opacity:1},{scale:'1.7',opacity:0}],520);
+  [0,110].forEach(function(d){ run(node(box,x,y,90,90,'border-radius:50%;border:3px solid '+c),[{scale:'.2',opacity:1},{scale:'3.6',opacity:0}],650,null,d); });
+  for(var i=0;i<12;i++){
+    var a=i/12*Math.PI*2, d=85+(i%3)*30, s=i%2?24:16;
+    var m=node(box,x,y,s,s,'border-radius:50%;background:'+c+';-webkit-mask:radial-gradient(circle at 75% 30%,transparent 46%,#000 48%);mask:radial-gradient(circle at 75% 30%,transparent 46%,#000 48%)');
+    run(m,[{translate:'0 0',rotate:'0deg',scale:'.3',opacity:1},{opacity:1,offset:.55},{translate:(Math.cos(a)*d)+'px '+(Math.sin(a)*d)+'px',rotate:(i%2?240:-240)+'deg',scale:'1.1',opacity:0}],800);
+  }
+  setTimeout(function(){box.remove();},900);
+},true);
+})();</script>
 </body>
 </html>
