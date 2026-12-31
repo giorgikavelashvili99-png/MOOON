@@ -548,6 +548,7 @@ p,small,label,span,a,div{line-height:1.45!important}
     <aside class="pv-col" aria-label="Preview">
       <div class="phone" id="phone" role="button" tabindex="0" aria-label="Play / pause">
         <div class="ph-empty" id="phEmpty"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg><span data-t="pvEmpty">Your video preview appears here</span></div></div>
+        <img id="phImg" alt="" hidden style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit">
         <video id="vid" playsinline muted loop controlsList="nodownload" hidden></video>
         <div class="ph-play" id="phPlay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
         <div class="ph-shade" id="phShade" hidden></div>
@@ -664,7 +665,7 @@ function gate(){
   var ph=$('priv').querySelector('option[value=""]');if(ph)ph.textContent=t('sel');
   if(CFG.mode==='publish'&&S.sess&&S.file){
     var max=S.creator&&S.creator.max_video_post_duration_sec;
-    if(!S.creator)w=t('wCr');else if(max&&vid.duration>max)w=t('wDur');
+    if(!S.creator)w=t('wCr');else if(max&&S.dur>max)w=t('wDur');
     else if(!$('priv').value)w=t('wPriv');else if(x&&!own&&!br)w=t('wBrand');
   }
   $('why').textContent=w;$('why').hidden=!w;
@@ -731,8 +732,11 @@ drop.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.fi
 fin.addEventListener('change',function(){if(fin.files[0])setFile(fin.files[0])});
 $('fClear').addEventListener('click',function(){clearFile();render()});
 var phone=$('phone'),phPlay=$('phPlay');
-function syncPlay(){phPlay.hidden=!S.file||!vid.paused}
-function togglePlay(){if(!S.file)return;if(vid.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){syncPlay()})}else vid.pause()}
+function syncPlay(){phPlay.hidden=true}
+/* პრევიუ მხოლოდ კადრია: 4K/HDR ვიდეო გვერდზე ღია აღარ რჩება */
+function dropVid(){vid.onloadedmetadata=vid.onseeked=vid.onerror=null;vid.removeAttribute('src');vid.load();vid.hidden=true}
+function still(){try{var c=document.createElement('canvas');c.width=360;c.height=Math.round(360*vid.videoHeight/vid.videoWidth)||640;c.getContext('2d').drawImage(vid,0,0,c.width,c.height);var i=$('phImg');i.src=c.toDataURL('image/jpeg',.82);i.hidden=false}catch(e){}dropVid()}
+function togglePlay(){return;if(vid.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){syncPlay()})}else vid.pause()}
 phone.addEventListener('click',togglePlay);
 phone.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();togglePlay()}});
 ['play','pause','loadeddata'].forEach(function(ev){vid.addEventListener(ev,syncPlay)});
@@ -741,13 +745,14 @@ function setFile(f){
   var okT=/^video\/(mp4|quicktime|webm)$/.test(f.type)||/\.(mp4|mov|webm)$/i.test(f.name);
   if(!okT){msg('mFile','err',t('eType'));return}
   if(f.size>CFG.maxBytes){msg('mFile','err',t('eBig'));return}
-  S.file=f;$('fName').textContent=f.name;$('fMeta').textContent=fmt(f.size);
+  S.file=f;S.dur=0;$('phImg').hidden=true;$('fName').textContent=f.name;$('fMeta').textContent=fmt(f.size);
   if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(f);
-  vid.onloadedmetadata=function(){if(isFinite(vid.duration)){var m=Math.floor(vid.duration/60),s=Math.round(vid.duration%60);$('fMeta').textContent=fmt(f.size)+' · '+m+':'+('0'+s).slice(-2)+(vid.videoWidth?' · '+vid.videoWidth+'×'+vid.videoHeight:'')}gate()};
-  vid.preload='metadata';vid.autoplay=false;vid.src=objUrl+'#t=0.1';vid.hidden=false;$('phEmpty').hidden=true;$('phShade').hidden=false;$('phCap').hidden=false;$('phRail').hidden=false;
+  vid.onseeked=still;vid.onerror=dropVid;
+  vid.onloadedmetadata=function(){vid.currentTime=Math.min(.1,vid.duration||0);if(isFinite(vid.duration)){S.dur=vid.duration;var m=Math.floor(vid.duration/60),s=Math.round(vid.duration%60);$('fMeta').textContent=fmt(f.size)+' · '+m+':'+('0'+s).slice(-2)+(vid.videoWidth?' · '+vid.videoWidth+'×'+vid.videoHeight:'')}gate()};
+  vid.preload='auto';vid.autoplay=false;vid.src=objUrl;$('phEmpty').hidden=true;$('phShade').hidden=false;$('phCap').hidden=false;$('phRail').hidden=false;
   syncPlay();render();
 }
-function clearFile(){S.file=null;S.sent=false;fin.value='';if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}vid.removeAttribute('src');vid.load();vid.hidden=true;phPlay.hidden=true;
+function clearFile(){S.file=null;S.dur=0;$('phImg').hidden=true;S.sent=false;fin.value='';if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}vid.removeAttribute('src');vid.load();vid.hidden=true;phPlay.hidden=true;
   $('phEmpty').hidden=false;$('phShade').hidden=true;$('phCap').hidden=true;$('phRail').hidden=true;$('prog').classList.remove('show');msg('mFile');msg('mSend')}
 $('cap').addEventListener('input',function(){var v=this.value;$('capN').textContent=v.length+' / 2200';$('phText').textContent=withTag(v)})
 
@@ -883,5 +888,10 @@ html body h1 span,html body .card.on .num,html body .drop svg,html body .ph-empt
 (function(){var v=document.getElementById('vid');if(!v||!window.IntersectionObserver)return;
 new IntersectionObserver(function(e){if(!e[e.length-1].isIntersecting&&!v.paused)v.pause()}).observe(v)})();
 </script>
+<style id="moon-prog-fix">
+html body #prog#prog :has(>#pPct){flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:100%!important;text-align:center}
+html body #prog#prog #pPct#pPct{order:1;display:block!important;width:auto!important;min-width:0!important;margin:0!important;font-size:34px!important;line-height:1.15!important;white-space:nowrap!important;word-break:normal!important}
+html body #prog#prog #pTxt#pTxt{order:2;display:block!important;width:auto!important;margin:0!important;font-size:13px!important;line-height:1.5!important;color:#b9b9c2!important;text-wrap:balance}
+</style>
 </body>
 </html>
