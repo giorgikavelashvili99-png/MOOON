@@ -572,7 +572,7 @@ p,small,label,span,a,div{line-height:1.45!important}
    mode: 'upload'  -> video goes to the creator's TikTok inbox/drafts (scope video.upload)
          'publish' -> direct post with privacy and interaction options (scope video.publish)  */
 /* აღწერის ბოლოს დასამატებელი ხაზი; აუდიტისთვის გამოსართავად დატოვე '' */
-var TAG='UPLOAD METHOD - @moonaee26';
+var TAG='';
 function withTag(v){v=(TAG?v.split(TAG).join(''):v).trim();if(!TAG)return v;return (v?v.slice(0,2199-TAG.length)+'\n':'')+TAG}
 var CFG={
   mode:'publish',
@@ -855,5 +855,33 @@ html body #prog :has(>#pPct){order:1;display:flex!important;justify-content:spac
 #prog #pTxt{font-size:13px!important;font-weight:700!important;color:#fff!important}
 #prog #pPct{font-size:26px!important;font-weight:800!important;color:#ffd23f!important;font-variant-numeric:tabular-nums}
 </style>
+<style id="moon-drop">
+html body #drop#drop,html body #drop#drop:hover,html body #drop#drop:focus,html body #drop#drop:active,html body #drop#drop.over{background:radial-gradient(75% 65% at 50% 0,rgba(255,210,63,.16),transparent 70%),#111116!important;border:1.5px dashed #ffd23f!important;outline:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .18s}
+html body #drop#drop *{user-select:none;-webkit-user-select:none}
+html body #drop#drop svg,html body #drop#drop:hover svg,html body #drop#drop:active svg{background:#ffd23f!important;border-color:#ffd23f!important;color:#000!important;stroke:#000!important;opacity:1!important;border-radius:50%;animation:none!important;transition:transform .25s,box-shadow .25s!important}
+html body #drop#drop:active{transform:scale(.98)}
+@keyframes dfl{0%,100%{transform:translateY(0);box-shadow:0 0 0 0 rgba(255,210,63,.45)}50%{transform:translateY(-5px);box-shadow:0 0 0 10px rgba(255,210,63,0)}}
+</style>
+<style id="moon-drop2">
+html body #drop#drop{position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s!important}
+html body #drop#drop:is(:hover,.press,.over){transform:translateY(-4px)!important;border-style:solid!important;box-shadow:0 22px 44px -22px rgba(255,210,63,.75)!important}
+html body #drop#drop:is(:hover,.press,.over) svg{transform:scale(1.07)!important;box-shadow:0 0 0 6px rgba(255,210,63,.25),0 12px 28px -8px rgba(255,210,63,.9)!important}
+html body #drop#drop .rip{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(255,210,63,.45);pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{from{transform:scale(0);opacity:1}to{transform:scale(9);opacity:0}}
+</style>
+<script>
+(function(){var d=document.getElementById('drop');if(!d)return;
+d.addEventListener('pointerdown',function(e){var r=d.getBoundingClientRect(),x=document.createElement('i');x.className='rip';x.style.left=(e.clientX-r.left)+'px';x.style.top=(e.clientY-r.top)+'px';d.appendChild(x);d.classList.add('press');setTimeout(function(){x.remove();d.classList.remove('press')},600)});
+})();
+</script>
+<style id="moon-smooth">
+html body::after,html body .pv-col::before{display:none!important}
+html body .panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body h1 span,html body .card.on .num,html body .drop svg,html body .ph-empty svg,html body .btn::after{animation:none!important}
+</style>
+<script>
+(function(){var v=document.getElementById('vid');if(!v||!window.IntersectionObserver)return;
+new IntersectionObserver(function(e){if(!e[e.length-1].isIntersecting&&!v.paused)v.pause()}).observe(v)})();
+</script>
 </body>
 </html>
