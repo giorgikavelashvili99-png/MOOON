@@ -88,6 +88,96 @@ h1 span{background:linear-gradient(180deg,#fff,#a9a9b8);-webkit-background-clip:
 .step p.sub{margin:0 0 14px;color:var(--dim);font-size:14.5px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:#fff;font-weight:650;font-size:15.5px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;text-decoration:none}
+.btn:hover{background:rgba(255,255,255,.1);border-color:#8a8a98}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* TikTok: index.html-იდან დაწყებული შესვლის დაბრუნება მთავარ გვერდზე */
+(function(){
+  var q=new URLSearchParams(location.search),st=q.get('state'),rec=null;
+  try{rec=JSON.parse(localStorage.getItem('moon_tt')||'null')}catch(e){}
+  if(!st||!rec||rec.state!==st)return;
+  var p=new URLSearchParams({tt_state:st});
+  if(q.get('code'))p.set('tt_code',q.get('code'));
+  if(q.get('error'))p.set('tt_err',q.get('error'));
+  location.replace('/?'+p.toString());
+})();
+</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TikTok Studio — MOONFULL4K</title>
+<meta name="description" content="Connect your TikTok account and send your finished video to TikTok straight from MOONFULL4K.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://moonfull4k.xyz/studio.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Cpath d='M21 5c.4 3 2.2 4.8 5 5v3.6c-1.8 0-3.5-.6-5-1.6v7.2a6.8 6.8 0 1 1-6.8-6.8c.4 0 .8 0 1.2.1v3.8a3.1 3.1 0 1 0 2 2.9V5z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#000;--line:#24242b;--line2:#3a3a45;
+  --tx:#f3f3f6;--dim:#b6b6c2;--faint:#7b7b8a;
+  --ac:#f3f3f6;--ac2:#c4c4d0;--ok:#3ddc97;--bad:#ffc46b;
+  --r:28px;--safe-b:env(safe-area-inset-bottom,0px);color-scheme:dark
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--tx);
+  font:16px/1.55 "Space Grotesk","Noto Sans Georgian","Sylfaen",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(70% 45% at 50% -12%,rgba(190,190,215,.14),transparent 70%),radial-gradient(40% 30% at 100% 100%,rgba(150,150,175,.07),transparent 70%)}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #e6e6ee;outline-offset:3px;border-radius:12px}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:16px clamp(14px,4vw,28px) calc(48px + var(--safe-b))}
+
+/* header */
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:clamp(18px,4vw,34px)}
+.brand{grid-column:2;display:block;text-decoration:none;justify-self:center}
+.logo{display:block;height:24px;width:auto}
+.brand::after{content:"";display:block;height:2px;margin:9px auto 0;width:78%;background:linear-gradient(90deg,transparent,#d8d8e4,transparent);box-shadow:0 0 16px rgba(220,220,235,.55);border-radius:2px}
+.bar-r{grid-column:3;justify-self:end;display:flex;gap:8px;align-items:center}
+.bar-l{grid-column:1}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--dim);text-decoration:none;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(20,20,26,.7)}
+.back:hover{color:#fff;border-color:var(--line2)}
+.lang{display:flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(20,20,26,.7)}
+.lang button{border:0;background:none;color:var(--dim);padding:6px 11px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600}
+.lang button[aria-pressed=true]{background:#f3f3f6;color:#000}
+@media(max-width:520px){.logo{height:20px}.bar{grid-template-columns:auto 1fr auto}.back span{display:none}.back{padding:9px 11px}}
+
+/* hero */
+.hero{text-align:center;margin:0 auto clamp(20px,4vw,32px);max-width:640px}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.08;margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
+h1 span{background:linear-gradient(180deg,#fff,#a9a9b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0;color:var(--dim);font-size:clamp(15px,2.2vw,17.5px)}
+
+/* panel */
+.panel{background:linear-gradient(180deg,rgba(26,26,32,.88),rgba(9,9,12,.95));border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,3.4vw,34px);box-shadow:0 40px 120px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04)}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;margin:0 0 clamp(18px,3vw,28px);padding:0}
+.rail li{position:relative;padding-top:14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail li::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:3px;background:#1e1e25}
+.rail li.on{color:#fff}.rail li.on::before{background:linear-gradient(90deg,#fff,#b8b8c6);box-shadow:0 0 14px rgba(230,230,245,.5)}
+.rail li.done{color:var(--dim)}.rail li.done::before{background:var(--ok)}
+@media(max-width:520px){.rail li{font-size:11px;letter-spacing:.02em}}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(22px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.pv-col{order:-1}}
+
+/* steps: flat rows, not cards */
+.card{padding:clamp(16px,2.6vw,22px) 0;border-top:1px solid var(--line)}
+.card:first-of-type{border-top:0;padding-top:0}
+.card.lock{opacity:.4;pointer-events:none}
+.step{display:flex;gap:14px;align-items:flex-start}
+.num{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13.5px;border:1px solid var(--line2);color:var(--dim);background:rgba(255,255,255,.04)}
+.card.on .num{background:#f3f3f6;border-color:#f3f3f6;color:#000;box-shadow:0 0 18px rgba(230,230,245,.35)}
+.card.done .num{background:var(--ok);border-color:var(--ok);color:#00170d}
+.step-b{flex:1;min-width:0}
+.step h2{margin:2px 0 3px;font-size:19px;letter-spacing:-.01em;font-weight:650}
+.step p.sub{margin:0 0 14px;color:var(--dim);font-size:14.5px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:#fff;font-weight:650;font-size:15.5px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;text-decoration:none}
 .btn:hover{background:rgba(255,255,255,.1);border-color:#8a8a98}
 .btn:active{transform:scale(.985)}
 .btn.pri,.btn.tt{background:linear-gradient(135deg,#ffffff,#c9c9d5);border-color:transparent;color:#000;box-shadow:0 10px 36px rgba(220,220,240,.16)}
@@ -848,7 +938,8 @@ html body .btn.btn:is(.pri,.tt):active:not(:disabled){transform:scale(.97)!impor
 </style>
 <style id="moon-cap">html body textarea#cap#cap{font-size:clamp(12.5px,3.85vw,16px)!important;line-height:1.6!important;padding-left:14px!important;padding-right:14px!important}</style>
 <style>html body .hero.hero::after{display:none!important}</style>
-<style>html body a.back.back{box-sizing:border-box;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 38px}html body a.back.back svg{width:16px!important;height:16px!important}</style>
+<style>@media(max-width:520px){html body a.back.back{box-sizing:border-box;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 38px}html body a.back.back svg{width:16px!important;height:16px!important}}</style>
+<style>html body a.back.back{white-space:nowrap}</style>
 <style id="moon-prog">
 #btnSend svg{display:none!important}
 html body #prog#prog.show{display:flex!important;flex-direction:column;gap:12px;margin-top:16px;padding:18px 16px;border:1.5px solid #ffd23f;border-radius:20px;background:#0c0c0e}
@@ -893,5 +984,24 @@ html body #prog#prog :has(>#pPct){flex-direction:column!important;align-items:ce
 html body #prog#prog #pPct#pPct{order:1;display:block!important;width:auto!important;min-width:0!important;margin:0!important;font-size:34px!important;line-height:1.15!important;white-space:nowrap!important;word-break:normal!important}
 html body #prog#prog #pTxt#pTxt{order:2;display:block!important;width:auto!important;margin:0!important;font-size:13px!important;line-height:1.5!important;color:#b9b9c2!important;text-wrap:balance}
 </style>
+<style id="moon-btn-fx">
+/* "ოპტიმიზაცია" ღილაკის ეფექტი: ბზინვა, ოქროს ნათება და კურსორის შუქი */
+html body .btn.btn.btn:is(.pri,.tt){position:relative!important;overflow:hidden!important;isolation:isolate;transition:box-shadow .3s,transform .2s,filter .3s!important}
+html body .btn.btn.btn:is(.pri,.tt)::before{content:""!important;display:block!important;position:absolute;top:0;bottom:0;left:0;width:35%;pointer-events:none;background:linear-gradient(90deg,transparent,#fff9,transparent);transform:translateX(-130%) skewX(-20deg);animation:moonSweep 3.2s ease-in-out infinite!important}
+html body .btn.btn.btn:is(.pri,.tt)::after{content:""!important;display:block!important;position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#fffc,transparent 45%);opacity:0;transition:opacity .3s}
+html body .btn.btn.btn:is(.pri,.tt):is(:hover,:active,:focus-visible):not(:disabled){filter:brightness(1.06)!important;transform:translateY(-2px)!important;box-shadow:0 0 0 2px #fbe9a8,0 0 26px rgba(242,187,6,.55)!important}
+html body .btn.btn.btn:is(.pri,.tt):is(:hover,:active):not(:disabled)::after{opacity:.75}
+html body .btn.btn.btn:is(.pri,.tt):active:not(:disabled){transform:scale(.97)!important}
+@keyframes moonSweep{45%,100%{transform:translateX(420%) skewX(-20deg)}}
+@media(prefers-reduced-motion:reduce){html body .btn.btn.btn:is(.pri,.tt)::before{animation:none!important}}
+/* კომპიუტერზე ბარათის შიგთავსი შუაში */
+@media(min-width:861px){
+  html body .card .step{flex-direction:column!important;display:flex!important;align-items:center!important;text-align:center;gap:12px!important}
+  html body .card .step-b{width:100%!important;flex:0 0 auto!important}
+}
+</style>
+<script>
+document.addEventListener('pointermove',function(e){var b=e.target.closest&&e.target.closest('.btn.pri,.btn.tt');if(!b)return;var r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')});
+</script>
 </body>
 </html>
