@@ -632,7 +632,7 @@ function gate(){
 /* ===== TikTok login ===== */
 function rnd(){var a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);return Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
 $('btnLogin').addEventListener('click',function(){
-  var st=rnd();try{sessionStorage.setItem('tts_state',st)}catch(e){}
+  var st=rnd();try{localStorage.setItem('tts_state',st)}catch(e){}
   var p=new URLSearchParams({client_key:CFG.clientKey,scope:SCOPE,response_type:'code',redirect_uri:CFG.redirect,state:st});
   msg('mLogin','info',t('connecting'));
   location.href='https://www.tiktok.com/v2/auth/authorize/?'+p.toString();
@@ -645,7 +645,7 @@ function api(path,opt){
   if(opt.json){h['Content-Type']='application/json';opt.body=JSON.stringify(opt.json)}
   return fetch(CFG.worker+path,{method:opt.method||'POST',headers:h,body:opt.body}).then(function(r){
     return r.json().catch(function(){return {}}).then(function(j){
-      if(r.status===401){S.sess=null;try{sessionStorage.removeItem('tts_sess')}catch(e){}render();throw new Error(t('eSess'))}
+      if(r.status===401&&path!=='/token'){S.sess=null;try{sessionStorage.removeItem('tts_sess')}catch(e){}render();throw new Error(t('eSess'))}
       if(!r.ok||j.error){var e=new Error((j&&j.message)||t('eInit'));e.code=j&&j.error;throw e}
       return j});
   });
@@ -653,7 +653,7 @@ function api(path,opt){
 function handleReturn(){
   var q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state'),er=q.get('error');
   if(!code&&!er)return;
-  var want=null;try{want=sessionStorage.getItem('tts_state');sessionStorage.removeItem('tts_state')}catch(e){}
+  var want=null;try{want=localStorage.getItem('tts_state');localStorage.removeItem('tts_state')}catch(e){}
   try{history.replaceState({},document.title,location.pathname)}catch(e){}
   if(er||!code){msg('mLogin','err',t('eAuth'));return}
   if(!want||want!==st){msg('mLogin','err',t('eState'));return}
