@@ -417,6 +417,46 @@ select#priv{appearance:none;-webkit-appearance:none;padding-right:42px;backgroun
 .warn{color:var(--bad);font-size:12px;margin:10px 0 0}
 .pv-col.inline{order:0!important;margin-top:14px}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@500;700;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style id="moon-v2">
+*:not(svg):not(svg *){font-family:"Noto Sans Georgian",sans-serif!important;text-transform:uppercase!important;letter-spacing:0!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+[data-t="eyebrow"]{font-family:"Unbounded",sans-serif!important;font-size:clamp(27px,8vw,52px)!important;line-height:1.2!important;color:#fff!important;background:none!important;-webkit-text-fill-color:#fff!important;filter:none!important;animation:v2in .5s both!important}
+[data-t="eyebrow"]::before,[data-t="eyebrow"]::after{display:none!important}
+body{background:#000!important}
+body::before,body::after{animation:none!important}
+.card{background:#0c0c0e!important;border:1.5px solid #ffd23f!important;border-radius:24px!important;padding:22px 18px!important;margin:14px 0!important;animation:v2in .45s cubic-bezier(.2,.8,.2,1) both}
+.card:first-of-type{border-top:1.5px solid #ffd23f!important}
+.card::before,.card::after{display:none!important}
+.card.lock{border-color:#2a2a30!important}
+.card.on .num{background:#ffd23f!important;border-color:#ffd23f!important;color:#000!important;box-shadow:none!important}
+.btn.pri,.btn.tt{position:relative;overflow:hidden;background:#ffd23f!important;color:#000!important;font-weight:800!important;box-shadow:none!important;transition:transform .18s}
+.btn.pri::after,.btn.tt::after{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-120%);animation:v2shine 2.8s ease-in-out infinite;pointer-events:none}
+.btn:disabled::after{display:none}
+.btn:active{transform:scale(.97)}
+@keyframes v2in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes v2shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(330%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<style id="moon-fit">
+@media (max-width:860px){
+.wrap{padding-left:10px!important;padding-right:10px!important}
+.card{padding:18px 12px!important}
+}
+body *{overflow-wrap:break-word;text-wrap:wrap;min-width:0}
+p,small,label,span,a,div{line-height:1.45!important}
+[data-t]{font-size:clamp(12px,3.3vw,15px)!important}
+[data-t="eyebrow"]{font-size:clamp(25px,7.6vw,52px)!important;white-space:nowrap}
+[data-t$="t"]:is(h2,h3),[data-t="s1t"],[data-t="s2t"],[data-t="s3t"],[data-t="s4t"]{font-size:clamp(15px,4.4vw,20px)!important}
+:has(>[data-t="disc"]){display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:14px 12px!important}
+[data-t="disc"]{flex:1 1 auto!important;width:auto!important;max-width:none!important;font-size:clamp(11.5px,3.15vw,15px)!important}
+:has(>[data-t="disc"])>:not([data-t="disc"]){flex:0 0 auto}
+</style>
+<style id="moon-line">
+[data-t="s1s"],[data-t="s2s"],[data-t="s3s"],[data-t="capH"],#s4s,p:has([data-t="music"]),p:has([data-t="agree"]),p:has([data-t="music"]) *,p:has([data-t="agree"]) *{font-size:clamp(10px,2.8vw,14px)!important}
+[data-t="s1s"],[data-t="s2s"],[data-t="s3s"],[data-t="capH"],#s4s{display:block;width:100%;margin-left:0!important;margin-right:0!important;max-width:none!important}
+:has(>[data-t="capH"]){display:flex!important;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
+</style>
+<style>#capTag{margin-top:8px;padding:11px 14px;border:1px dashed #ffd23f;border-radius:14px;color:#ffd23f;font-size:clamp(11px,3vw,14px);font-weight:700;user-select:none}#phText{white-space:pre-line}</style>
 </head>
 <body>
 <div class="wrap" id="app">
@@ -531,6 +571,9 @@ select#priv{appearance:none;-webkit-appearance:none;padding-right:42px;backgroun
 /* ===== CONFIG =====
    mode: 'upload'  -> video goes to the creator's TikTok inbox/drafts (scope video.upload)
          'publish' -> direct post with privacy and interaction options (scope video.publish)  */
+/* აღწერის ბოლოს დასამატებელი ხაზი; აუდიტისთვის გამოსართავად დატოვე '' */
+var TAG='UPLOAD METHOD - @moonaee26';
+function withTag(v){v=(TAG?v.split(TAG).join(''):v).trim();if(!TAG)return v;return (v?v.slice(0,2199-TAG.length)+'\n':'')+TAG}
 var CFG={
   mode:'publish',
   clientKey:'awe2hsnn9rzbz29n',
@@ -542,7 +585,7 @@ var CFG={
 var SCOPE='user.info.basic,'+(CFG.mode==='publish'?'video.publish':'video.upload');
 
 var T={
-en:{sel:'Select who can watch',disc:'Disclose video content',own:'Your brand',ownS:'You are promoting yourself or your own business',br:'Branded content',brS:'You are promoting another brand or a third party',lOwn:'Your video will be labeled “Promotional content”',lBr:'Your video will be labeled “Paid partnership”',wPriv:'Choose who can watch',wBrand:'Choose Your brand, Branded content, or both',wDur:'This video is longer than your TikTok account allows',wCr:'Could not load your TikTok settings. Reconnect and try again',slow:'It may take a few minutes to appear on your profile.',r1:'Connect',r2:'Video',r3:'Details',r4:'Send',home:'Home',eyebrow:'MOON STUDIO',title:'<span>Send it to TikTok</span>',lead:'Connect your TikTok account, choose your finished video and send it to TikTok without leaving MOONFULL4K',
+en:{doneW:'Uploaded',sel:'Select who can watch',disc:'Disclose video content',own:'Your brand',ownS:'You are promoting yourself or your own business',br:'Branded content',brS:'You are promoting another brand or a third party',lOwn:'Your video will be labeled “Promotional content”',lBr:'Your video will be labeled “Paid partnership”',wPriv:'Choose who can watch',wBrand:'Choose Your brand, Branded content, or both',wDur:'This video is longer than your TikTok account allows',wCr:'Could not load your TikTok settings. Reconnect and try again',slow:'It may take a few minutes to appear on your profile.',r1:'Connect',r2:'Video',r3:'Details',r4:'Send',home:'Home',eyebrow:'MOON STUDIO',title:'<span>Send it to TikTok</span>',lead:'Connect your TikTok account, choose your finished video and send it to TikTok without leaving MOONFULL4K',
 s1t:'Connect TikTok',s1s:'Log in with TikTok. We receive your public profile only, never your password',login:'Continue with TikTok',connected:'Connected',logout:'Disconnect',
 s2t:'Choose your video',s2s:'MP4, MOV or WebM, vertical 9:16 works best',drop:'Tap to choose or drop a video here',dropS:'Up to 4 GB',
 s3t:'Add details',s3s:'Write your caption and hashtags',cap:'Caption',capPh:'Describe your video… #moonfull4k',capH:'Hashtags and mentions are supported',
@@ -556,7 +599,7 @@ eInit:'TikTok did not accept the upload. Please try again.',eFail:'TikTok could 
 connecting:'Connecting to TikTok…',preparing:'Preparing upload…',uploading:'Uploading',processing:'TikTok is processing your video…',
 okUpload:'Done. Your video is in your TikTok inbox. Open the TikTok app and tap the notification to finish and post.',okPublish:'Done. Your video was posted to TikTok.',
 size:'MB',mins:'min',eUnaud:'MOONFULL4K is still waiting for TikTok’s approval for public posting. For now, posting only works for TikTok accounts set to private'},
-ka:{sel:'აირჩიე ვის შეუძლია ნახვა',disc:'ვიდეოს კომერციული შინაარსის მითითება',own:'შენი ბრენდი',ownS:'არეკლამებ საკუთარ თავს ან ბიზნესს',br:'ბრენდირებული კონტენტი',brS:'არეკლამებ სხვა ბრენდს ან მესამე მხარეს',lOwn:'ვიდეოს მიენიშნება „Promotional content“',lBr:'ვიდეოს მიენიშნება „Paid partnership“',wPriv:'აირჩიე ვის შეუძლია ნახვა',wBrand:'მონიშნე შენი ბრენდი, ბრენდირებული კონტენტი ან ორივე',wDur:'ვიდეო შენი TikTok ანგარიშის ლიმიტზე გრძელია',wCr:'TikTok პარამეტრები ვერ ჩაიტვირთა. დაუკავშირდი თავიდან',slow:'პროფილზე გამოჩენას შეიძლება რამდენიმე წუთი დასჭირდეს.',r1:'დაკავშირება',r2:'ვიდეო',r3:'დეტალები',r4:'გაგზავნა',home:'მთავარი',eyebrow:'MOON STUDIO',title:'<span>გააგზავნე TikTok-⁠ზე</span>',lead:'დააკავშირე TikTok ანგარიში, აირჩიე მზა ვიდეო და გააგზავნე TikTok-⁠ზე MOONFULL4K-დან გაუსვლელად',
+ka:{doneW:'აიტვირთა',sel:'აირჩიე ვის შეუძლია ნახვა',disc:'ვიდეოს კომერციული შინაარსის მითითება',own:'შენი ბრენდი',ownS:'არეკლამებ საკუთარ თავს ან ბიზნესს',br:'ბრენდირებული კონტენტი',brS:'არეკლამებ სხვა ბრენდს ან მესამე მხარეს',lOwn:'ვიდეოს მიენიშნება „Promotional content“',lBr:'ვიდეოს მიენიშნება „Paid partnership“',wPriv:'აირჩიე ვის შეუძლია ნახვა',wBrand:'მონიშნე შენი ბრენდი, ბრენდირებული კონტენტი ან ორივე',wDur:'ვიდეო შენი TikTok ანგარიშის ლიმიტზე გრძელია',wCr:'TikTok პარამეტრები ვერ ჩაიტვირთა. დაუკავშირდი თავიდან',slow:'პროფილზე გამოჩენას შეიძლება რამდენიმე წუთი დასჭირდეს.',r1:'დაკავშირება',r2:'ვიდეო',r3:'დეტალები',r4:'გაგზავნა',home:'მთავარი',eyebrow:'MOON STUDIO',title:'<span>გააგზავნე TikTok-⁠ზე</span>',lead:'დააკავშირე TikTok ანგარიში, აირჩიე მზა ვიდეო და გააგზავნე TikTok-⁠ზე MOONFULL4K-დან გაუსვლელად',
 s1t:'TikTok-ის დაკავშირება',s1s:'შედი TikTok-ით. ვიღებთ მხოლოდ საჯარო პროფილს და არასოდეს პაროლს',login:'გაგრძელება TikTok-ით',connected:'დაკავშირებულია',logout:'გათიშვა',
 s2t:'აირჩიე ვიდეო',s2s:'MP4, MOV ან WebM. ვერტიკალური 9:16 საუკეთესოა',drop:'დააჭირე ასარჩევად ან ჩააგდე ვიდეო აქ',dropS:'4 GB-მდე',
 s3t:'დეტალები',s3s:'დაწერე აღწერა და ჰეშთეგები',cap:'აღწერა',capPh:'აღწერე შენი ვიდეო… #moonfull4k',capH:'ჰეშთეგები და ხსენებები მხარდაჭერილია',
@@ -701,13 +744,12 @@ function setFile(f){
   S.file=f;$('fName').textContent=f.name;$('fMeta').textContent=fmt(f.size);
   if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(f);
   vid.onloadedmetadata=function(){if(isFinite(vid.duration)){var m=Math.floor(vid.duration/60),s=Math.round(vid.duration%60);$('fMeta').textContent=fmt(f.size)+' · '+m+':'+('0'+s).slice(-2)+(vid.videoWidth?' · '+vid.videoWidth+'×'+vid.videoHeight:'')}gate()};
-  vid.src=objUrl;vid.hidden=false;$('phEmpty').hidden=true;$('phShade').hidden=false;$('phCap').hidden=false;$('phRail').hidden=false;
-  var p=vid.play();if(p&&p.catch)p.catch(function(){syncPlay()});
+  vid.preload='metadata';vid.autoplay=false;vid.src=objUrl+'#t=0.1';vid.hidden=false;$('phEmpty').hidden=true;$('phShade').hidden=false;$('phCap').hidden=false;$('phRail').hidden=false;
   syncPlay();render();
 }
 function clearFile(){S.file=null;S.sent=false;fin.value='';if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}vid.removeAttribute('src');vid.load();vid.hidden=true;phPlay.hidden=true;
   $('phEmpty').hidden=false;$('phShade').hidden=true;$('phCap').hidden=true;$('phRail').hidden=true;$('prog').classList.remove('show');msg('mFile');msg('mSend')}
-$('cap').addEventListener('input',function(){var v=this.value;$('capN').textContent=v.length+' / 2200';$('phText').textContent=v})
+$('cap').addEventListener('input',function(){var v=this.value;$('capN').textContent=v.length+' / 2200';$('phText').textContent=withTag(v)})
 
 /* ===== upload ===== */
 function setProg(p,txt){var v=Math.max(0,Math.min(100,Math.round(p)));$('pFill').style.width=v+'%';$('pPct').textContent=v+'%';$('pbarWrap').setAttribute('aria-valuenow',v);if(txt)$('pTxt').textContent=txt}
@@ -734,8 +776,8 @@ $('btnSend').addEventListener('click',function(){
   if(S.busy||!S.file||!S.sess)return;
   var f=S.file,size=f.size,mime=f.type||'video/mp4',CH=CFG.chunk;
   var count=size<=CH?1:Math.floor(size/CH),csize=count===1?size:CH;
-  S.busy=true;render();msg('mSend');$('prog').classList.add('show');setProg(0,t('preparing'));
-  var body={size:size,chunk_size:csize,total_chunk_count:count,title:$('cap').value.trim()};
+  S.busy=true;vid.pause();render();msg('mSend');$('prog').classList.remove('done');$('prog').classList.add('show');setProg(0,t('preparing'));
+  var body={size:size,chunk_size:csize,total_chunk_count:count,title:withTag($('cap').value)};
   if(CFG.mode==='publish'){body.privacy_level=$('priv').value;body.brand_organic_toggle=$('tgX').checked&&$('ckOwn').checked;body.brand_content_toggle=$('tgX').checked&&$('ckBr').checked;body.disable_comment=!$('tgC').checked;body.disable_duet=!$('tgD').checked;body.disable_stitch=!$('tgS').checked}
   api('/init',{json:body}).then(function(j){
     var up=j.upload_url,pid=j.publish_id,i=0,done=0;
@@ -746,7 +788,7 @@ $('btnSend').addEventListener('click',function(){
     }
     return next().then(function(){setProg(100,t('processing'));return pollStatus(pid,40)});
   }).then(function(){
-    setProg(100,'✓');msg('mSend','ok',t(CFG.mode==='publish'?'okPublish':'okUpload')+(CFG.mode==='publish'?' '+t('slow'):''));
+    setProg(100,t('doneW'));$('prog').classList.add('done');msg('mSend','ok',t(CFG.mode==='publish'?'okPublish':'okUpload')+(CFG.mode==='publish'?' '+t('slow'):''));
     S.sent=true;render();
   }).catch(function(e){
     $('prog').classList.remove('show');
@@ -758,8 +800,60 @@ document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener
 var mq=matchMedia('(max-width:860px)'),pv=document.querySelector('.pv-col'),home=pv.parentNode;
 function place(){pv.classList.toggle('inline',mq.matches);if(mq.matches)$('fileBox').after(pv);else home.appendChild(pv)}
 mq.addEventListener('change',place);place();
-applyLang();load();render();handleReturn();if(S.sess)loadCreator();
+applyLang();load();render();handleReturn();
+if(TAG)(function(){
+  var c=$('cap'),tail='\n'+TAG,last=tail;
+  function show(){$('capN').textContent=c.value.length+' / 2200';$('phText').textContent=c.value}
+  c.maxLength=2200;c.value=last;show();
+  c.addEventListener('input',function(){
+    var v=c.value;
+    if(v.slice(-tail.length)!==tail){
+      var u;
+      if(v.indexOf(last)===0)u=last.slice(0,-tail.length)+v.slice(last.length);
+      else if(v.toUpperCase().indexOf('UPLOAD')<0&&v.indexOf('@moon')<0)u=v;
+      else u=last.slice(0,-tail.length);
+      u=u.slice(0,2200-tail.length);
+      c.value=u+tail;c.setSelectionRange(u.length,u.length);
+    }
+    last=c.value;show();
+  });
+})();
+if(S.sess)loadCreator();
 })();
 </script>
+<script>
+/* ქართული მთავრული: ინგლისურ დიდ ასოებთან ერთ სიმაღლეზე */
+(function(){
+  function up(v){v=v.replace(/-(?=[\u10D0-\u10FF\u1C90-\u1CBF])/g,'\u2011');return v.replace(/[\u10D0-\u10FA\u10FD-\u10FF]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+0x0BC0)})}
+  function walk(n){
+    if(n.nodeType===3){var v=up(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+    if(n.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName))return;
+    if(n.placeholder){var p=up(n.placeholder);if(p!==n.placeholder)n.placeholder=p}
+    for(var c=n.firstChild;c;c=c.nextSibling)walk(c);
+  }
+  walk(document.body);
+  new MutationObserver(function(l){l.forEach(function(m){if(m.type==='childList')m.addedNodes.forEach(walk);else walk(m.target)})})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder']});
+})();
+</script>
+<style id="moon-press">
+html body .btn.btn:is(.pri,.tt),html body .btn.btn:is(.pri,.tt):hover,html body .btn.btn:is(.pri,.tt):focus,html body .btn.btn:is(.pri,.tt):focus-visible,html body .btn.btn:is(.pri,.tt):active{background:#ffd23f!important;color:#000!important;border-color:transparent!important;-webkit-tap-highlight-color:transparent;outline:0;transition:transform .18s,filter .18s!important}
+html body .btn.btn:is(.pri,.tt):active:not(:disabled){transform:scale(.97)!important;filter:brightness(.92)!important}
+@media (hover:hover){html body .btn.btn:is(.pri,.tt):hover:not(:disabled){transform:translateY(-2px)!important;filter:brightness(1.07)!important}}
+</style>
+<style id="moon-cap">html body textarea#cap#cap{font-size:clamp(12.5px,3.85vw,16px)!important;line-height:1.6!important;padding-left:14px!important;padding-right:14px!important}</style>
+<style>html body .hero.hero::after{display:none!important}</style>
+<style>html body a.back.back{box-sizing:border-box;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 38px}html body a.back.back svg{width:16px!important;height:16px!important}</style>
+<style id="moon-prog">
+#btnSend svg{display:none!important}
+html body #prog#prog.show{display:flex!important;flex-direction:column;gap:12px;margin-top:16px;padding:18px 16px;border:1.5px solid #ffd23f;border-radius:20px;background:#0c0c0e}
+html body #prog #pbarWrap{order:2;height:10px!important;border-radius:99px;background:#1d1d22!important;border:0!important;overflow:hidden}
+html body #prog #pFill{position:relative;height:100%!important;border-radius:99px;background:linear-gradient(90deg,#c99a12,#ffd23f,#ffe999)!important;transition:width .45s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+html body #prog:not(.done) #pFill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.7) 50%,transparent 80%);animation:pgl 1.3s linear infinite}
+@keyframes pgl{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+html body #prog :has(>#pPct){order:1;display:flex!important;justify-content:space-between;align-items:center;gap:10px;margin:0!important}
+#prog #pTxt{font-size:13px!important;font-weight:700!important;color:#fff!important}
+#prog #pPct{font-size:26px!important;font-weight:800!important;color:#ffd23f!important;font-variant-numeric:tabular-nums}
+</style>
 </body>
 </html>
