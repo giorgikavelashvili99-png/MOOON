@@ -847,6 +847,9 @@ function clearFile(){S.file=null;S.dur=0;$('phImg').hidden=true;S.sent=false;fin
 $('cap').addEventListener('input',function(){var v=this.value;$('capN').textContent=v.length+' / 2200';$('phText').textContent=withTag(v)})
 
 /* ===== upload ===== */
+function ttReport(what,body,f){
+  try{if(window.moonAct)window.moonAct('tiktok',[(S.sess&&S.sess.name)||'TikTok',what,body.title?'„'+body.title.slice(0,80)+'“':f.name].join(' · '))}catch(e){}
+}
 function setProg(p,txt){var v=Math.max(0,Math.min(100,Math.round(p)));$('pFill').style.width=v+'%';$('pPct').textContent=v+'%';$('pbarWrap').setAttribute('aria-valuenow',v);if(txt)$('pTxt').textContent=txt}
 function putChunk(url,blob,start,end,total,mime,onP){
   return new Promise(function(res,rej){
@@ -882,10 +885,12 @@ $('btnSend').addEventListener('click',function(){
       return retry(function(){return putChunk(up,f.slice(a,b),a,b-1,size,mime,function(l){setProg((a+l)/size*100,t('uploading')+' '+fmt(a+l)+' / '+fmt(size))})},2).then(function(){i++;return next()});
     }
     return next().then(function(){setProg(100,t('processing'));return pollStatus(pid,40)});
-  }).then(function(){
+  }).then(function(st){
+    ttReport(st==='TIMEOUT'?'გაგზავნა, TikTok-ის დადასტურება ჯერ არ მოსულა':(st==='SEND_TO_USER_INBOX'?'ვიდეო inbox-ში გაგზავნა':'დაპოსტა TikTok-ზე'),body,f);
     setProg(100,t('doneW'));$('prog').classList.add('done');msg('mSend','ok',t(CFG.mode==='publish'?'okPublish':'okUpload')+(CFG.mode==='publish'?' '+t('slow'):''));
     S.sent=true;render();
   }).catch(function(e){
+    ttReport('დაპოსტვა ვერ მოხერხდა: '+((e&&e.message)||'network'),body,f);
     $('prog').classList.remove('show');
     msg('mSend','err',/unaudited_client/i.test(((e&&e.code)||'')+' '+((e&&e.message)||''))?t('eUnaud'):((e&&e.code&&e.message)?e.message:t('eNet')));
   }).then(function(){S.busy=false;render()});
@@ -1003,5 +1008,6 @@ html body .btn.btn.btn:is(.pri,.tt):active:not(:disabled){transform:scale(.97)!i
 <script>
 document.addEventListener('pointermove',function(e){var b=e.target.closest&&e.target.closest('.btn.pri,.btn.tt');if(!b)return;var r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')});
 </script>
+<script src="/moon-activity.js" defer></script>
 </body>
 </html>
