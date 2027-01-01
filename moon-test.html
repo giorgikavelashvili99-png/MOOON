@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOON test</title>
+<body style="background:#111;color:#eee;font:18px/1.6 system-ui;padding:16px;word-break:break-word">
+<h3>MOON შეტყობინებების ტესტი</h3>
+<div id="out">მოწმდება… (შეიძლება 1 წუთამდე)</div>
+<script>
+(async function(){
+  var out=document.getElementById('out'),lines=[];
+  function add(s){lines.push(s);out.innerText=lines.join('\n\n')}
+  var off=null;try{off=localStorage.getItem('moon_act_off')}catch(e){}
+  add('1) noact: '+(off==='1'?'ჩართულია ❌ (ამ ტელეფონიდან არ იგზავნება)':'გამორთულია ✅'));
+  try{var r=await fetch('/moon-activity.js?x='+Date.now());var t=await r.text();
+    add('2) moon-activity.js: '+(r.ok&&t.indexOf('window.moonAct')>-1?'არის ✅':'ვერ მოიძებნა ❌ HTTP '+r.status))}
+  catch(e){add('2) moon-activity.js: ❌ '+e.message)}
+  try{var p=await fetch('https://bot2-88ps.onrender.com/api/activity',{method:'POST',headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({type:'studio',username:'ტესტი',discordId:'test'+Date.now(),detail:'ტესტი'})});
+    var b=await p.text();
+    add('3) სერვერი: HTTP '+p.status+' '+b.slice(0,80)+'\n'+(p.ok?'ახალი კოდი მუშაობს ✅ — ტელეფონზე უნდა მოვიდეს "MOON STUDIO"':(p.status===400?'ისევ ძველი კოდია გაშვებული ❌':'სხვა შეცდომა ❌')))}
+  catch(e){add('3) სერვერი: ❌ '+e.message)}
+})();
+</script>
